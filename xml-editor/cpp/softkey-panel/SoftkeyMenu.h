@@ -1,0 +1,72 @@
+#pragma once
+
+#include "SoftkeyNavigator.h"
+
+namespace softkey
+{
+enum class NavigateResult
+{
+    Invalid, // Missing/ambiguous position, or no role has been selected.
+    Entered, // The button's direct FuncBtn children are now displayed.
+    Leaf,    // The button was selected; the current depth did not change.
+    Back     // backBtn was true and NavigateBack() moved up one depth.
+};
+
+// An independent value snapshot. XML strings are preserved without conversion
+// to bool/int; an absent attribute is an empty string. attributes retains all
+// attributes, including unknown ones and the distinction between absent/empty.
+struct FuncBtnInfo
+{
+    int rolePos = 0;
+    int pos = 0;
+    int row = 0;             // 0..6, within the 7x7 function area.
+    int column = 0;          // 0..6.
+    std::size_t depth = 0;   // Direct children of RoleBtn are depth 0.
+    std::wstring name;
+    std::wstring cmdId;
+    std::wstring visible;
+    std::wstring popupBtn;
+    std::wstring pwrCtl;
+    std::wstring sliderBtn;
+    std::wstring switchBtn;
+    std::wstring pressed;
+    std::wstring backBtn;
+    Attributes attributes;
+    bool selected = false;
+    bool hasChildren = false;
+    bool duplicatePos = false;
+};
+
+// Main-facing API: only these six operations are public.
+// No window/COM initialization is required by the caller. Use on one thread.
+class SoftkeyMenu
+{
+public:
+    // A NUL-terminated UTF-8 file path. The buffer is never modified/retained.
+    // Success clears the selection; failure preserves the previous document.
+    bool LoadXml(char* path);
+
+    // Open the role's first depth and clear any function selection.
+    // Reopening the current role also resets its depth. Failure changes nothing.
+    bool SetCurPos(int rolePos);
+
+    // Resolve funcPos only among the CURRENT parent's direct FuncBtn children.
+    // A true backBtn takes priority over children/leaf selection. At the role
+    // root, a back button returns Invalid and leaves the selection unchanged.
+    // Every call prints the resulting current page once, including Invalid.
+    NavigateResult NavigateTo(int funcPos);
+    bool NavigateBack();
+    void PrintCurDepthButtons() const;
+    std::vector<FuncBtnInfo> GetCurDepthFuncBtnInfo() const;
+
+private:
+    static int ParsePosition(const std::wstring& text, int maximum);
+    static bool IsTrue(const std::wstring& text);
+    static bool ReadXml(const char* path, Document& document, std::wstring& error);
+    static bool ReportError(const std::wstring& message);
+    NodeId FindRole(int rolePos) const;
+    NodeId FindFunction(NodeId parent, int funcPos) const;
+
+    Navigator navigator_{Document{}};
+};
+}

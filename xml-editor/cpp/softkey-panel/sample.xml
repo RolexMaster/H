@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Service>
+  <User name="template">
+    <RoleBtn name="기본" pos="1" visible="O">
+      <FuncBtn name="문서관리" pos="1" cmdId="0" visible="O">
+        <FuncBtn name="새 문서" pos="1" cmdId="101" visible="O" />
+        <FuncBtn name="최근 문서" pos="2" cmdId="0" visible="O">
+          <FuncBtn name="문서 A" pos="1" cmdId="201" visible="O" />
+          <FuncBtn name="문서 B" pos="2" cmdId="202" visible="O" />
+          <FuncBtn name="상위" pos="49" cmdId="0" visible="O" backBtn="O" />
+        </FuncBtn>
+        <FuncBtn name="상위" pos="49" cmdId="0" visible="O" backBtn="O" />
+      </FuncBtn>
+      <FuncBtn name="설정" pos="7" cmdId="301" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="도움말" pos="2" visible="O">
+      <FuncBtn name="사용 안내" pos="1" cmdId="401" visible="O" />
+    </RoleBtn>
+  </User>
+</Service>

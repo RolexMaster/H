@@ -1,0 +1,641 @@
+<?xml version='1.0' encoding='utf-8'?>
+<Service xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <User name="전단 지휘관">
+    <RoleBtn name="기본" pos="1" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3000" linkRoleName="X" name="거리환_@도시" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="3002" linkRoleName="X" name="방위환_@도시" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="3004" linkRoleName="X" name="속도선_@도시" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="3006" linkRoleName="X" name="상대위치_@측정" popupBtn="O" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3008" linkRoleName="X" name="정밀투묘" popupBtn="O" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3009" linkRoleName="X" name="익수자_@구조" popupBtn="X" pos="20" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3010" linkRoleName="전시설정" name="전시설정_BMP" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3012" linkRoleName="X" name="AIS표적_@도시" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="3014" linkRoleName="X" name="CPA_@도시" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="30037" linkRoleName="X" name="로그인화면전시위치_BMP" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" />
+      <FuncBtn cmdId="30039" linkRoleName="X" name="로그인화면전시위치1" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" />
+      <FuncBtn cmdId="3018" linkRoleName="X" name="플랫폼_@상세정보" popupBtn="O" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30041" linkRoleName="X" name="로그인화면전시위치2" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" />
+      <FuncBtn cmdId="3020" linkRoleName="X" name="충돌회피" popupBtn="O" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30043" linkRoleName="X" name="로그인화면전시위치3" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" />
+      <FuncBtn cmdId="3016" linkRoleName="X" name="표적전시_@필터설정" popupBtn="O" pos="27" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3022" linkRoleName="전원통제" name="전원통제_BMP" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" />
+      <FuncBtn cmdId="3024" linkRoleName="X" name="AIS표적_@정보" popupBtn="O" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3026" linkRoleName="X" name="CPA_@정보" popupBtn="O" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3028" linkRoleName="X" name="운용윈도우화면이동_BMP" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3030" linkRoleName="X" name="운용윈도우화면이동좌" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3032" linkRoleName="X" name="운용윈도우화면이동우" popupBtn="X" pos="33" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3058" linkRoleName="X" name="선택 지점_@확대 전시" popupBtn="X" pos="34" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="1051" linkRoleName="X" name="관심표적_@지정" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3034" linkRoleName="X" name="근접조우_@목록추가" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3036" linkRoleName="X" name="트랙볼마커찾기_BMP" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3038" linkRoleName="X" name="트랙볼마커찾기좌" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3040" linkRoleName="X" name="트랙볼마커찾기중" popupBtn="X" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3042" linkRoleName="X" name="트랙볼마커찾기우" popupBtn="X" pos="41" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3044" linkRoleName="X" name="활성화_@윈도우찾기" popupBtn="O" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1052" linkRoleName="X" name="관심표적_@해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3046" linkRoleName="X" name="근접조우_@목록삭제" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3048" linkRoleName="X" name="전시화면저장_BMP" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3050" linkRoleName="X" name="전시화면저장좌" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3052" linkRoleName="X" name="전시화면저장중" popupBtn="X" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3054" linkRoleName="X" name="전시화면저장우" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="3056" linkRoleName="X" name="전시화면저장하" popupBtn="X" pos="49" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+    </RoleBtn>
+    <RoleBtn name="통합통신체계" pos="2" visible="O" />
+    <RoleBtn name="표적" pos="3" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="4002" linkRoleName="X" name="RAM_@갱신" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4004" linkRoleName="X" name="대공_@RAM" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4006" linkRoleName="X" name="대공점표적_BMP" popupBtn="X" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4008" linkRoleName="X" name="전파방위표적_BMP" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4010" linkRoleName="X" name="표적개요" popupBtn="O" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4013" linkRoleName="X" name="RAM_@갱신 정지" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4014" linkRoleName="X" name="대함_@RAM" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4016" linkRoleName="X" name="대함점표적_BMP" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4018" linkRoleName="X" name="전자기_@교차점" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4020" linkRoleName="X" name="표적정보" popupBtn="O" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4022" linkRoleName="X" name="데이텀_BMP" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4024" linkRoleName="X" name="대잠점표적_BMP" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4026" linkRoleName="X" name="음파방위표적_BMP" popupBtn="X" pos="33" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="3058" linkRoleName="X" name="선택 지점_@확대 전시" popupBtn="X" pos="34" pwrCtl="X" sliderBtn="X" switchBtn="O" visible="O" />
+      <FuncBtn cmdId="4028" linkRoleName="X" name="표적필터_@설정" popupBtn="O" pos="35" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1051" linkRoleName="X" name="관심표적_@지정" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4030" linkRoleName="X" name="장기결과_@궤적설정" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4032" linkRoleName="X" name="참조점_BMP" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4034" linkRoleName="X" name="대지점표적_BMP" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4036" linkRoleName="X" name="음파_@교차점" popupBtn="X" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4038" linkRoleName="X" name="표적고도_@추적그래프" popupBtn="O" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1052" linkRoleName="X" name="관심표적_@해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4040" linkRoleName="X" name="장기결과_@궤적해제" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4044" linkRoleName="X" name="위치이동" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4046" linkRoleName="X" name="탐지표적_@위치" popupBtn="O" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4048" linkRoleName="X" name="소실표적_@유지" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1071" linkRoleName="X" name="표적삭제" popupBtn="X" pos="49" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="표적처리식별정보" pos="4" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="4050" linkRoleName="X" name="표적융합" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1016" linkRoleName="X" name="요격전_@최종질문" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4054" linkRoleName="X" name="중립BMP" popupBtn="X" pos="20" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4056" linkRoleName="X" name="미식별BMP" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4058" linkRoleName="X" name="아군BMP" popupBtn="X" pos="27" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4060" linkRoleName="X" name="아군간주BMP" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4062" linkRoleName="X" name="자동연관_@설정" popupBtn="O" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4064" linkRoleName="X" name="방위교차_@측정" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4066" linkRoleName="X" name="적군BMP" popupBtn="X" pos="34" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4068" linkRoleName="X" name="적군간주BMP" popupBtn="X" pos="35" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1061" linkRoleName="X" name="페어링" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1063" linkRoleName="X" name="연관" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4072" linkRoleName="X" name="방위표적_@결합" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4074" linkRoleName="X" name="의심적_BMP" popupBtn="X" pos="41" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4076" linkRoleName="X" name="가상적_BMP" popupBtn="X" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1062" linkRoleName="X" name="페어링_@해제" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1064" linkRoleName="X" name="연관해제" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="4080" linkRoleName="X" name="방위표적_@결합해제" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="대공전" pos="5" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="2001" linkRoleName="X" name="FC1_@직접할당" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2003" linkRoleName="X" name="FC2_@직접할당" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50003" linkRoleName="X" name="CIWS-II_@관심표적_@전송" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50004" linkRoleName="X" name="CIWS-II_@직접할당" popupBtn="X" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2021" linkRoleName="X" name="SAAM_@직접할당" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1016" linkRoleName="X" name="요격전_@최종질문" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2002" linkRoleName="X" name="FC1_@할당해제" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2004" linkRoleName="X" name="FC2_@할당해제" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50009" linkRoleName="X" name="CIWS-II_@관심표적_@취소" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50010" linkRoleName="X" name="CIWS-II_@할당해제" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2022" linkRoleName="X" name="SAAM_@할당해제" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2011" linkRoleName="X" name="FC1-함포_@직접할당" popupBtn="X" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2012" linkRoleName="X" name="FC2-함포_@직접할당" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2023" linkRoleName="X" name="SAAM_@비상폭파" popupBtn="X" pos="33" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2013" linkRoleName="X" name="수동-함포_@직접할당" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2031" linkRoleName="X" name="함포탄_@설정" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2014" linkRoleName="X" name="함포_@할당해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2033" linkRoleName="X" name="함포탄수감소_BMP" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2032" linkRoleName="X" name="함포탄수증가_BMP" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="대함전/대지전" pos="6" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="2001" linkRoleName="X" name="FC1_@직접할당" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2003" linkRoleName="X" name="FC2_@직접할당" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="51000" name="SSM_@발사허가_@(안전)" pos="17" visible="O" />
+      <FuncBtn cmdId="51001" name="TSLM_@발사허가_@(안전)" pos="18" visible="O" />
+      <FuncBtn cmdId="2021" linkRoleName="X" name="SAAM_@직접할당" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="51002" name="SAAM_@발사준비_@(안전)" pos="20" visible="O" />
+      <FuncBtn cmdId="1016" linkRoleName="X" name="요격전_@최종질문" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2002" linkRoleName="X" name="FC1_@할당해제" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2004" linkRoleName="X" name="FC2_@할당해제" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50003" linkRoleName="X" name="CIWS-II_@관심표적_@전송" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50004" linkRoleName="X" name="CIWS-II_@직접할당" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2022" linkRoleName="X" name="SAAM_@할당해제" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="51003" name="SAAM_@발사인가_@(안전)" pos="27" visible="O" />
+      <FuncBtn cmdId="51004" name="무장단축키" pos="28" visible="O" />
+      <FuncBtn cmdId="2011" linkRoleName="X" name="FC1-함포_@직접할당" popupBtn="X" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2012" linkRoleName="X" name="FC2-함포_@직접할당" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50009" linkRoleName="X" name="CIWS-II_@관심표적_@취소" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="50010" linkRoleName="X" name="CIWS-II_@할당해제" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2023" linkRoleName="X" name="SAAM_@비상폭파" popupBtn="X" pos="33" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="51005" name="SAAM_@발사중지" pos="34" visible="O" />
+      <FuncBtn cmdId="51006" name="무장_@발사허가 전_@확인" pos="35" visible="O" />
+      <FuncBtn cmdId="2013" linkRoleName="X" name="수동-함포_@직접할당" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2031" linkRoleName="X" name="함포탄_@설정" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2034" linkRoleName="X" name="고기동_@위치전송" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5000" linkRoleName="X" name="함대함_@표적지시" popupBtn="O" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5002" linkRoleName="X" name="함대함_@교전취소" popupBtn="X" pos="41" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5004" linkRoleName="X" name="함대함_@발사중지" popupBtn="X" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2014" linkRoleName="X" name="함포_@할당해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2033" linkRoleName="X" name="함포탄수감소_BMP" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2032" linkRoleName="X" name="함포탄수증가_BMP" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5006" linkRoleName="X" name="기계획_@표적지시" popupBtn="O" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5008" linkRoleName="X" name="함대지_@표적지시" popupBtn="O" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5010" linkRoleName="X" name="함대지_@교전취소" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5012" linkRoleName="X" name="함대지_@발사중지" popupBtn="X" pos="49" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="대잠전" pos="7" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="5014" linkRoleName="X" name="최대탐색원" popupBtn="O" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5016" linkRoleName="X" name="경어뢰_@긴급공격" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5018" linkRoleName="X" name="TACM_@직접할당" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5020" linkRoleName="X" name="경어뢰_@직접할당" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5022" linkRoleName="X" name="VLA_@표적지시" popupBtn="O" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5024" linkRoleName="X" name="TACM_@할당해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5026" linkRoleName="X" name="경어뢰_@할당해제" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5028" linkRoleName="X" name="VLA_@교전취소" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="전자전" pos="8" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="5030" linkRoleName="X" name="EW_@부가정보_@요청" popupBtn="X" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5032" linkRoleName="X" name="DECOY_@긴급_@표적지시" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5034" linkRoleName="X" name="EW_@표적지시" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5036" linkRoleName="X" name="DECOY_@수동_@표적지시" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5038" linkRoleName="X" name="EW_@표적지시_@취소" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="5040" linkRoleName="X" name="DECOY_@표적지시_@취소" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="5인치함포" pos="9" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="6000" linkRoleName="X" name="원격요청" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6002" linkRoleName="X" name="모터_@켬" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6004" linkRoleName="X" name="신관설정기_@마비_@요청" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6006" linkRoleName="X" name="사격시작_@경보" popupBtn="X" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6008" linkRoleName="X" name="함포_@발사승인" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6010" linkRoleName="X" name="원격요청_@해제" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6012" linkRoleName="X" name="모터_@끔" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6014" linkRoleName="X" name="신관설정기_@마비_@요청해제" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6016" linkRoleName="X" name="사격종료_@경보" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6018" linkRoleName="X" name="함포_@발사금지" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6020" linkRoleName="X" name="조준모드_@포제자리" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2011" linkRoleName="X" name="FC1-함포_@직접할당" popupBtn="X" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2012" linkRoleName="X" name="FC2-함포_@직접할당" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6022" linkRoleName="X" name="조준모드_@표적점" popupBtn="X" pos="35" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2013" linkRoleName="X" name="수동-함포_@직접할당" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2031" linkRoleName="X" name="함포탄_@설정" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2034" linkRoleName="X" name="고기동_@위치전송" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2014" linkRoleName="X" name="함포_@할당해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2033" linkRoleName="X" name="함포탄수감소_BMP" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2032" linkRoleName="X" name="함포탄수증가_BMP" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6024" linkRoleName="X" name="대함_@탄착수정" popupBtn="O" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="6026" linkRoleName="X" name="대공_@탄착수정" popupBtn="O" pos="49" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="근접방어무기체계-II" pos="10" visible="O" />
+    <RoleBtn name="전자광학추적장비" pos="11" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7000" linkRoleName="X" name="MFR_@종속" popupBtn="X" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2003" linkRoleName="X" name="FC2_@직접할당" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7002" linkRoleName="X" name="IRST_@위치지시" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7004" linkRoleName="X" name="통제영상_@전환" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7006" linkRoleName="X" name="주간카메라" popupBtn="O" pos="20" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7008" linkRoleName="X" name="영상배율_@종속설정" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7010" linkRoleName="X" name="함포종속" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="2004" linkRoleName="X" name="FC2_@할당해제" popupBtn="X" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7012" linkRoleName="X" name="열영상_@센서" popupBtn="O" pos="27" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7014" linkRoleName="X" name="영상배율_@종속해제" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7016" linkRoleName="X" name="줌BMP" popupBtn="X" pos="34" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7018" linkRoleName="X" name="줌+" popupBtn="X" pos="35" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7020" linkRoleName="X" name="조이스틱_@할당" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7022" linkRoleName="X" name="자동추적" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7024" linkRoleName="X" name="수동추적" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7026" linkRoleName="X" name="표적변경" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7028" linkRoleName="X" name="획득창_@생성" popupBtn="X" pos="41" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7030" linkRoleName="X" name="획득창_@삭제" popupBtn="X" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7032" linkRoleName="X" name="조이스틱_@해제" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7034" linkRoleName="X" name="추적취소" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7036" linkRoleName="X" name="대기" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7038" linkRoleName="X" name="신속대응" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7040" linkRoleName="X" name="획득창크기_BMP" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7042" linkRoleName="X" name="회득창크기+" popupBtn="X" pos="49" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+    </RoleBtn>
+    <RoleBtn name="적외선탐지추적장비" pos="12" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7044" linkRoleName="X" name="초점_BMP" popupBtn="X" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7046" linkRoleName="X" name="초점+" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7048" linkRoleName="X" name="초점_@초기화" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7050" linkRoleName="X" name="밝기_BMP" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7052" linkRoleName="X" name="밝기+" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7054" linkRoleName="X" name="밝기_@초기화" popupBtn="X" pos="33" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7056" linkRoleName="X" name="대조비_BMP" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="7058" linkRoleName="X" name="대조비+" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="7060" linkRoleName="X" name="대조비_@초기화" popupBtn="X" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="다기능위상배열레이더" pos="13" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="8000" linkRoleName="X" name="구역관리" popupBtn="O" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8002" linkRoleName="X" name="탐색구역" popupBtn="O" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8004" linkRoleName="X" name="대공_@수동추적" popupBtn="O" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8006" linkRoleName="X" name="추적설정" popupBtn="O" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8010" linkRoleName="X" name="스캔추적_@전환" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8008" linkRoleName="X" name="추적중지" popupBtn="X" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8014" linkRoleName="X" name="일반추적_@전환" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8038" linkRoleName="X" name="대공수동_@추적개시" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8016" linkRoleName="X" name="대함수동_@추적개시" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8018" linkRoleName="X" name="기억 추적_@개시" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8022" linkRoleName="X" name="정밀추적_@전환" popupBtn="X" pos="35" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8040" linkRoleName="X" name="대공수동_@추적종료" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8024" linkRoleName="X" name="대함수동_@추적종료" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8026" linkRoleName="X" name="기억 추적_@종료" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8028" linkRoleName="X" name="레이더_@비디오설정" popupBtn="O" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8030" linkRoleName="X" name="A-Scope_@비디오" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8032" linkRoleName="X" name="F-Scope_@비디오" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8034" linkRoleName="X" name="소형표적_@탐지" popupBtn="X" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="8036" linkRoleName="X" name="명중평가_@RVA" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="해군전술C4I체계" pos="14" visible="O">
+      <FuncBtn cmdId="1031" linkRoleName="X" name="위협표적_@수동선택" popupBtn="X" pos="1" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1041" linkRoleName="X" name="최대위협_@설정" popupBtn="X" pos="2" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1021" linkRoleName="X" name="명중" popupBtn="X" pos="3" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1011" linkRoleName="X" name="소프트킬_@VETO" popupBtn="X" pos="4" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1013" linkRoleName="X" name="하드킬_@VETO" popupBtn="X" pos="5" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE_BMP" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1001" linkRoleName="X" name="OPENFIRE" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="1032" linkRoleName="X" name="위협표적_@수동제외" popupBtn="X" pos="8" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1042" linkRoleName="X" name="최대위협_@해제" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1022" linkRoleName="X" name="명중실패" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1012" linkRoleName="X" name="소프트킬_@VETO_@취소" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1014" linkRoleName="X" name="하드킬_@VETO_@취소" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE_BMP" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="1002" linkRoleName="X" name="HOLDFIRE" popupBtn="X" pos="14" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="9000" linkRoleName="X" name="표적번호_@변경" popupBtn="O" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9002" linkRoleName="X" name="첩보정보_@입력" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9004" linkRoleName="X" name="표적송신" popupBtn="X" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9006" linkRoleName="X" name="긴급송신_@설정" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9008" linkRoleName="X" name="강제송신_@설정" popupBtn="X" pos="20" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9010" linkRoleName="X" name="정보갱신_@요청" popupBtn="O" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9012" linkRoleName="X" name="참조점_@생성" popupBtn="O" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9014" linkRoleName="X" name="위협경고_@입력" popupBtn="O" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9016" linkRoleName="X" name="표적송신_@중지" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9018" linkRoleName="X" name="긴급송신_@해제" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9020" linkRoleName="X" name="강제송신_@해제" popupBtn="X" pos="27" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9022" linkRoleName="X" name="표적송신_@금지" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9024" linkRoleName="X" name="수동비교_@일치" popupBtn="O" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9046" linkRoleName="X" name="페어링" popupBtn="O" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9042" linkRoleName="X" name="연관" popupBtn="O" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9026" linkRoleName="X" name="CDO_@송신" popupBtn="O" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9028" linkRoleName="X" name="명령송신" popupBtn="O" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9030" linkRoleName="X" name="포인터_@송신" popupBtn="O" pos="41" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9032" linkRoleName="X" name="교전상태_@송신" popupBtn="O" pos="42" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9034" linkRoleName="X" name="수동비교_@일치해제" popupBtn="O" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9048" linkRoleName="X" name="페어링_@해제" popupBtn="O" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9044" linkRoleName="X" name="연관해제" popupBtn="O" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9036" linkRoleName="X" name="IFF/SIF_@Mngt" popupBtn="O" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9038" linkRoleName="X" name="플랫폼/_@체계상태_@송신" popupBtn="O" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="9040" linkRoleName="X" name="TAG_@송신" popupBtn="O" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="모의훈련" pos="15" visible="X">
+      <FuncBtn cmdId="20000" linkRoleName="X" name="시나리오_@관리" popupBtn="O" pos="15" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20002" linkRoleName="X" name="개체_@라이브러리" popupBtn="O" pos="16" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20004" linkRoleName="X" name="센서_@라이브러리" popupBtn="O" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20006" linkRoleName="X" name="무장_@라이브러리" popupBtn="O" pos="18" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20008" linkRoleName="X" name="3차원_@전시" popupBtn="O" pos="22" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20010" linkRoleName="X" name="시나리오_@변환" popupBtn="O" pos="23" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20012" linkRoleName="X" name="개체모델_@등록" popupBtn="O" pos="24" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20014" linkRoleName="X" name="편대_@지정" popupBtn="X" pos="36" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20016" linkRoleName="X" name="개체_@편집" popupBtn="O" pos="37" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20018" linkRoleName="X" name="개체_@비활성" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20020" linkRoleName="X" name="개체_@복사" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20022" linkRoleName="X" name="개체_@붙여넣기" popupBtn="X" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20024" linkRoleName="X" name="시나리오_BMP" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20026" linkRoleName="X" name="시나리오재생" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20028" linkRoleName="X" name="시나리오일시정지" popupBtn="X" pos="45" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="20030" linkRoleName="X" name="시나리오정지" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+    </RoleBtn>
+    <RoleBtn name="빈자리" pos="16" visible="X" />
+    <RoleBtn name="전원통제" pos="17" visible="O">
+      <FuncBtn cmdId="30000" linkRoleName="X" name="전시정보_@처리장치_@1-1" popupBtn="X" pos="1" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30006" linkRoleName="X" name="전시정보_@처리장치_@2-1" popupBtn="X" pos="2" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30012" linkRoleName="X" name="전술정보_@처리장치_@1-1" popupBtn="X" pos="3" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30016" linkRoleName="X" name="전술정보_@처리장치_@2-1" popupBtn="X" pos="4" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30024" linkRoleName="X" name="통합연동_@처리장치_@1-1" popupBtn="X" pos="5" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30028" linkRoleName="X" name="통합연동_@처리장치_@2-1" popupBtn="X" pos="6" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30002" linkRoleName="X" name="전시정보_@처리장치_@1-2" popupBtn="X" pos="15" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30008" linkRoleName="X" name="전시정보_@처리장치_@2-2" popupBtn="X" pos="16" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30014" linkRoleName="X" name="전술정보_@처리장치_@1-2" popupBtn="X" pos="17" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30018" linkRoleName="X" name="전술정보_@처리장치_@2-2" popupBtn="X" pos="18" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30026" linkRoleName="X" name="통합연동_@처리장치_@1-2" popupBtn="X" pos="19" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30030" linkRoleName="X" name="통합연동_@처리장치_@2-2" popupBtn="X" pos="20" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30036" linkRoleName="전원통제" name="전원통제_BMP" popupBtn="X" pos="28" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30004" linkRoleName="X" name="전시정보_@처리장치_@1-3" popupBtn="X" pos="29" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30010" linkRoleName="X" name="전시정보_@처리장치_@2-3" popupBtn="X" pos="30" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30020" linkRoleName="X" name="정보_@저장장치_@1" popupBtn="X" pos="31" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30022" linkRoleName="X" name="정보_@저장장치_@2" popupBtn="X" pos="32" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30032" linkRoleName="X" name="함포사격_@통제장치_@1" popupBtn="X" pos="33" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30034" linkRoleName="X" name="함포사격_@통제장치_@2" popupBtn="X" pos="34" pwrCtl="O" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30038" linkRoleName="X" name="전체_@선택" popupBtn="X" pos="43" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30040" linkRoleName="X" name="선택_@해제" popupBtn="X" pos="44" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30042" linkRoleName="X" name="시작" popupBtn="X" pos="46" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30044" linkRoleName="X" name="종료" popupBtn="X" pos="47" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="30046" linkRoleName="X" name="재시작" popupBtn="X" pos="48" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="전시설정" pos="18" visible="O">
+      <FuncBtn cmdId="40001" linkRoleName="X" name="전시장치_@(우) 콘솔_@영상입력" popupBtn="X" pos="6" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40000" linkRoleName="X" name="전시장치_@(우) 외부_@영상입력" popupBtn="X" pos="7" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40002" linkRoleName="X" name="전시화면선택_BMP" popupBtn="X" pos="9" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40004" linkRoleName="X" name="전시화면선택1" popupBtn="X" pos="10" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40006" linkRoleName="X" name="전시화면선택2" popupBtn="X" pos="11" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40008" linkRoleName="X" name="전시화면선택3" popupBtn="X" pos="12" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40010" linkRoleName="X" name="전시화면선택4" popupBtn="X" pos="13" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40012" linkRoleName="X" name="전시기밝기_BMP" popupBtn="X" pos="16" pwrCtl="X" sliderBtn="O" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40014" linkRoleName="X" name="전시기증가" popupBtn="X" pos="17" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40016" linkRoleName="X" name="전시기명암_BMP" popupBtn="X" pos="18" pwrCtl="X" sliderBtn="O" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40018" linkRoleName="X" name="전시기증가" popupBtn="X" pos="19" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40020" linkRoleName="X" name="밝기/명암_@초기화" popupBtn="X" pos="20" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40022" linkRoleName="전시설정" name="전시설정_BMP" popupBtn="X" pos="21" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40024" linkRoleName="X" name="SKP화면밝기_BMP" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="O" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40026" linkRoleName="X" name="SKP화면밝기증가" popupBtn="X" pos="32" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40028" linkRoleName="X" name="기능스위치램프밝기_BMP" popupBtn="X" pos="37" pwrCtl="X" sliderBtn="O" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40030" linkRoleName="X" name="기능스위치램프밝기증가" popupBtn="X" pos="38" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+      <FuncBtn cmdId="40032" linkRoleName="X" name="발사스위치램프밝기_BMP" popupBtn="X" pos="39" pwrCtl="X" sliderBtn="O" switchBtn="X" visible="O" />
+      <FuncBtn cmdId="40034" linkRoleName="X" name="발사스위치램프밝기증가" popupBtn="X" pos="40" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="X" />
+    </RoleBtn>
+    <RoleBtn name="CIWS2능동위상배열레이더" pos="19" visible="O">
+      <FuncBtn cmdId="1031" name="위협표적_@수동선택" pos="1" visible="O" />
+      <FuncBtn cmdId="1041" name="최대위협_@설정" pos="2" visible="O" />
+      <FuncBtn cmdId="1021" name="명중" pos="3" visible="O" />
+      <FuncBtn cmdId="1011" name="소프트킬_@VETO" pos="4" visible="O" />
+      <FuncBtn cmdId="1013" name="하드킬_@VETO" pos="5" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE_BMP" pos="6" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE" pos="7" visible="X" />
+      <FuncBtn cmdId="1032" name="위협표적_@수동제외" pos="8" visible="O" />
+      <FuncBtn cmdId="1042" name="최대위협_@해제" pos="9" visible="O" />
+      <FuncBtn cmdId="1022" name="명중실패" pos="10" visible="O" />
+      <FuncBtn cmdId="1012" name="소프트킬_@VETO_@취소" pos="11" visible="O" />
+      <FuncBtn cmdId="1014" name="하드킬_@VETO_@취소" pos="12" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE_BMP" pos="13" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE" pos="14" visible="X" />
+      <FuncBtn cmdId="50001" name="사격금지" pos="15" visible="O" />
+      <FuncBtn cmdId="50002" name="사격금지무시" pos="16" visible="O" />
+      <FuncBtn cmdId="50003" name="CIWS-II_@관심표적_@전송" pos="17" visible="O" />
+      <FuncBtn cmdId="50004" name="CIWS-II_@직접할당" pos="18" visible="O" />
+      <FuncBtn cmdId="50005" name="배틀숏_@동작" pos="19" visible="O" />
+      <FuncBtn cmdId="50006" name="비상정지_@동작" pos="20" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2능동위상배열레이더" name="CIWS2능동위상배열레이더_BMP" pos="21" visible="O" />
+      <FuncBtn cmdId="50007" name="사격금지_@중지" pos="22" visible="O" />
+      <FuncBtn cmdId="50008" name="사격금지무시_@중지" pos="23" visible="O" />
+      <FuncBtn cmdId="50009" name="CIWS-II_@관심표적_@취소" pos="24" visible="O" />
+      <FuncBtn cmdId="50010" name="CIWS-II_@할당해제" pos="25" visible="O" />
+      <FuncBtn cmdId="50011" name="배틀숏_@중지" pos="26" visible="O" />
+      <FuncBtn cmdId="50012" name="비상정지_@중지" pos="27" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2전자광학추적장비" name="CIWS2전자광학추적장비_BMP" pos="28" visible="O" />
+      <FuncBtn cmdId="51001" name="탐색_@방사 승인" pos="29" visible="O" />
+      <FuncBtn cmdId="51002" name="추적_@방사 승인" pos="30" visible="O" />
+      <FuncBtn cmdId="51003" name="추적_@25Hz" pos="32" visible="O" />
+      <FuncBtn cmdId="51004" name="레이더비디오_@원본" pos="33" visible="O" />
+      <FuncBtn cmdId="51005" name="레이더비디오_@필터" pos="34" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS230mm함포" name="CIWS230mm함포_BMP" pos="35" visible="O" />
+      <FuncBtn cmdId="51006" name="탐색_@방사 차단" pos="36" visible="O" />
+      <FuncBtn cmdId="51007" name="추적_@방사 차단" pos="37" visible="O" />
+      <FuncBtn cmdId="51008" name="탐색_@정밀" pos="38" visible="O" />
+      <FuncBtn cmdId="51009" name="추적_@50Hz" pos="39" visible="O" />
+      <FuncBtn cmdId="51010" name="대함수동_@추적개시" pos="41" visible="O" />
+      <FuncBtn cmdId="51011" name="탐색_@집중" pos="45" visible="O" />
+      <FuncBtn cmdId="51012" name="추적_@100Hz" pos="46" visible="O" />
+      <FuncBtn cmdId="51013" name="대함수동_@추적종료" pos="48" visible="O" />
+    </RoleBtn>
+    <RoleBtn name="CIWS2전자광학추적장비" pos="20" visible="O">
+      <FuncBtn cmdId="1031" name="위협표적_@수동선택" pos="1" visible="O" />
+      <FuncBtn cmdId="1041" name="최대위협_@설정" pos="2" visible="O" />
+      <FuncBtn cmdId="1021" name="명중" pos="3" visible="O" />
+      <FuncBtn cmdId="1011" name="소프트킬_@VETO" pos="4" visible="O" />
+      <FuncBtn cmdId="1013" name="하드킬_@VETO" pos="5" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE_BMP" pos="6" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE" pos="7" visible="X" />
+      <FuncBtn cmdId="1032" name="위협표적_@수동제외" pos="8" visible="O" />
+      <FuncBtn cmdId="1042" name="최대위협_@해제" pos="9" visible="O" />
+      <FuncBtn cmdId="1022" name="명중실패" pos="10" visible="O" />
+      <FuncBtn cmdId="1012" name="소프트킬_@VETO_@취소" pos="11" visible="O" />
+      <FuncBtn cmdId="1014" name="하드킬_@VETO_@취소" pos="12" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE_BMP" pos="13" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE" pos="14" visible="X" />
+      <FuncBtn cmdId="50001" name="사격금지" pos="15" visible="O" />
+      <FuncBtn cmdId="50002" name="사격금지무시" pos="16" visible="O" />
+      <FuncBtn cmdId="50003" name="CIWS-II_@관심표적_@전송" pos="17" visible="O" />
+      <FuncBtn cmdId="50004" name="CIWS-II_@직접할당" pos="18" visible="O" />
+      <FuncBtn cmdId="50005" name="배틀숏_@동작" pos="19" visible="O" />
+      <FuncBtn cmdId="50006" name="비상정지_@동작" pos="20" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2능동위상배열레이더" name="CIWS2능동위상배열레이더_BMP" pos="21" visible="O" />
+      <FuncBtn cmdId="50007" name="사격금지_@중지" pos="22" visible="O" />
+      <FuncBtn cmdId="50008" name="사격금지무시_@중지" pos="23" visible="O" />
+      <FuncBtn cmdId="50009" name="CIWS-II_@관심표적_@취소" pos="24" visible="O" />
+      <FuncBtn cmdId="50010" name="CIWS-II_@할당해제" pos="25" visible="O" />
+      <FuncBtn cmdId="50011" name="배틀숏_@중지" pos="26" visible="O" />
+      <FuncBtn cmdId="50012" name="비상정지_@중지" pos="27" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2전자광학추적장비" name="CIWS2전자광학추적장비_BMP" pos="28" visible="O" />
+      <FuncBtn cmdId="52001" name="TV/SWIR_@설정" popupBtn="O" pos="32" visible="O" />
+      <FuncBtn cmdId="52008" name="조이스틱_@해제" pos="32" visible="O" />
+      <FuncBtn cmdId="52002" name="MWIR_@설정" popupBtn="O" pos="33" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS230mm함포" name="CIWS230mm함포_BMP" pos="35" visible="O" />
+      <FuncBtn cmdId="52003" name="조이스틱_@할당" pos="36" visible="O" />
+      <FuncBtn cmdId="52004" name="표적변경" pos="38" visible="O" />
+      <FuncBtn cmdId="52005" name="세척 시작" pos="40" visible="O" />
+      <FuncBtn cmdId="52006" name="획득창_@생성" pos="41" visible="O" />
+      <FuncBtn cmdId="52007" name="획득창_@삭제" pos="42" visible="O" />
+      <FuncBtn cmdId="52009" name="추적취소" pos="44" visible="O" />
+      <FuncBtn cmdId="52010" name="표적지움" pos="45" visible="O" />
+      <FuncBtn cmdId="52011" name="세척종료" pos="47" visible="O" />
+      <FuncBtn cmdId="52012" name="획득창크기_BMP" pos="48" visible="O" />
+      <FuncBtn cmdId="52013" name="획득창크기+" pos="49" visible="X" />
+    </RoleBtn>
+    <RoleBtn name="CIWS230mm함포" pos="21" visible="O">
+      <FuncBtn cmdId="1031" name="위협표적_@수동선택" pos="1" visible="O" />
+      <FuncBtn cmdId="1041" name="최대위협_@설정" pos="2" visible="O" />
+      <FuncBtn cmdId="1021" name="명중" pos="3" visible="O" />
+      <FuncBtn cmdId="1011" name="소프트킬_@VETO" pos="4" visible="O" />
+      <FuncBtn cmdId="1013" name="하드킬_@VETO" pos="5" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE_BMP" pos="6" visible="O" />
+      <FuncBtn cmdId="1001" name="OPENFIRE" pos="7" visible="X" />
+      <FuncBtn cmdId="1032" name="위협표적_@수동제외" pos="8" visible="O" />
+      <FuncBtn cmdId="1042" name="최대위협_@해제" pos="9" visible="O" />
+      <FuncBtn cmdId="1022" name="명중실패" pos="10" visible="O" />
+      <FuncBtn cmdId="1012" name="소프트킬_@VETO_@취소" pos="11" visible="O" />
+      <FuncBtn cmdId="1014" name="하드킬_@VETO_@취소" pos="12" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE_BMP" pos="13" visible="O" />
+      <FuncBtn cmdId="1002" name="HOLDFIRE" pos="14" visible="X" />
+      <FuncBtn cmdId="50001" name="사격금지" pos="15" visible="O" />
+      <FuncBtn cmdId="50002" name="사격금지무시" pos="16" visible="O" />
+      <FuncBtn cmdId="50003" name="CIWS-II_@관심표적_@전송" pos="17" visible="O" />
+      <FuncBtn cmdId="50004" name="CIWS-II_@직접할당" pos="18" visible="O" />
+      <FuncBtn cmdId="50005" name="배틀숏_@동작" pos="19" visible="O" />
+      <FuncBtn cmdId="50006" name="비상정지_@동작" pos="20" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2능동위상배열레이더" name="CIWS2능동위상배열레이더_BMP" pos="21" visible="O" />
+      <FuncBtn cmdId="50007" name="사격금지_@중지" pos="22" visible="O" />
+      <FuncBtn cmdId="50008" name="사격금지무시_@중지" pos="23" visible="O" />
+      <FuncBtn cmdId="50009" name="CIWS-II_@관심표적_@취소" pos="24" visible="O" />
+      <FuncBtn cmdId="50010" name="CIWS-II_@할당해제" pos="25" visible="O" />
+      <FuncBtn cmdId="50011" name="배틀숏_@중지" pos="26" visible="O" />
+      <FuncBtn cmdId="50012" name="비상정지_@중지" pos="27" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS2전자광학추적장비" name="CIWS2전자광학추적장비_BMP" pos="28" visible="O" />
+      <FuncBtn cmdId="53001" name="NFZ_@진입무시_@동작" pos="31" visible="O" />
+      <FuncBtn cmdId="53002" name="NFZ_@진입무시_@해제" pos="32" visible="O" />
+      <FuncBtn cmdId="0" linkRoleName="CIWS230mm함포" name="CIWS230mm함포_BMP" pos="35" visible="O" />
+      <FuncBtn cmdId="53004" name="AC_@켬" pos="36" visible="O" />
+      <FuncBtn cmdId="53005" name="AHPC_@켬" pos="37" visible="O" />
+      <FuncBtn cmdId="53006" name="위협사격_@켬" pos="40" visible="O" />
+      <FuncBtn cmdId="53007" name="명중/_@요격평가_@지원" popupBtn="O" pos="41" visible="O" />
+      <FuncBtn cmdId="53008" name="AC_@끔" pos="43" visible="O" />
+      <FuncBtn cmdId="53009" name="AHPC_@끔" pos="44" visible="O" />
+      <FuncBtn cmdId="53010" name="위협사격_@끔" pos="47" visible="O" />
+    </RoleBtn>
+  </User>
+</Service>
