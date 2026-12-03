@@ -32,6 +32,47 @@ void CheckSelection(const softkey::SoftkeyMenu& menu, int selectedPos)
     }
     Check(selected == (selectedPos ? 1 : 0), "Wrong selection count");
 }
+
+void PrintCase(const wchar_t* description)
+{
+    static int number = 0;
+    std::wcout << L"\n[Case " << ++number << L"] " << description << L'\n';
+}
+
+const wchar_t* ResultName(softkey::NavigateResult result)
+{
+    switch (result)
+    {
+    case softkey::NavigateResult::Invalid: return L"Invalid";
+    case softkey::NavigateResult::Entered: return L"Entered";
+    case softkey::NavigateResult::Leaf: return L"Leaf";
+    case softkey::NavigateResult::Back: return L"Back";
+    }
+    return L"Unknown";
+}
+
+void Expect(bool actual, bool expected)
+{
+    std::wcout << L"Result: " << (actual ? L"true" : L"false")
+               << L" (expected: " << (expected ? L"true" : L"false") << L")\n";
+    Check(actual == expected, "Unexpected bool result in scripted case");
+}
+
+void Expect(softkey::NavigateResult actual, softkey::NavigateResult expected)
+{
+    std::wcout << L"Result: " << ResultName(actual)
+               << L" (expected: " << ResultName(expected) << L")\n";
+    Check(actual == expected, "Unexpected navigation result in scripted case");
+}
+
+void CheckPage(const softkey::SoftkeyMenu& menu, int rolePos, std::size_t count, int selectedPos)
+{
+    const auto buttons = menu.GetCurDepthFuncBtnInfo();
+    Check(buttons.size() == count, "Wrong button count in scripted case");
+    for (const auto& button : buttons)
+        Check(button.rolePos == rolePos && button.depth == 0, "Unexpected role/depth in scripted case");
+    CheckSelection(menu, selectedPos);
+}
 }
 
 int main()
@@ -45,8 +86,124 @@ int main()
         char path[] = "../../전단 지휘관.xml";
         SoftkeyMenu menu;
         std::wcout << L"XML: 전단 지휘관.xml\n";
-        Check(menu.LoadXml(path), "Load actual XML with Korean MBCS path");
+        std::wcout << L"=== 단계별 API 호출 테스트 ===\n";
+
+        PrintCase(L"LoadXml(path) -> PrintCurDepthButtons(): XML 읽기, 역할 미선택");
+        Expect(menu.LoadXml(path), true);
+        menu.PrintCurDepthButtons();
         Check(menu.GetCurDepthFuncBtnInfo().empty(), "Load must not select a role");
+
+        PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 역할 1의 첫 뎁스");
+        Expect(menu.SetCurPos(1), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+
+        // NavigateTo prints the resulting page itself. Do not print it twice.
+        PrintCase(L"NavigateTo(1): 끝단 버튼, 뎁스 0 유지 / 목록 자동 출력");
+        Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"SetCurPos(2) -> PrintCurDepthButtons(): 기능 버튼이 없는 역할로 전환");
+        Expect(menu.SetCurPos(2), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 2, 0, 0);
+
+        PrintCase(L"NavigateTo(1): 빈 역할에는 해당 기능 버튼이 없음");
+        Expect(menu.NavigateTo(1), NavigateResult::Invalid);
+        CheckPage(menu, 2, 0, 0);
+
+        PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 빈 역할의 첫 뎁스에서 상위 이동 불가");
+        Expect(menu.NavigateBack(), false);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 2, 0, 0);
+
+        PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 역할 1로 복귀, 기능 선택 초기화");
+        Expect(menu.SetCurPos(1), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+
+        PrintCase(L"NavigateTo(1): 끝단 버튼 첫 번째 클릭");
+        Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"NavigateTo(1): 같은 끝단 버튼 재클릭, 더 내려가지 않음");
+        Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"NavigateTo(23): 역할 1에 중복 pos=23, 기존 상태 유지");
+        Expect(menu.NavigateTo(23), NavigateResult::Invalid);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"NavigateTo(0): 기능 번호 범위 미만, 기존 상태 유지");
+        Expect(menu.NavigateTo(0), NavigateResult::Invalid);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"NavigateTo(50): 기능 번호 범위 초과, 기존 상태 유지");
+        Expect(menu.NavigateTo(50), NavigateResult::Invalid);
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 역할 첫 뎁스 위로 이동 불가");
+        Expect(menu.NavigateBack(), false);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"SetCurPos(0) -> PrintCurDepthButtons(): 잘못된 역할 번호, 역할 1 유지");
+        Expect(menu.SetCurPos(0), false);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"SetCurPos(22) -> PrintCurDepthButtons(): 없는 역할, 역할 1 유지");
+        Expect(menu.SetCurPos(22), false);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 1);
+
+        PrintCase(L"SetCurPos(3) -> PrintCurDepthButtons(): 다른 역할의 첫 뎁스로 전환");
+        Expect(menu.SetCurPos(3), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 3, 41, 0);
+
+        PrintCase(L"NavigateTo(2): 현재 역할 3의 기능 번호 2 처리");
+        Expect(menu.NavigateTo(2), NavigateResult::Leaf);
+        CheckPage(menu, 3, 41, 2);
+
+        PrintCase(L"SetCurPos(21) -> PrintCurDepthButtons(): 마지막 역할로 전환");
+        Expect(menu.SetCurPos(21), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 21, 38, 0);
+
+        PrintCase(L"NavigateTo(1): 역할 21의 끝단 버튼 처리");
+        Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        CheckPage(menu, 21, 38, 1);
+
+        PrintCase(L"GetCurDepthFuncBtnInfo() -> PrintCurDepthButtons(): 목록 조회 후 상태 유지");
+        const auto snapshot = menu.GetCurDepthFuncBtnInfo();
+        std::wcout << L"Result: " << snapshot.size() << L" buttons (expected: 38)\n";
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 21, 38, 1);
+
+        PrintCase(L"SetCurPos(21) -> PrintCurDepthButtons(): 같은 역할 재지정, 기능 선택 초기화");
+        Expect(menu.SetCurPos(21), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 21, 38, 0);
+
+        PrintCase(L"LoadXml(path) -> PrintCurDepthButtons(): 다시 읽으면 역할 선택 초기화");
+        Expect(menu.LoadXml(path), true);
+        menu.PrintCurDepthButtons();
+        Check(menu.GetCurDepthFuncBtnInfo().empty(), "Reload clears the role in scripted case");
+        Check(snapshot.size() == 38 && snapshot[0].rolePos == 21 && snapshot[0].selected,
+              "Returned snapshot survives role reset and reload");
+
+        PrintCase(L"NavigateTo(1): 다시 읽은 뒤 역할을 지정하지 않았으므로 이동 불가");
+        Expect(menu.NavigateTo(1), NavigateResult::Invalid);
+        Check(menu.GetCurDepthFuncBtnInfo().empty(), "Invalid activation must not select a role");
+
+        PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 다시 역할 지정 후 정상 표시");
+        Expect(menu.SetCurPos(1), true);
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+        std::wcout << L"PASS: 24 scripted API cases\n"
+                   << L"=== 전체 역할/기능 버튼 검사 ===\n";
+
         // Counts independently obtained with System.Xml.XmlDocument.
         const std::size_t expected[] = {51, 0, 41, 32, 33, 48, 22, 20, 36, 0, 38,
                                        23, 33, 39, 16, 0, 24, 19, 42, 42, 38};
