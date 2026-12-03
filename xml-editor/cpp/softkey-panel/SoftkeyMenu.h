@@ -42,7 +42,9 @@ struct FuncBtnInfo
 class SoftkeyMenu
 {
 public:
-    // A NUL-terminated UTF-8 file path. The buffer is never modified/retained.
+    // A NUL-terminated path in the Windows ANSI code page (CP_ACP), such as
+    // CP949 on Korean Windows. The buffer is never modified/retained.
+    // Only the input path uses MBCS; XML content and returned strings stay wide.
     // Success clears the selection; failure preserves the previous document.
     bool LoadXml(char* path);
 

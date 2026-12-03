@@ -1,5 +1,7 @@
-// Main test course for the actual workspace XML (2026-12-03).
+﻿// Main test course for the actual workspace XML (2026-12-03).
 // Run from cpp/softkey-panel. Loads only the real XML; never writes it.
+// Korean MBCS build: /source-charset:utf-8 /execution-charset:.949 /D_MBCS
+// The narrow path literal must use the runtime Windows ANSI code page, not u8.
 #include "SoftkeyMenu.h"
 #include <cstdio>
 #include <fcntl.h>
@@ -40,10 +42,10 @@ int main()
     {
         using namespace softkey;
         // Run from cpp/softkey-panel. Original file is only read.
-        char path[] = u8"../../전단 지휘관.xml";
+        char path[] = "../../전단 지휘관.xml";
         SoftkeyMenu menu;
         std::wcout << L"XML: 전단 지휘관.xml\n";
-        Check(menu.LoadXml(path), "Load actual XML with Korean UTF-8 path");
+        Check(menu.LoadXml(path), "Load actual XML with Korean MBCS path");
         Check(menu.GetCurDepthFuncBtnInfo().empty(), "Load must not select a role");
         // Counts independently obtained with System.Xml.XmlDocument.
         const std::size_t expected[] = {51, 0, 41, 32, 33, 48, 22, 20, 36, 0, 38,

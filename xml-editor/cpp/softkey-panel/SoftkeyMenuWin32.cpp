@@ -11,11 +11,16 @@ namespace softkey
 {
 bool SoftkeyMenu::ReadXml(const char* path, Document& document, std::wstring& error)
 {
-    // Be explicit about char* encoding; do not guess UTF-8 versus the system ACP.
-    const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, nullptr, 0);
-    if (!length) { error = L"XML path is not valid UTF-8."; return false; }
+    // char* paths follow the calling Windows MBCS application's ANSI code page.
+    // Korean Windows normally uses 949. Do not guess UTF-8 from the input bytes.
+    const int length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, path, -1, nullptr, 0);
+    if (!length)
+    {
+        error = L"XML path is invalid in Windows ANSI code page " + std::to_wstring(GetACP()) + L".";
+        return false;
+    }
     std::vector<wchar_t> widePath(static_cast<std::size_t>(length));
-    if (!MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, widePath.data(), length))
+    if (!MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, path, -1, widePath.data(), length))
     {
         error = L"Could not convert the XML path to UTF-16.";
         return false;
