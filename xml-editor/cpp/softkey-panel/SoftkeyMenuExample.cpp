@@ -106,6 +106,27 @@ int main()
     menu.SetCurPos(1);
     menu.PrintCurDepthButtons();
 
-    std::printf("\nEND: 18 direct-call scenarios completed.\n");
+    std::printf("\n[19] GetRoleBtnInfo(): 역할 버튼 전체 조회\n");
+    const auto roles = menu.GetRoleBtnInfo();
+    std::printf("Role count=%zu\n", roles.size());
+    for (const auto& role : roles)
+        std::printf("pos=%d name=%s visible=%s selected=%s\n",
+            role.pos, role.name.c_str(), role.visible.c_str(), role.selected ? "true" : "false");
+
+    std::printf("\n[20] GetRoleBtnInfo(3, roleInfo): 역할 조회, 현재 역할은 유지\n");
+    softkey::RoleBtnInfo roleInfo;
+    found = menu.GetRoleBtnInfo(3, roleInfo);
+    std::printf("found=%s\n", found ? "true" : "false");
+    if (found)
+        std::printf("pos=%d name=%s visible=%s\n",
+            roleInfo.pos, roleInfo.name.c_str(), roleInfo.visible.c_str());
+    menu.PrintCurDepthButtons();
+
+    std::printf("\n[21] GetRoleBtnInfo(0, roleInfo): 실패하면 기존 조회 정보 유지\n");
+    found = menu.GetRoleBtnInfo(0, roleInfo);
+    std::printf("found=%s retained pos=%d name=%s\n",
+        found ? "true" : "false", roleInfo.pos, roleInfo.name.c_str());
+
+    std::printf("\nEND: 21 direct-call scenarios completed.\n");
     return 0;
 }

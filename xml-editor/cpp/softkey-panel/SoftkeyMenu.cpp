@@ -163,6 +163,58 @@ bool SoftkeyMenu::GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const
     return false;
 }
 
+std::vector<RoleBtnInfo> SoftkeyMenu::GetRoleBtnInfo() const
+{
+    const auto& document = navigator_.Xml();
+    const NodeId currentRole = navigator_.View().currentRole;
+    std::vector<RoleBtnInfo> result;
+    std::map<int, std::size_t> counts;
+    for (NodeId id = 0; id < document.Size(); ++id)
+    {
+        const auto& node = *document.Get(id);
+        const auto* parent = document.Get(node.parent);
+        if (node.tag != "RoleBtn" || !parent || parent->tag != "User") continue;
+        const int pos = ParsePosition(node.Attribute("pos"), (std::numeric_limits<int>::max)());
+        if (!pos) continue;
+        RoleBtnInfo info;
+        info.pos = pos;
+        info.name = node.Label();
+        info.cmdId = node.Attribute("cmdId");
+        info.visible = node.Attribute("visible");
+        info.popupBtn = node.Attribute("popupBtn");
+        info.pwrCtl = node.Attribute("pwrCtl");
+        info.sliderBtn = node.Attribute("sliderBtn");
+        info.switchBtn = node.Attribute("switchBtn");
+        info.pressed = node.Attribute("pressed");
+        info.backBtn = node.Attribute("backBtn");
+        info.attributes = node.attributes;
+        info.selected = id == currentRole;
+        for (const auto child : node.children)
+            if (document.Get(child)->tag == "FuncBtn") { info.hasChildren = true; break; }
+        ++counts[pos];
+        result.push_back(std::move(info));
+    }
+    for (auto& role : result) role.duplicatePos = counts[role.pos] > 1;
+    std::stable_sort(result.begin(), result.end(), [](const RoleBtnInfo& a, const RoleBtnInfo& b)
+    {
+        return a.pos < b.pos;
+    });
+    return result;
+}
+
+bool SoftkeyMenu::GetRoleBtnInfo(int rolePos, RoleBtnInfo& info) const
+{
+    if (rolePos < 1) return false;
+    for (auto& role : GetRoleBtnInfo())
+    {
+        if (role.pos != rolePos) continue;
+        if (role.duplicatePos) return false;
+        info = std::move(role);
+        return true;
+    }
+    return false;
+}
+
 std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)
 {
     // Console columns, not UTF-16 code units. Korean/CJK/fullwidth glyphs use two.

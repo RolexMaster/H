@@ -37,6 +37,25 @@ struct FuncBtnInfo
     bool duplicatePos = false;
 };
 
+// RoleBtn attributes use the same CP_ACP snapshot rules as FuncBtnInfo.
+struct RoleBtnInfo
+{
+    int pos = 0;
+    std::string name;
+    std::string cmdId;
+    std::string visible;
+    std::string popupBtn;
+    std::string pwrCtl;
+    std::string sliderBtn;
+    std::string switchBtn;
+    std::string pressed;
+    std::string backBtn;
+    Attributes attributes;
+    bool selected = false; // The current role, including while inside its submenus.
+    bool hasChildren = false; // Has direct FuncBtn children.
+    bool duplicatePos = false;
+};
+
 // Main-facing API, including whole-page and single-position queries.
 // No window/COM initialization is required by the caller. Use on one thread.
 class SoftkeyMenu
@@ -66,6 +85,15 @@ public:
     // False for pos outside 1..49, no role, missing position, or duplicate position.
     // On success, info is an independent snapshot; on failure, info is unchanged.
     bool GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const;
+
+    // Query all RoleBtn elements directly under User, even before SetCurPos().
+    // Positive int positions only; no panel-slot limit. Sorted by numeric pos,
+    // with duplicates retained in XML order. No navigation or console output.
+    std::vector<RoleBtnInfo> GetRoleBtnInfo() const;
+
+    // False for nonpositive, missing or duplicate pos; info is unchanged.
+    // On success, info is an independent snapshot. Does not select the role.
+    bool GetRoleBtnInfo(int rolePos, RoleBtnInfo& info) const;
 
 private:
     // Called only by NavigateTo() when the destination has a true backBtn.
