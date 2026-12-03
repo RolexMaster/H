@@ -1,4 +1,5 @@
 #include "SoftkeyMenu.h"
+#include <algorithm>
 #include <iostream>
 #include <limits>
 #include <utility>
@@ -168,6 +169,65 @@ bool SoftkeyMenu::GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const
     return false;
 }
 
+std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)
+{
+    // Console columns, not UTF-16 code units. Korean/CJK/fullwidth glyphs use two.
+    if ((c >= 0x0300 && c <= 0x036f) || (c >= 0x1ab0 && c <= 0x1aff)
+        || (c >= 0x1dc0 && c <= 0x1dff) || (c >= 0x20d0 && c <= 0x20ff)
+        || (c >= 0xfe00 && c <= 0xfe0f) || (c >= 0xfe20 && c <= 0xfe2f)
+        || c == 0x200d || (c >= 0xe0100 && c <= 0xe01ef)) return 0;
+    if ((c >= 0x1100 && c <= 0x115f) || c == 0x2329 || c == 0x232a
+        || (c >= 0x2e80 && c <= 0xa4cf && c != 0x303f)
+        || (c >= 0xac00 && c <= 0xd7a3) || (c >= 0xf900 && c <= 0xfaff)
+        || (c >= 0xfe10 && c <= 0xfe19) || (c >= 0xfe30 && c <= 0xfe6f)
+        || (c >= 0xff01 && c <= 0xff60) || (c >= 0xffe0 && c <= 0xffe6)
+        || (c >= 0x1f300 && c <= 0x1faff) || (c >= 0x20000 && c <= 0x3fffd)) return 2;
+    return 1;
+}
+
+std::vector<std::wstring> SoftkeyMenu::WrapConsoleText(const std::wstring& text, std::size_t width)
+{
+    std::vector<std::wstring> lines;
+    std::wstring line;
+    std::size_t columns = 0;
+    const auto flush = [&]()
+    {
+        lines.push_back(line + std::wstring(width - columns, L' '));
+        line.clear();
+        columns = 0;
+    };
+    for (std::size_t i = 0; i < text.size();)
+    {
+        unsigned int c = static_cast<unsigned int>(text[i]);
+        std::size_t units = 1;
+        if (c >= 0xd800 && c <= 0xdbff && i + 1 < text.size())
+        {
+            const auto low = static_cast<unsigned int>(text[i + 1]);
+            if (low >= 0xdc00 && low <= 0xdfff)
+            {
+                c = 0x10000 + ((c - 0xd800) << 10) + (low - 0xdc00);
+                units = 2;
+            }
+        }
+        if (c == L'\r' || c == L'\n')
+        {
+            if (c == L'\r' && i + 1 < text.size() && text[i + 1] == L'\n') ++i;
+            flush();
+        }
+        else
+        {
+            const bool control = c < 0x20 || (c >= 0x7f && c <= 0x9f);
+            const auto glyphWidth = control ? 1 : ConsoleCharWidth(c);
+            if (columns + glyphWidth > width) flush();
+            line += control ? L" " : text.substr(i, units);
+            columns += glyphWidth;
+        }
+        i += units;
+    }
+    flush();
+    return lines;
+}
+
 void SoftkeyMenu::PrintCurDepthButtons() const
 {
     const auto view = navigator_.View();
@@ -185,14 +245,45 @@ void SoftkeyMenu::PrintCurDepthButtons() const
     std::wcout << L"\nDepth: " << (view.breadcrumb.size() - 1) << L'\n';
     const auto buttons = GetCurDepthFuncBtnInfo();
     if (buttons.empty()) std::wcout << L"(No displayable function buttons)\n";
+    constexpr std::size_t cellWidth = 12; // 106 console columns including borders.
+    std::array<std::vector<std::wstring>, 49> cells;
+    for (std::size_t i = 0; i < cells.size(); ++i)
+        cells[i] = WrapConsoleText(L"pos=" + std::to_wstring(i + 1), cellWidth);
     for (const auto& button : buttons)
     {
-        std::wcout << (button.selected ? L"* " : L"  ")
-            << L"pos=" << button.pos << L" [" << button.row << L"," << button.column << L"] "
-            << button.name << L"  cmdId=" << button.cmdId << L"  visible=" << button.visible
-            << L"  backBtn=" << button.backBtn
-            << (IsTrue(button.backBtn) ? L"  [back]" : button.hasChildren ? L"  [submenu]" : L"  [leaf]")
-            << (button.duplicatePos ? L"  [duplicate pos: navigation disabled]" : L"") << L'\n';
+        auto& cell = cells[static_cast<std::size_t>(button.pos - 1)];
+        std::wstring label = button.selected ? L"* " : L"";
+        if (IsTrue(button.backBtn)) label += L"< ";
+        else if (button.hasChildren) label += L"> ";
+        if (button.duplicatePos) label += L"! ";
+        label += button.name;
+        label += L"\ncmd=" + button.cmdId + L" v=" + button.visible;
+        if (!button.backBtn.empty()) label += L"\nback=" + button.backBtn;
+        if (cell.size() > 1) cell.push_back(std::wstring(cellWidth, L'-'));
+        const auto lines = WrapConsoleText(label, cellWidth);
+        cell.insert(cell.end(), lines.begin(), lines.end());
+    }
+    std::wstring border = L"+";
+    for (int column = 0; column < 7; ++column)
+        border += std::wstring(cellWidth + 2, L'-') + L"+";
+    std::wcout << L"* selected | > submenu | < back | ! duplicate pos (navigation disabled)\n"
+               << border << L'\n';
+    for (std::size_t row = 0; row < 7; ++row)
+    {
+        std::size_t height = 2; // Keep a blank name line even for an empty row.
+        for (std::size_t column = 0; column < 7; ++column)
+            height = (std::max)(height, cells[row * 7 + column].size());
+        for (std::size_t line = 0; line < height; ++line)
+        {
+            std::wcout << L'|';
+            for (std::size_t column = 0; column < 7; ++column)
+            {
+                const auto& cell = cells[row * 7 + column];
+                std::wcout << L' ' << (line < cell.size() ? cell[line] : std::wstring(cellWidth, L' ')) << L" |";
+            }
+            std::wcout << L'\n';
+        }
+        std::wcout << border << L'\n';
     }
     // The legacy view also reports 14-slot role placement warnings. This API
     // selects roles by XML pos without a 14-role display limit, so report only

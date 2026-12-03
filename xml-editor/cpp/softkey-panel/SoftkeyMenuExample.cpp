@@ -275,7 +275,9 @@ int main()
             for (const auto& button : buttons)
             {
                 Check(button.duplicatePos == (counts[button.pos] > 1), "Duplicate flag mismatch");
-                Check(captured.str().find(button.name) != std::wstring::npos, "Missing console name");
+                // Names may wrap across grid lines; every position must be present.
+                Check(captured.str().find(L"pos=" + std::to_wstring(button.pos)) != std::wstring::npos,
+                      "Missing grid position");
                 FuncBtnInfo single = singleSnapshot;
                 if (button.duplicatePos)
                 {

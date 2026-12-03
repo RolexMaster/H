@@ -57,6 +57,7 @@ public:
     // At the role root, it returns Invalid and leaves the selection unchanged.
     // Navigation produces no output. Call PrintCurDepthButtons() explicitly.
     NavigateResult NavigateTo(int funcPos);
+    // Print a 7-row x 7-column grid, preserving empty slots and wrapping names.
     void PrintCurDepthButtons() const;
     std::vector<FuncBtnInfo> GetCurDepthFuncBtnInfo() const;
 
@@ -68,6 +69,8 @@ public:
 private:
     // Called only by NavigateTo() when the destination has a true backBtn.
     bool NavigateBack();
+    static std::size_t ConsoleCharWidth(unsigned int codepoint);
+    static std::vector<std::wstring> WrapConsoleText(const std::wstring& text, std::size_t width);
     static int ParsePosition(const std::wstring& text, int maximum);
     static bool IsTrue(const std::wstring& text);
     static bool ReadXml(const char* path, Document& document, std::wstring& error);
