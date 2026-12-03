@@ -37,7 +37,7 @@ struct FuncBtnInfo
     bool duplicatePos = false;
 };
 
-// Main-facing API: only these six operations are public.
+// Main-facing API: only these five operations are public.
 // No window/COM initialization is required by the caller. Use on one thread.
 class SoftkeyMenu
 {
@@ -53,15 +53,16 @@ public:
     bool SetCurPos(int rolePos);
 
     // Resolve funcPos only among the CURRENT parent's direct FuncBtn children.
-    // A true backBtn takes priority over children/leaf selection. At the role
-    // root, a back button returns Invalid and leaves the selection unchanged.
+    // A true backBtn calls private NavigateBack() before children/leaf selection.
+    // At the role root, it returns Invalid and leaves the selection unchanged.
     // Navigation produces no output. Call PrintCurDepthButtons() explicitly.
     NavigateResult NavigateTo(int funcPos);
-    bool NavigateBack();
     void PrintCurDepthButtons() const;
     std::vector<FuncBtnInfo> GetCurDepthFuncBtnInfo() const;
 
 private:
+    // Called only by NavigateTo() when the destination has a true backBtn.
+    bool NavigateBack();
     static int ParsePosition(const std::wstring& text, int maximum);
     static bool IsTrue(const std::wstring& text);
     static bool ReadXml(const char* path, Document& document, std::wstring& error);

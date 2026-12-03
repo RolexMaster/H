@@ -114,11 +114,6 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 2, 0, 0);
 
-        PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 빈 역할의 첫 뎁스에서 상위 이동 불가");
-        Expect(menu.NavigateBack(), false);
-        menu.PrintCurDepthButtons();
-        CheckPage(menu, 2, 0, 0);
-
         PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 역할 1로 복귀, 기능 선택 초기화");
         Expect(menu.SetCurPos(1), true);
         menu.PrintCurDepthButtons();
@@ -146,11 +141,6 @@ int main()
 
         PrintCase(L"NavigateTo(50) -> PrintCurDepthButtons(): 기능 번호 범위 초과, 기존 상태 유지");
         Expect(menu.NavigateTo(50), NavigateResult::Invalid);
-        menu.PrintCurDepthButtons();
-        CheckPage(menu, 1, 51, 1);
-
-        PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 역할 첫 뎁스 위로 이동 불가");
-        Expect(menu.NavigateBack(), false);
         menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
@@ -211,7 +201,7 @@ int main()
         Expect(menu.SetCurPos(1), true);
         menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 0);
-        std::wcout << L"PASS: 24 scripted API cases\n"
+        std::wcout << L"PASS: 22 scripted API cases\n"
                    << L"=== 전체 역할/기능 버튼 검사 ===\n";
 
         // Counts independently obtained with System.Xml.XmlDocument.
@@ -269,12 +259,10 @@ int main()
                 {
                     Check(menu.NavigateTo(entry.first) == NavigateResult::Leaf, "Actual direct button is a leaf");
                     menu.PrintCurDepthButtons();
-                    Check(!menu.NavigateBack(), "Back must stop at role root");
                     CheckSelection(menu, entry.first);
                     ++leaves;
                 }
             }
-            Check(!menu.NavigateBack(), "Cannot go above role root, including empty role");
             std::wcout << L"PASS: rolePos=" << role << L'\n';
         }
         Check(total == 597 && leaves == 589 && duplicateGroups == 4 && duplicateItems == 8,
@@ -282,7 +270,7 @@ int main()
         Check(!menu.SetCurPos(0) && !menu.SetCurPos(22), "Missing roles must fail");
         Check(menu.LoadXml(path) && menu.GetCurDepthFuncBtnInfo().empty(), "Reload resets selection");
         std::wcout << L"PASS: roles=21, functions=597, unique leaf activations=589, duplicate groups=4, duplicate items=8\n"
-                   << L"PASS: Korean path/names, positions, 7x7 coordinates, selection, console output, root boundary, reload\n"
+                   << L"PASS: Korean path/names, positions, 7x7 coordinates, selection, console output, unchanged leaf depth, reload\n"
                    << L"LIMIT: no nested FuncBtn or backBtn attributes in this original XML\n";
         return 0;
     }
