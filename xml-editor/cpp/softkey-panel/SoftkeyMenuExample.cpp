@@ -18,6 +18,17 @@ void Check(bool ok, const char* message)
     if (!ok) throw std::runtime_error(message);
 }
 
+bool SameInfo(const softkey::FuncBtnInfo& a, const softkey::FuncBtnInfo& b)
+{
+    return a.rolePos == b.rolePos && a.pos == b.pos && a.row == b.row
+        && a.column == b.column && a.depth == b.depth && a.name == b.name
+        && a.cmdId == b.cmdId && a.visible == b.visible && a.popupBtn == b.popupBtn
+        && a.pwrCtl == b.pwrCtl && a.sliderBtn == b.sliderBtn && a.switchBtn == b.switchBtn
+        && a.pressed == b.pressed && a.backBtn == b.backBtn && a.attributes == b.attributes
+        && a.selected == b.selected && a.hasChildren == b.hasChildren
+        && a.duplicatePos == b.duplicatePos;
+}
+
 void CheckSelection(const softkey::SoftkeyMenu& menu, int selectedPos)
 {
     int selected = 0;
@@ -85,6 +96,8 @@ int main()
         // Run from cpp/softkey-panel. Original file is only read.
         char path[] = "../../전단 지휘관.xml";
         SoftkeyMenu menu;
+        FuncBtnInfo info;
+        Check(!menu.GetCurDepthFuncBtnInfo(5, info), "Lookup before LoadXml must fail");
         std::wcout << L"XML: 전단 지휘관.xml\n";
         std::wcout << L"=== 단계별 API 호출 테스트 ===\n";
 
@@ -92,6 +105,7 @@ int main()
         Expect(menu.LoadXml(path), true);
         menu.PrintCurDepthButtons();
         Check(menu.GetCurDepthFuncBtnInfo().empty(), "Load must not select a role");
+        Check(!menu.GetCurDepthFuncBtnInfo(5, info), "Lookup without a role must fail");
 
         PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 역할 1의 첫 뎁스");
         Expect(menu.SetCurPos(1), true);
@@ -108,6 +122,7 @@ int main()
         Expect(menu.SetCurPos(2), true);
         menu.PrintCurDepthButtons();
         CheckPage(menu, 2, 0, 0);
+        Check(!menu.GetCurDepthFuncBtnInfo(5, info), "Lookup in empty role must fail");
 
         PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 빈 역할에는 해당 기능 버튼이 없음");
         Expect(menu.NavigateTo(1), NavigateResult::Invalid);
@@ -201,7 +216,30 @@ int main()
         Expect(menu.SetCurPos(1), true);
         menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 0);
-        std::wcout << L"PASS: 22 scripted API cases\n"
+        PrintCase(L"GetCurDepthFuncBtnInfo(5, info) -> PrintCurDepthButtons(): 현재 뎁스의 버튼 하나 조회");
+        Expect(menu.GetCurDepthFuncBtnInfo(5, info), true);
+        Check(info.rolePos == 1 && info.pos == 5 && info.depth == 0
+              && info.row == 0 && info.column == 4 && info.cmdId == L"1013"
+              && info.visible == L"O", "Wrong actual pos=5 button information");
+        std::wcout << L"Button: pos=" << info.pos << L" name=" << info.name
+                   << L" cmdId=" << info.cmdId << L" visible=" << info.visible << L'\n';
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+        const auto singleSnapshot = info;
+
+        PrintCase(L"GetCurDepthFuncBtnInfo(23, info) -> PrintCurDepthButtons(): 중복 번호 조회 실패");
+        Expect(menu.GetCurDepthFuncBtnInfo(23, info), false);
+        Check(SameInfo(info, singleSnapshot), "Failed duplicate lookup must preserve info");
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+
+        PrintCase(L"GetCurDepthFuncBtnInfo(0/50, info) -> PrintCurDepthButtons(): 범위 밖 조회 실패");
+        Expect(menu.GetCurDepthFuncBtnInfo(0, info), false);
+        Expect(menu.GetCurDepthFuncBtnInfo(50, info), false);
+        Check(SameInfo(info, singleSnapshot), "Failed range lookup must preserve info");
+        menu.PrintCurDepthButtons();
+        CheckPage(menu, 1, 51, 0);
+        std::wcout << L"PASS: 25 scripted API cases\n"
                    << L"=== 전체 역할/기능 버튼 검사 ===\n";
 
         // Counts independently obtained with System.Xml.XmlDocument.
@@ -238,6 +276,17 @@ int main()
             {
                 Check(button.duplicatePos == (counts[button.pos] > 1), "Duplicate flag mismatch");
                 Check(captured.str().find(button.name) != std::wstring::npos, "Missing console name");
+                FuncBtnInfo single = singleSnapshot;
+                if (button.duplicatePos)
+                {
+                    Check(!menu.GetCurDepthFuncBtnInfo(button.pos, single), "Duplicate lookup must fail");
+                    Check(SameInfo(single, singleSnapshot), "Failed lookup changed info");
+                }
+                else
+                {
+                    Check(menu.GetCurDepthFuncBtnInfo(button.pos, single), "Unique lookup must succeed");
+                    Check(SameInfo(single, button), "Single lookup must return every field");
+                }
             }
             std::wcout << L"rolePos=" << role << L" buttons=" << buttons.size() << L'\n';
             // Show the initial list too, including roles with no function buttons.
@@ -269,8 +318,11 @@ int main()
               "Actual XML totals changed");
         Check(!menu.SetCurPos(0) && !menu.SetCurPos(22), "Missing roles must fail");
         Check(menu.LoadXml(path) && menu.GetCurDepthFuncBtnInfo().empty(), "Reload resets selection");
+        Check(!menu.GetCurDepthFuncBtnInfo(5, info) && SameInfo(info, singleSnapshot),
+              "Lookup after reload must fail and preserve the earlier snapshot");
         std::wcout << L"PASS: roles=21, functions=597, unique leaf activations=589, duplicate groups=4, duplicate items=8\n"
                    << L"PASS: Korean path/names, positions, 7x7 coordinates, selection, console output, unchanged leaf depth, reload\n"
+                   << L"PASS: single-position lookup, all fields, duplicates, invalid positions, missing role, empty role, snapshots\n"
                    << L"LIMIT: no nested FuncBtn or backBtn attributes in this original XML\n";
         return 0;
     }

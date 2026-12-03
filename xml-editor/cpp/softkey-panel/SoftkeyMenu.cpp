@@ -154,6 +154,20 @@ std::vector<FuncBtnInfo> SoftkeyMenu::GetCurDepthFuncBtnInfo() const
     return result;
 }
 
+bool SoftkeyMenu::GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const
+{
+    if (funcPos < 1 || funcPos > 49) return false;
+    // Reuse the whole-page snapshot so both overloads expose identical fields.
+    for (auto& button : GetCurDepthFuncBtnInfo())
+    {
+        if (button.pos != funcPos) continue;
+        if (button.duplicatePos) return false;
+        info = std::move(button);
+        return true;
+    }
+    return false;
+}
+
 void SoftkeyMenu::PrintCurDepthButtons() const
 {
     const auto view = navigator_.View();

@@ -37,7 +37,7 @@ struct FuncBtnInfo
     bool duplicatePos = false;
 };
 
-// Main-facing API: only these five operations are public.
+// Main-facing API, including whole-page and single-position queries.
 // No window/COM initialization is required by the caller. Use on one thread.
 class SoftkeyMenu
 {
@@ -59,6 +59,11 @@ public:
     NavigateResult NavigateTo(int funcPos);
     void PrintCurDepthButtons() const;
     std::vector<FuncBtnInfo> GetCurDepthFuncBtnInfo() const;
+
+    // Query one direct function button on the current page without navigation/output.
+    // False for pos outside 1..49, no role, missing position, or duplicate position.
+    // On success, info is an independent snapshot; on failure, info is unchanged.
+    bool GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const;
 
 private:
     // Called only by NavigateTo() when the destination has a true backBtn.
