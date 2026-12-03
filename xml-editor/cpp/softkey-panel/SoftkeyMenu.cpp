@@ -108,8 +108,6 @@ NavigateResult SoftkeyMenu::NavigateTo(int funcPos)
             }
         }
     }
-    // Print the resulting page exactly once, including unchanged/invalid cases.
-    PrintCurDepthButtons();
     return result;
 }
 

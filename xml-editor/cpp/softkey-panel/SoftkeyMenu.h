@@ -55,7 +55,7 @@ public:
     // Resolve funcPos only among the CURRENT parent's direct FuncBtn children.
     // A true backBtn takes priority over children/leaf selection. At the role
     // root, a back button returns Invalid and leaves the selection unchanged.
-    // Every call prints the resulting current page once, including Invalid.
+    // Navigation produces no output. Call PrintCurDepthButtons() explicitly.
     NavigateResult NavigateTo(int funcPos);
     bool NavigateBack();
     void PrintCurDepthButtons() const;

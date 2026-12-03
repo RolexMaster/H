@@ -98,9 +98,10 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 0);
 
-        // NavigateTo prints the resulting page itself. Do not print it twice.
-        PrintCase(L"NavigateTo(1): 끝단 버튼, 뎁스 0 유지 / 목록 자동 출력");
+        // Navigation and console output are separate operations.
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 끝단 버튼, 뎁스 0 유지");
         Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
         PrintCase(L"SetCurPos(2) -> PrintCurDepthButtons(): 기능 버튼이 없는 역할로 전환");
@@ -108,8 +109,9 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 2, 0, 0);
 
-        PrintCase(L"NavigateTo(1): 빈 역할에는 해당 기능 버튼이 없음");
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 빈 역할에는 해당 기능 버튼이 없음");
         Expect(menu.NavigateTo(1), NavigateResult::Invalid);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 2, 0, 0);
 
         PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 빈 역할의 첫 뎁스에서 상위 이동 불가");
@@ -122,24 +124,29 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 0);
 
-        PrintCase(L"NavigateTo(1): 끝단 버튼 첫 번째 클릭");
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 끝단 버튼 첫 번째 클릭");
         Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
-        PrintCase(L"NavigateTo(1): 같은 끝단 버튼 재클릭, 더 내려가지 않음");
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 같은 끝단 버튼 재클릭, 더 내려가지 않음");
         Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
-        PrintCase(L"NavigateTo(23): 역할 1에 중복 pos=23, 기존 상태 유지");
+        PrintCase(L"NavigateTo(23) -> PrintCurDepthButtons(): 역할 1에 중복 pos=23, 기존 상태 유지");
         Expect(menu.NavigateTo(23), NavigateResult::Invalid);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
-        PrintCase(L"NavigateTo(0): 기능 번호 범위 미만, 기존 상태 유지");
+        PrintCase(L"NavigateTo(0) -> PrintCurDepthButtons(): 기능 번호 범위 미만, 기존 상태 유지");
         Expect(menu.NavigateTo(0), NavigateResult::Invalid);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
-        PrintCase(L"NavigateTo(50): 기능 번호 범위 초과, 기존 상태 유지");
+        PrintCase(L"NavigateTo(50) -> PrintCurDepthButtons(): 기능 번호 범위 초과, 기존 상태 유지");
         Expect(menu.NavigateTo(50), NavigateResult::Invalid);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 1, 51, 1);
 
         PrintCase(L"NavigateBack() -> PrintCurDepthButtons(): 역할 첫 뎁스 위로 이동 불가");
@@ -162,8 +169,9 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 3, 41, 0);
 
-        PrintCase(L"NavigateTo(2): 현재 역할 3의 기능 번호 2 처리");
+        PrintCase(L"NavigateTo(2) -> PrintCurDepthButtons(): 현재 역할 3의 기능 번호 2 처리");
         Expect(menu.NavigateTo(2), NavigateResult::Leaf);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 3, 41, 2);
 
         PrintCase(L"SetCurPos(21) -> PrintCurDepthButtons(): 마지막 역할로 전환");
@@ -171,8 +179,9 @@ int main()
         menu.PrintCurDepthButtons();
         CheckPage(menu, 21, 38, 0);
 
-        PrintCase(L"NavigateTo(1): 역할 21의 끝단 버튼 처리");
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 역할 21의 끝단 버튼 처리");
         Expect(menu.NavigateTo(1), NavigateResult::Leaf);
+        menu.PrintCurDepthButtons();
         CheckPage(menu, 21, 38, 1);
 
         PrintCase(L"GetCurDepthFuncBtnInfo() -> PrintCurDepthButtons(): 목록 조회 후 상태 유지");
@@ -193,8 +202,9 @@ int main()
         Check(snapshot.size() == 38 && snapshot[0].rolePos == 21 && snapshot[0].selected,
               "Returned snapshot survives role reset and reload");
 
-        PrintCase(L"NavigateTo(1): 다시 읽은 뒤 역할을 지정하지 않았으므로 이동 불가");
+        PrintCase(L"NavigateTo(1) -> PrintCurDepthButtons(): 다시 읽은 뒤 역할을 지정하지 않았으므로 이동 불가");
         Expect(menu.NavigateTo(1), NavigateResult::Invalid);
+        menu.PrintCurDepthButtons();
         Check(menu.GetCurDepthFuncBtnInfo().empty(), "Invalid activation must not select a role");
 
         PrintCase(L"SetCurPos(1) -> PrintCurDepthButtons(): 다시 역할 지정 후 정상 표시");
@@ -251,12 +261,14 @@ int main()
                     ++duplicateGroups;
                     duplicateItems += entry.second;
                     Check(menu.NavigateTo(entry.first) == NavigateResult::Invalid, "Ambiguous activation must fail");
+                    menu.PrintCurDepthButtons();
                     CheckSelection(menu, 0);
                     std::wcout << L"duplicatePos=" << entry.first << L"(" << entry.second << L")\n";
                 }
                 else
                 {
                     Check(menu.NavigateTo(entry.first) == NavigateResult::Leaf, "Actual direct button is a leaf");
+                    menu.PrintCurDepthButtons();
                     Check(!menu.NavigateBack(), "Back must stop at role root");
                     CheckSelection(menu, entry.first);
                     ++leaves;
