@@ -4,20 +4,34 @@
 #include <comdef.h>
 #include "SoftkeyNavigator.h"
 #include <utility>
+#include <stdexcept>
+#include <vector>
 
 #import <msxml6.dll> rename_namespace("Xml")
 #pragma comment(lib, "ole32.lib")
 #pragma comment(lib, "oleaut32.lib")
-#pragma comment(lib, "comsuppw.lib")
+// <comdef.h> selects the matching Debug/Release COM support library.
 
 namespace softkey
 {
 namespace
 {
-std::wstring Text(const _bstr_t& value)
+std::string Text(const _bstr_t& value)
 {
     const auto text = static_cast<const wchar_t*>(value);
-    return text ? std::wstring(text, value.length()) : std::wstring();
+    if (!text || !value.length()) return {};
+    const UINT codepage = GetACP();
+    const bool unicodePage = codepage == CP_UTF8 || codepage == 54936;
+    const DWORD flags = unicodePage ? WC_ERR_INVALID_CHARS : WC_NO_BEST_FIT_CHARS;
+    BOOL substituted = FALSE;
+    BOOL* usedDefault = unicodePage ? nullptr : &substituted;
+    const int count = WideCharToMultiByte(codepage, flags, text, value.length(), nullptr, 0, nullptr, usedDefault);
+    if (!count || substituted)
+        throw std::runtime_error("XML text cannot be represented in Windows ANSI code page " + std::to_string(codepage));
+    std::string result(static_cast<std::size_t>(count), '\0');
+    if (!WideCharToMultiByte(codepage, flags, text, value.length(), &result[0], count, nullptr, usedDefault) || substituted)
+        throw std::runtime_error("XML text conversion failed");
+    return result;
 }
 
 void ReadElement(const Xml::IXMLDOMNodePtr& node, NodeId parent, Document& output)
@@ -35,10 +49,15 @@ void ReadElement(const Xml::IXMLDOMNodePtr& node, NodeId parent, Document& outpu
 }
 }
 
-bool LoadXmlFile(const wchar_t* path, Document& output, std::wstring& error)
+bool LoadXmlFile(const char* path, Document& output, std::string& error)
 {
     error.clear();
-    if (!path || !*path) { error = L"XML path is empty."; return false; }
+    if (!path || !*path) { error = "XML path is empty."; return false; }
+    const int count = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, path, -1, nullptr, 0);
+    if (!count) { error = "XML path is invalid in Windows ANSI code page " + std::to_string(GetACP()); return false; }
+    std::vector<wchar_t> widePath(static_cast<std::size_t>(count));
+    if (!MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, path, -1, widePath.data(), count))
+    { error = "XML path conversion failed."; return false; }
     try
     {
         Xml::IXMLDOMDocument2Ptr xml;
@@ -47,17 +66,17 @@ bool LoadXmlFile(const wchar_t* path, Document& output, std::wstring& error)
         xml->async = VARIANT_FALSE;
         xml->validateOnParse = VARIANT_FALSE;
         xml->resolveExternals = VARIANT_FALSE;
-        xml->setProperty(L"ProhibitDTD", _variant_t(true));
-        if (xml->load(_variant_t(path)) != VARIANT_TRUE)
+        xml->setProperty(_bstr_t("ProhibitDTD"), _variant_t(true));
+        if (xml->load(_variant_t(widePath.data())) != VARIANT_TRUE)
         {
             const Xml::IXMLDOMParseErrorPtr failure = xml->parseError;
-            error = L"XML load failed: " + Text(failure->reason)
-                + L" (line " + std::to_wstring(failure->line)
-                + L", column " + std::to_wstring(failure->linepos) + L")";
+            error = "XML load failed: " + Text(failure->reason)
+                + " (line " + std::to_string(failure->line)
+                + ", column " + std::to_string(failure->linepos) + ") [path=" + path + "]";
             return false;
         }
         const Xml::IXMLDOMNodePtr root = xml->documentElement;
-        if (!root) { error = L"XML has no root element."; return false; }
+        if (!root) { error = "XML has no root element."; return false; }
         Document loaded;
         ReadElement(root, NoNode, loaded);
         output = std::move(loaded);
@@ -65,7 +84,12 @@ bool LoadXmlFile(const wchar_t* path, Document& output, std::wstring& error)
     }
     catch (const _com_error& failure)
     {
-        error = L"MSXML error: " + Text(_bstr_t(failure.ErrorMessage()));
+        error = "MSXML error (HRESULT " + std::to_string(failure.Error()) + ").";
+        return false;
+    }
+    catch (const std::exception& failure)
+    {
+        error = failure.what();
         return false;
     }
 }

@@ -5,19 +5,19 @@
 
 namespace softkey
 {
-std::wstring Element::Attribute(const std::wstring& key) const
+std::string Element::Attribute(const std::string& key) const
 {
     const auto found = attributes.find(key);
-    return found == attributes.end() ? std::wstring() : found->second;
+    return found == attributes.end() ? std::string() : found->second;
 }
 
-std::wstring Element::Label() const
+std::string Element::Label() const
 {
-    const auto name = Attribute(L"name");
+    const auto name = Attribute("name");
     return name.empty() ? tag : name;
 }
 
-NodeId Document::AddElement(NodeId parent, std::wstring tag, Attributes attributes)
+NodeId Document::AddElement(NodeId parent, std::string tag, Attributes attributes)
 {
     if (parent == NoNode ? root_ != NoNode : !Get(parent))
         throw std::invalid_argument("Invalid XML parent or multiple roots");
@@ -53,7 +53,7 @@ bool Navigator::IsRole(NodeId id) const
 {
     const auto node = document_.Get(id);
     const auto parent = node ? document_.Get(node->parent) : nullptr;
-    return node && node->tag == L"RoleBtn" && parent && parent->tag == L"User";
+    return node && node->tag == "RoleBtn" && parent && parent->tag == "User";
 }
 
 bool Navigator::HasFunctions(NodeId id) const
@@ -61,7 +61,7 @@ bool Navigator::HasFunctions(NodeId id) const
     const auto node = document_.Get(id);
     if (!node) return false;
     for (const auto child : node->children)
-        if (document_.Get(child)->tag == L"FuncBtn") return true;
+        if (document_.Get(child)->tag == "FuncBtn") return true;
     return false;
 }
 
@@ -70,7 +70,7 @@ NodeId Navigator::ContainingRole(NodeId id) const
     while (const auto node = document_.Get(id))
     {
         if (IsRole(id)) return id;
-        if (node->tag != L"FuncBtn") break;
+        if (node->tag != "FuncBtn") break;
         id = node->parent;
     }
     return NoNode;
@@ -90,7 +90,7 @@ bool Navigator::SelectNode(NodeId id)
 bool Navigator::CanEnterSelected() const
 {
     const auto node = document_.Get(selected_);
-    return node && node->tag == L"FuncBtn" && node->parent == currentParent_
+    return node && node->tag == "FuncBtn" && node->parent == currentParent_
         && HasFunctions(selected_);
 }
 
@@ -104,7 +104,7 @@ bool Navigator::EnterSelected()
 bool Navigator::CanGoUp() const
 {
     const auto node = document_.Get(currentParent_);
-    return node && node->tag == L"FuncBtn" && currentRole_ != NoNode;
+    return node && node->tag == "FuncBtn" && currentRole_ != NoNode;
 }
 
 bool Navigator::GoUp()
@@ -117,14 +117,14 @@ bool Navigator::GoUp()
 
 namespace
 {
-int Position(const std::wstring& text, int maximum)
+int Position(const std::string& text, int maximum)
 {
     if (text.empty()) return 0;
     int value = 0;
-    for (const wchar_t c : text)
+    for (const char c : text)
     {
-        if (c < L'0' || c > L'9') return 0;
-        const int digit = c - L'0';
+        if (c < '0' || c > '9') return 0;
+        const int digit = c - '0';
         if (value > (maximum - digit) / 10) return 0;
         value = value * 10 + digit;
     }
@@ -146,15 +146,15 @@ template<std::size_t Count>
 void Place(std::array<Slot, Count>& slots, const Element& node,
            ButtonItem item, std::vector<PlacementIssue>& issues)
 {
-    const int pos = Position(node.Attribute(L"pos"), static_cast<int>(Count));
+    const int pos = Position(node.Attribute("pos"), static_cast<int>(Count));
     if (!pos)
     {
-        issues.push_back({node.id, L"pos must be between 1 and " + std::to_wstring(Count)});
+        issues.push_back({node.id, "pos must be between 1 and " + std::to_string(Count)});
         return;
     }
     auto& slot = slots[static_cast<std::size_t>(pos - 1)];
     if (!slot.items.empty())
-        issues.push_back({node.id, L"Multiple buttons at pos " + std::to_wstring(pos)});
+        issues.push_back({node.id, "Multiple buttons at pos " + std::to_string(pos)});
     slot.items.push_back(std::move(item));
 }
 }
@@ -162,8 +162,8 @@ void Place(std::array<Slot, Count>& slots, const Element& node,
 Activation Navigator::ActivateFunction(NodeId id)
 {
     const auto node = document_.Get(id);
-    if (!node || node->tag != L"FuncBtn" || node->parent != currentParent_
-        || !Position(node->Attribute(L"pos"), 49)) return Activation::Invalid;
+    if (!node || node->tag != "FuncBtn" || node->parent != currentParent_
+        || !Position(node->Attribute("pos"), 49)) return Activation::Invalid;
     if (!SelectNode(id)) return Activation::Invalid;
     return EnterSelected() ? Activation::Entered : Activation::Leaf;
 }
@@ -200,7 +200,7 @@ PanelView Navigator::View() const
         for (const auto child : parent->children)
         {
             const auto node = document_.Get(child);
-            if (node->tag == L"FuncBtn") Place(view.functions, *node, Item(child), view.issues);
+            if (node->tag == "FuncBtn") Place(view.functions, *node, Item(child), view.issues);
         }
         for (NodeId id = currentParent_; id != NoNode; id = document_.Get(id)->parent)
         {

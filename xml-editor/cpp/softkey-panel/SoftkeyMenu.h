@@ -12,8 +12,8 @@ enum class NavigateResult
     Back     // backBtn was true and NavigateBack() moved up one depth.
 };
 
-// An independent value snapshot. XML strings are preserved without conversion
-// to bool/int; an absent attribute is an empty string. attributes retains all
+// An independent value snapshot. Strings use Windows ANSI (CP_ACP, e.g. CP949),
+// without conversion to bool/int; an absent attribute is empty. attributes retains all
 // attributes, including unknown ones and the distinction between absent/empty.
 struct FuncBtnInfo
 {
@@ -22,15 +22,15 @@ struct FuncBtnInfo
     int row = 0;             // 0..6, within the 7x7 function area.
     int column = 0;          // 0..6.
     std::size_t depth = 0;   // Direct children of RoleBtn are depth 0.
-    std::wstring name;
-    std::wstring cmdId;
-    std::wstring visible;
-    std::wstring popupBtn;
-    std::wstring pwrCtl;
-    std::wstring sliderBtn;
-    std::wstring switchBtn;
-    std::wstring pressed;
-    std::wstring backBtn;
+    std::string name;
+    std::string cmdId;
+    std::string visible;
+    std::string popupBtn;
+    std::string pwrCtl;
+    std::string sliderBtn;
+    std::string switchBtn;
+    std::string pressed;
+    std::string backBtn;
     Attributes attributes;
     bool selected = false;
     bool hasChildren = false;
@@ -44,7 +44,8 @@ class SoftkeyMenu
 public:
     // A NUL-terminated path in the Windows ANSI code page (CP_ACP), such as
     // CP949 on Korean Windows. The buffer is never modified/retained.
-    // Only the input path uses MBCS; XML content and returned strings stay wide.
+    // Returned names/attributes also use CP_ACP std::string (printf "%s").
+    // XML text not representable in CP_ACP is rejected instead of corrupted.
     // Success clears the selection; failure preserves the previous document.
     bool LoadXml(char* path);
 
@@ -70,11 +71,11 @@ private:
     // Called only by NavigateTo() when the destination has a true backBtn.
     bool NavigateBack();
     static std::size_t ConsoleCharWidth(unsigned int codepoint);
-    static std::vector<std::wstring> WrapConsoleText(const std::wstring& text, std::size_t width);
-    static int ParsePosition(const std::wstring& text, int maximum);
-    static bool IsTrue(const std::wstring& text);
-    static bool ReadXml(const char* path, Document& document, std::wstring& error);
-    static bool ReportError(const std::wstring& message);
+    static std::vector<std::string> WrapConsoleText(const std::string& text, std::size_t width);
+    static int ParsePosition(const std::string& text, int maximum);
+    static bool IsTrue(const std::string& text);
+    static bool ReadXml(const char* path, Document& document, std::string& error);
+    static bool ReportError(const std::string& message);
     NodeId FindRole(int rolePos) const;
     NodeId FindFunction(NodeId parent, int funcPos) const;
 

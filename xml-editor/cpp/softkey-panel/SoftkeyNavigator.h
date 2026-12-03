@@ -11,18 +11,18 @@ namespace softkey
 {
 using NodeId = std::size_t;
 constexpr NodeId NoNode = (std::numeric_limits<NodeId>::max)();
-using Attributes = std::map<std::wstring, std::wstring>;
+using Attributes = std::map<std::string, std::string>;
 
 struct Element
 {
     NodeId id = NoNode;
     NodeId parent = NoNode;
-    std::wstring tag;
+    std::string tag;
     Attributes attributes;
     std::vector<NodeId> children;
 
-    std::wstring Attribute(const std::wstring& key) const;
-    std::wstring Label() const;
+    std::string Attribute(const std::string& key) const;
+    std::string Label() const;
 };
 
 // Element IDs identify XML elements, not button positions or display names.
@@ -30,7 +30,7 @@ struct Element
 class Document
 {
 public:
-    NodeId AddElement(NodeId parent, std::wstring tag, Attributes attributes = {});
+    NodeId AddElement(NodeId parent, std::string tag, Attributes attributes = {});
     const Element* Get(NodeId id) const;
     NodeId Root() const { return root_; }
     std::size_t Size() const { return elements_.size(); }
@@ -43,7 +43,7 @@ private:
 struct ButtonItem
 {
     NodeId node = NoNode;
-    std::wstring text;
+    std::string text;
     bool selected = false;
     bool currentRole = false;
     bool hasChildren = false;
@@ -61,7 +61,7 @@ struct Slot
 struct PlacementIssue
 {
     NodeId node = NoNode;
-    std::wstring message;
+    std::string message;
 };
 
 struct PanelView
@@ -117,5 +117,5 @@ private:
 
 // The caller must initialize COM on this thread. No COM objects escape the load.
 // On failure, output is unchanged and error describes the load/parse failure.
-bool LoadXmlFile(const wchar_t* path, Document& output, std::wstring& error);
+bool LoadXmlFile(const char* path, Document& output, std::string& error);
 }
