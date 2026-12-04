@@ -137,6 +137,15 @@ public:
     // Returns 0 before loading or when no unambiguous valid roles exist.
     std::size_t GetPageCount() const;
 
+    // Zero-based index into GetAllPageInfo(), for an exact page-parent path:
+    // {rolePos}, {rolePos, funcPos}, {rolePos, funcPos, funcPos}, ...
+    // Returns -1 when unloaded or the path does not identify a reachable page
+    // (including empty, invalid, ambiguous, leaf and back-button paths).
+    // Works before role selection; never navigates or prints. Index ordering
+    // is stable until a successful LoadXml(). Keep dialogs in the same order
+    // as GetAllPageInfo(), and rebuild their mapping after a successful reload.
+    int FindPageIndex(const std::vector<int>& path) const;
+
 private:
     struct PageLocation
     {

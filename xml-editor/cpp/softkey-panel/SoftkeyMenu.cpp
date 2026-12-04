@@ -352,6 +352,24 @@ std::size_t SoftkeyMenu::GetPageCount() const
     return CollectPageLocations().size();
 }
 
+int SoftkeyMenu::FindPageIndex(const std::vector<int>& path) const
+{
+    if (path.empty() || path.front() < 1) return -1;
+    for (std::size_t i = 1; i < path.size(); ++i)
+        if (path[i] < 1 || path[i] > 49) return -1;
+
+    // Share page enumeration with GetAllPageInfo/GetPageCount, so nested,
+    // empty, hidden, back and ambiguous entries cannot change the mapping.
+    const auto pages = CollectPageLocations();
+    for (std::size_t i = 0; i < pages.size(); ++i)
+    {
+        if (pages[i].path != path) continue;
+        if (i > static_cast<std::size_t>((std::numeric_limits<int>::max)())) return -1;
+        return static_cast<int>(i);
+    }
+    return -1;
+}
+
 std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)
 {
     // Console columns, not UTF-16 code units. Korean/CJK/fullwidth glyphs use two.

@@ -206,6 +206,28 @@ int main()
         std::printf("%s%d", i ? " -> " : "", currentPath[i]);
     std::printf("\nCurrent depth=%d\n", menu.GetCurDepth());
 
-    std::printf("\nEND: 31 direct-call scenarios completed.\n");
+    std::printf("\n[32] FindPageIndex: 역할 페이지의 배열 인덱스\n");
+    std::printf("{1} -> %d\n", menu.FindPageIndex({1}));
+    std::printf("{21} -> %d\n", menu.FindPageIndex({21}));
+
+    // This original XML has no submenus: these deeper page paths return -1.
+    std::printf("\n[33] FindPageIndex: 길이가 다른 경로와 끝단 버튼\n");
+    std::printf("{1,3} -> %d\n", menu.FindPageIndex({1,3}));
+    std::printf("{1,3,5} -> %d\n", menu.FindPageIndex({1,3,5}));
+    std::printf("{1,3,5,4} -> %d\n", menu.FindPageIndex({1,3,5,4}));
+    std::printf("{1,5} (leaf) -> %d\n", menu.FindPageIndex({1,5}));
+
+    std::printf("\n[34] FindPageIndex: 현재 경로와 없는 페이지\n");
+    int pageIndex = menu.FindPageIndex(menu.GetCurPath());
+    std::printf("Current page index=%d\n", pageIndex);
+    if (pageIndex >= 0)
+        std::printf("Saved page buttons=%zu\n", pages[static_cast<std::size_t>(pageIndex)].buttons.size());
+    // In MFC, if (pageIndex >= 0) ShowPage(pageIndex) displays m_pages[pageIndex].
+    std::printf("{} -> %d\n", menu.FindPageIndex({}));
+    std::printf("{0} -> %d\n", menu.FindPageIndex({0}));
+    std::printf("{22} -> %d\n", menu.FindPageIndex({22}));
+    std::printf("{1,23} (duplicate) -> %d\n", menu.FindPageIndex({1,23}));
+
+    std::printf("\nEND: 34 direct-call scenarios completed.\n");
     return 0;
 }
