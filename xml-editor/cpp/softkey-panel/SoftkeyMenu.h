@@ -95,6 +95,14 @@ public:
     // On success, info is an independent snapshot. Does not select the role.
     bool GetRoleBtnInfo(int rolePos, RoleBtnInfo& info) const;
 
+    // Snapshot of the displayed menu path: RoleBtn pos, then entered FuncBtn pos.
+    // Empty before role selection. Leaf/back button positions are not appended.
+    // Both queries preserve navigation/selection and produce no console output.
+    std::vector<int> GetCurPath() const;
+
+    // -1 when no role is selected; 0 at the role's first page; +1 per submenu.
+    int GetCurDepth() const;
+
 private:
     // Called only by NavigateTo() when the destination has a true backBtn.
     bool NavigateBack();

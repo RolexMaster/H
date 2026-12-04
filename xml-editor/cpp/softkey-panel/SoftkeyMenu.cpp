@@ -215,6 +215,26 @@ bool SoftkeyMenu::GetRoleBtnInfo(int rolePos, RoleBtnInfo& info) const
     return false;
 }
 
+std::vector<int> SoftkeyMenu::GetCurPath() const
+{
+    const auto view = navigator_.View();
+    std::vector<int> path;
+    path.reserve(view.breadcrumb.size());
+    for (const auto id : view.breadcrumb)
+    {
+        const auto& node = *navigator_.Xml().Get(id);
+        const int maximum = id == view.currentRole ? (std::numeric_limits<int>::max)() : 49;
+        path.push_back(ParsePosition(node.Attribute("pos"), maximum));
+    }
+    return path;
+}
+
+int SoftkeyMenu::GetCurDepth() const
+{
+    const auto view = navigator_.View();
+    return view.breadcrumb.empty() ? -1 : static_cast<int>(view.breadcrumb.size() - 1);
+}
+
 std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)
 {
     // Console columns, not UTF-16 code units. Korean/CJK/fullwidth glyphs use two.

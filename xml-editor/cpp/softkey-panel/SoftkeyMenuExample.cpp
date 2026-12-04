@@ -127,6 +127,32 @@ int main()
     std::printf("found=%s retained pos=%d name=%s\n",
         found ? "true" : "false", roleInfo.pos, roleInfo.name.c_str());
 
-    std::printf("\nEND: 21 direct-call scenarios completed.\n");
+    std::printf("\n[22] GetCurPath(), GetCurDepth(): 현재 경로와 뎁스 조회\n");
+    auto currentPath = menu.GetCurPath();
+    for (std::size_t i = 0; i < currentPath.size(); ++i)
+        std::printf("%s%d", i ? " -> " : "Path: ", currentPath[i]);
+    std::printf("\nDepth: %d\n", menu.GetCurDepth());
+
+    std::printf("\n[23] NavigateTo(5): 끝단 버튼이면 경로와 뎁스 유지\n");
+    menu.NavigateTo(5);
+    currentPath = menu.GetCurPath();
+    for (std::size_t i = 0; i < currentPath.size(); ++i)
+        std::printf("%s%d", i ? " -> " : "Path: ", currentPath[i]);
+    std::printf("\nDepth: %d\n", menu.GetCurDepth());
+
+    std::printf("\n[24] SetCurPos(2): 기능 버튼이 없는 역할의 경로와 뎁스\n");
+    menu.SetCurPos(2);
+    currentPath = menu.GetCurPath();
+    for (std::size_t i = 0; i < currentPath.size(); ++i)
+        std::printf("%s%d", i ? " -> " : "Path: ", currentPath[i]);
+    std::printf("\nDepth: %d\n", menu.GetCurDepth());
+
+    std::printf("\n[25] LoadXml: 다시 읽으면 빈 경로, 뎁스 -1\n");
+    loaded = menu.LoadXml(path);
+    if (!loaded) return 1;
+    currentPath = menu.GetCurPath();
+    std::printf("Path count=%zu Depth=%d\n", currentPath.size(), menu.GetCurDepth());
+
+    std::printf("\nEND: 25 direct-call scenarios completed.\n");
     return 0;
 }
