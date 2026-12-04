@@ -228,6 +228,25 @@ int main()
     std::printf("{22} -> %d\n", menu.FindPageIndex({22}));
     std::printf("{1,23} (duplicate) -> %d\n", menu.FindPageIndex({1,23}));
 
-    std::printf("\nEND: 34 direct-call scenarios completed.\n");
+    std::printf("\n[35] GetCurPos(): 현재 역할 버튼의 pos 조회\n");
+    int rolePos = menu.GetCurPos();
+    std::printf("Current role pos=%d\n", rolePos);
+    std::printf("Role page index=%d\n", menu.FindPageIndex({rolePos}));
+    // This is a child of the ROLE'S first page. It is a leaf in the original XML.
+    std::printf("{current role,5} page index=%d\n", menu.FindPageIndex({rolePos,5}));
+    // For the actually displayed page at any depth, retain the complete path.
+    std::printf("Current page index=%d\n", menu.FindPageIndex(menu.GetCurPath()));
+
+    std::printf("\n[36] GetCurPos(): 빈 역할, 실패한 변경, 재로드\n");
+    menu.SetCurPos(2);
+    std::printf("Empty role pos=%d\n", menu.GetCurPos());
+    bool changedRole = menu.SetCurPos(22);
+    std::printf("SetCurPos(22)=%s retained role pos=%d\n",
+        changedRole ? "true" : "false", menu.GetCurPos());
+    loaded = menu.LoadXml(path);
+    if (!loaded) return 1;
+    std::printf("After reload, no role selected: pos=%d\n", menu.GetCurPos());
+
+    std::printf("\nEND: 36 direct-call scenarios completed.\n");
     return 0;
 }

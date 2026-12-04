@@ -83,6 +83,12 @@ bool SoftkeyMenu::SetCurPos(int rolePos)
     return role != NoNode && navigator_.SelectNode(role);
 }
 
+int SoftkeyMenu::GetCurPos() const
+{
+    const auto* role = navigator_.Xml().Get(navigator_.View().currentRole);
+    return role ? ParsePosition(role->Attribute("pos"), (std::numeric_limits<int>::max)()) : 0;
+}
+
 NavigateResult SoftkeyMenu::NavigateTo(int funcPos)
 {
     NavigateResult result = NavigateResult::Invalid;

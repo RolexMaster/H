@@ -82,6 +82,12 @@ public:
     // Reopening the current role also resets its depth. Failure changes nothing.
     bool SetCurPos(int rolePos);
 
+    // Current RoleBtn pos, including while inside its nested function pages.
+    // Returns 0 before role selection or after a successful LoadXml().
+    // Failed selection/load and function navigation preserve the role pos.
+    // Read-only; does not navigate, change selection or print.
+    int GetCurPos() const;
+
     // Resolve funcPos only among the CURRENT parent's direct FuncBtn children.
     // A true backBtn calls private NavigateBack() before children/leaf selection.
     // At the role root, it returns Invalid and leaves the selection unchanged.
