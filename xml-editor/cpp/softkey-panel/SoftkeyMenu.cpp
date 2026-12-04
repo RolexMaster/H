@@ -133,8 +133,7 @@ FuncBtnInfo SoftkeyMenu::MakeFuncBtnInfo(NodeId id, int rolePos, std::size_t dep
     info.backBtn = node.Attribute("backBtn");
     info.attributes = node.attributes;
     info.selected = id == selected;
-    for (const auto child : node.children)
-        if (document.Get(child)->tag == "FuncBtn") { info.hasChildren = true; break; }
+    info.hasChildren = HasFunctionChildren(id);
     info.duplicatePos = duplicatePos;
     return info;
 }
@@ -258,6 +257,99 @@ int SoftkeyMenu::GetCurDepth() const
 {
     const auto view = navigator_.View();
     return view.breadcrumb.empty() ? -1 : static_cast<int>(view.breadcrumb.size() - 1);
+}
+
+SoftkeyMenu::FunctionSlots SoftkeyMenu::GetFunctionSlots(NodeId parent) const
+{
+    FunctionSlots slots;
+    const auto& document = navigator_.Xml();
+    const auto* element = document.Get(parent);
+    if (!element) return slots;
+    for (const auto id : element->children)
+    {
+        const auto& node = *document.Get(id);
+        if (node.tag != "FuncBtn") continue;
+        const int pos = ParsePosition(node.Attribute("pos"), 49);
+        if (pos) slots[static_cast<std::size_t>(pos - 1)].push_back(id);
+    }
+    return slots;
+}
+
+bool SoftkeyMenu::HasFunctionChildren(NodeId parent) const
+{
+    const auto& document = navigator_.Xml();
+    const auto* node = document.Get(parent);
+    if (!node) return false;
+    for (const auto id : node->children)
+        if (document.Get(id)->tag == "FuncBtn") return true;
+    return false;
+}
+
+std::vector<SoftkeyMenu::PageLocation> SoftkeyMenu::CollectPageLocations() const
+{
+    const auto& document = navigator_.Xml();
+    std::map<int, NodeId> roles;
+    for (NodeId id = 0; id < document.Size(); ++id)
+    {
+        const auto& node = *document.Get(id);
+        const auto* parent = document.Get(node.parent);
+        if (node.tag != "RoleBtn" || !parent || parent->tag != "User") continue;
+        const int pos = ParsePosition(node.Attribute("pos"), (std::numeric_limits<int>::max)());
+        if (!pos) continue;
+        const auto inserted = roles.emplace(pos, id);
+        if (!inserted.second) inserted.first->second = NoNode; // Ambiguous globally.
+    }
+
+    std::vector<PageLocation> pending;
+    // Reverse insertion into a LIFO stack produces ascending, depth-first order.
+    for (auto role = roles.rbegin(); role != roles.rend(); ++role)
+        if (role->second != NoNode) pending.push_back({role->second, {role->first}});
+
+    std::vector<PageLocation> pages;
+    while (!pending.empty())
+    {
+        auto page = std::move(pending.back());
+        pending.pop_back();
+        const auto slots = GetFunctionSlots(page.parent);
+        for (std::size_t i = slots.size(); i > 0; --i)
+        {
+            const auto& slot = slots[i - 1];
+            if (slot.size() != 1) continue;
+            const NodeId id = slot.front();
+            if (IsTrue(document.Get(id)->Attribute("backBtn")) || !HasFunctionChildren(id)) continue;
+            auto path = page.path;
+            path.push_back(static_cast<int>(i));
+            pending.push_back({id, std::move(path)});
+        }
+        pages.push_back(std::move(page));
+    }
+    return pages;
+}
+
+std::vector<MenuPageInfo> SoftkeyMenu::GetAllPageInfo() const
+{
+    auto locations = CollectPageLocations();
+    const NodeId selected = navigator_.View().selected;
+    std::vector<MenuPageInfo> pages;
+    pages.reserve(locations.size());
+    for (auto& location : locations)
+    {
+        MenuPageInfo page;
+        page.path = std::move(location.path);
+        page.depth = page.path.size() - 1;
+        const auto slots = GetFunctionSlots(location.parent);
+        for (const auto& slot : slots)
+            for (const auto id : slot)
+                page.buttons.push_back(MakeFuncBtnInfo(id, page.path.front(), page.depth,
+                                                       selected, slot.size() > 1));
+        pages.push_back(std::move(page));
+    }
+    return pages;
+}
+
+std::size_t SoftkeyMenu::GetPageCount() const
+{
+    return CollectPageLocations().size();
 }
 
 std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)

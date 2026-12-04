@@ -56,6 +56,16 @@ struct RoleBtnInfo
     bool duplicatePos = false;
 };
 
+// One pre-creatable 7x7 menu page, independent of the current navigation state.
+// path identifies the PARENT whose direct function buttons fill this page:
+// {rolePos}, {rolePos, funcPos}, {rolePos, funcPos, funcPos}, ...
+struct MenuPageInfo
+{
+    std::vector<int> path;
+    std::size_t depth = 0; // path.size() - 1; a role's first page is depth 0.
+    std::vector<FuncBtnInfo> buttons; // Numeric pos order; use pos - 1 for a UI slot.
+};
+
 // Main-facing API, including whole-page and single-position queries.
 // No window/COM initialization is required by the caller. Use on one thread.
 class SoftkeyMenu
@@ -111,7 +121,33 @@ public:
     // -1 when no role is selected; 0 at the role's first page; +1 per submenu.
     int GetCurDepth() const;
 
+    // All reachable pages, before or after SetCurPos(), without navigation/output.
+    // Depth-first preorder, roles and siblings in ascending numeric pos order.
+    // Includes hidden buttons/roles and empty role pages. A submenu with direct
+    // FuncBtn children is a page even if all of its child positions are invalid.
+    // Invalid/duplicate role positions and invalid/duplicate submenu positions
+    // cannot be entered, so their descendant pages are excluded. True backBtn
+    // buttons remain in the parent page but never create a child page.
+    // buttons preserves duplicate entries with duplicatePos=true, like the
+    // current-page getter. No arbitrary duplicate is chosen for a UI slot.
+    // Snapshots own all data; refresh the page/dialog mapping after XML reload.
+    std::vector<MenuPageInfo> GetAllPageInfo() const;
+
+    // Same page count as GetAllPageInfo().size(), without copying button attributes.
+    // Returns 0 before loading or when no unambiguous valid roles exist.
+    std::size_t GetPageCount() const;
+
 private:
+    struct PageLocation
+    {
+        NodeId parent = NoNode;
+        std::vector<int> path;
+    };
+    using FunctionSlots = std::array<std::vector<NodeId>, 49>;
+    FunctionSlots GetFunctionSlots(NodeId parent) const;
+    bool HasFunctionChildren(NodeId parent) const;
+    std::vector<PageLocation> CollectPageLocations() const;
+
     // Called only by NavigateTo() when the destination has a true backBtn.
     bool NavigateBack();
     static std::size_t ConsoleCharWidth(unsigned int codepoint);

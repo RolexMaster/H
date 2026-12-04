@@ -180,6 +180,32 @@ int main()
     std::printf("found=%s retained pos=%d name=%s\n",
         found ? "true" : "false", info.pos, info.name.c_str());
 
-    std::printf("\nEND: 29 direct-call scenarios completed.\n");
+    std::printf("\n[30] GetPageCount(): 모든 뎁스의 화면 수\n");
+    std::printf("Page count=%zu\n", menu.GetPageCount());
+
+    std::printf("\n[31] GetAllPageInfo(): 다이얼로그 사전 생성용 경로와 버튼 정보\n");
+    const auto pages = menu.GetAllPageInfo();
+    for (std::size_t pageIndex = 0; pageIndex < pages.size(); ++pageIndex)
+    {
+        const auto& page = pages[pageIndex];
+        std::printf("Page[%zu] depth=%zu path=", pageIndex, page.depth);
+        for (std::size_t i = 0; i < page.path.size(); ++i)
+            std::printf("%s%d", i ? " -> " : "", page.path[i]);
+        std::printf(" buttons=%zu\n", page.buttons.size());
+        for (const auto& button : page.buttons)
+            std::printf("  pos=%d name=%s visible=%s duplicate=%s\n", button.pos,
+                button.name.c_str(), button.visible.c_str(), button.duplicatePos ? "true" : "false");
+    }
+    // In MFC, pages.size() is the dialog count. For each pages[i].buttons,
+    // map button.pos - 1 through your explicit 49 resource IDs, then set text.
+    // Duplicate positions cannot be assigned to one slot; mark/disable that slot.
+    // Keep pages[i].path to find the dialog matching menu.GetCurPath() later.
+    std::printf("Current path after query: ");
+    currentPath = menu.GetCurPath();
+    for (std::size_t i = 0; i < currentPath.size(); ++i)
+        std::printf("%s%d", i ? " -> " : "", currentPath[i]);
+    std::printf("\nCurrent depth=%d\n", menu.GetCurDepth());
+
+    std::printf("\nEND: 31 direct-call scenarios completed.\n");
     return 0;
 }
