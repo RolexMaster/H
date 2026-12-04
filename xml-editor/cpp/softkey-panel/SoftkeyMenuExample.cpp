@@ -153,6 +153,33 @@ int main()
     currentPath = menu.GetCurPath();
     std::printf("Path count=%zu Depth=%d\n", currentPath.size(), menu.GetCurDepth());
 
-    std::printf("\nEND: 25 direct-call scenarios completed.\n");
+    std::printf("\n[26] GetFuncBtnInfoByPath({1, 5}, info): 역할 선택 없이 직접 조회\n");
+    found = menu.GetFuncBtnInfoByPath({1, 5}, info);
+    std::printf("found=%s\n", found ? "true" : "false");
+    if (found)
+        std::printf("role=%d pos=%d name=%s target depth=%zu current depth=%d\n",
+            info.rolePos, info.pos, info.name.c_str(), info.depth, menu.GetCurDepth());
+
+    // This original XML is flat; the deeper path below does not exist.
+    std::printf("\n[27] GetFuncBtnInfoByPath({1, 3, 5, 4}, info): 없는 경로는 실패\n");
+    found = menu.GetFuncBtnInfoByPath({1, 3, 5, 4}, info);
+    std::printf("found=%s retained pos=%d name=%s\n",
+        found ? "true" : "false", info.pos, info.name.c_str());
+
+    std::printf("\n[28] 현재 경로에 버튼 번호를 붙여 조회\n");
+    menu.SetCurPos(1);
+    menu.NavigateTo(5);
+    currentPath = menu.GetCurPath();
+    currentPath.push_back(5);
+    found = menu.GetFuncBtnInfoByPath(currentPath, info);
+    std::printf("found=%s pos=%d selected=%s current depth=%d\n",
+        found ? "true" : "false", info.pos, info.selected ? "true" : "false", menu.GetCurDepth());
+
+    std::printf("\n[29] GetFuncBtnInfoByPath({1, 23}, info): 중복 번호는 실패\n");
+    found = menu.GetFuncBtnInfoByPath({1, 23}, info);
+    std::printf("found=%s retained pos=%d name=%s\n",
+        found ? "true" : "false", info.pos, info.name.c_str());
+
+    std::printf("\nEND: 29 direct-call scenarios completed.\n");
     return 0;
 }

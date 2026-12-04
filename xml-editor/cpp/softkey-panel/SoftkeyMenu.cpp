@@ -111,6 +111,34 @@ bool SoftkeyMenu::NavigateBack()
     return navigator_.GoUp();
 }
 
+FuncBtnInfo SoftkeyMenu::MakeFuncBtnInfo(NodeId id, int rolePos, std::size_t depth,
+                                       NodeId selected, bool duplicatePos) const
+{
+    const auto& document = navigator_.Xml();
+    const auto& node = *document.Get(id);
+    FuncBtnInfo info;
+    info.rolePos = rolePos;
+    info.pos = ParsePosition(node.Attribute("pos"), 49);
+    info.row = (info.pos - 1) / 7;
+    info.column = (info.pos - 1) % 7;
+    info.depth = depth;
+    info.name = node.Label();
+    info.cmdId = node.Attribute("cmdId");
+    info.visible = node.Attribute("visible");
+    info.popupBtn = node.Attribute("popupBtn");
+    info.pwrCtl = node.Attribute("pwrCtl");
+    info.sliderBtn = node.Attribute("sliderBtn");
+    info.switchBtn = node.Attribute("switchBtn");
+    info.pressed = node.Attribute("pressed");
+    info.backBtn = node.Attribute("backBtn");
+    info.attributes = node.attributes;
+    info.selected = id == selected;
+    for (const auto child : node.children)
+        if (document.Get(child)->tag == "FuncBtn") { info.hasChildren = true; break; }
+    info.duplicatePos = duplicatePos;
+    return info;
+}
+
 std::vector<FuncBtnInfo> SoftkeyMenu::GetCurDepthFuncBtnInfo() const
 {
     const auto view = navigator_.View();
@@ -123,27 +151,9 @@ std::vector<FuncBtnInfo> SoftkeyMenu::GetCurDepthFuncBtnInfo() const
     {
         for (const auto& item : slot.items)
         {
-            const auto& node = *navigator_.Xml().Get(item.node);
-            FuncBtnInfo info;
-            info.rolePos = rolePos;
-            info.pos = slot.pos;
-            info.row = slot.row;
-            info.column = slot.column;
-            info.depth = view.breadcrumb.empty() ? 0 : view.breadcrumb.size() - 1;
-            info.name = item.text;
-            info.cmdId = node.Attribute("cmdId");
-            info.visible = node.Attribute("visible");
-            info.popupBtn = node.Attribute("popupBtn");
-            info.pwrCtl = node.Attribute("pwrCtl");
-            info.sliderBtn = node.Attribute("sliderBtn");
-            info.switchBtn = node.Attribute("switchBtn");
-            info.pressed = node.Attribute("pressed");
-            info.backBtn = node.Attribute("backBtn");
-            info.attributes = node.attributes;
-            info.selected = item.selected;
-            info.hasChildren = item.hasChildren;
-            info.duplicatePos = slot.items.size() > 1;
-            result.push_back(std::move(info));
+            result.push_back(MakeFuncBtnInfo(item.node, rolePos,
+                view.breadcrumb.empty() ? 0 : view.breadcrumb.size() - 1,
+                view.selected, slot.items.size() > 1));
         }
     }
     return result;
@@ -161,6 +171,21 @@ bool SoftkeyMenu::GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const
         return true;
     }
     return false;
+}
+
+bool SoftkeyMenu::GetFuncBtnInfoByPath(const std::vector<int>& path, FuncBtnInfo& info) const
+{
+    if (path.size() < 2) return false;
+    NodeId target = FindRole(path.front());
+    if (target == NoNode) return false;
+    for (std::size_t i = 1; i < path.size(); ++i)
+    {
+        target = FindFunction(target, path[i]);
+        if (target == NoNode) return false;
+    }
+    info = MakeFuncBtnInfo(target, path.front(), path.size() - 2,
+                           navigator_.View().selected, false);
+    return true;
 }
 
 std::vector<RoleBtnInfo> SoftkeyMenu::GetRoleBtnInfo() const

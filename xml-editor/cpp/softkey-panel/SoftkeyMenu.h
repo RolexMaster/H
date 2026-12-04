@@ -86,6 +86,14 @@ public:
     // On success, info is an independent snapshot; on failure, info is unchanged.
     bool GetCurDepthFuncBtnInfo(int funcPos, FuncBtnInfo& info) const;
 
+    // Absolute XML path: RoleBtn pos followed by one or more direct FuncBtn pos.
+    // Returns the final button, including leaf/submenu/back buttons, without activation.
+    // Works before role selection and never changes the current role/path/selection.
+    // False for short, invalid, missing or ambiguous paths; info stays unchanged.
+    // info.depth describes the target's parent page (path.size() - 2), not the current page.
+    // No console output; backBtn is read as data and does not navigate backwards.
+    bool GetFuncBtnInfoByPath(const std::vector<int>& path, FuncBtnInfo& info) const;
+
     // Query all RoleBtn elements directly under User, even before SetCurPos().
     // Positive int positions only; no panel-slot limit. Sorted by numeric pos,
     // with duplicates retained in XML order. No navigation or console output.
@@ -114,6 +122,8 @@ private:
     static bool ReportError(const std::string& message);
     NodeId FindRole(int rolePos) const;
     NodeId FindFunction(NodeId parent, int funcPos) const;
+    FuncBtnInfo MakeFuncBtnInfo(NodeId node, int rolePos, std::size_t depth,
+                               NodeId selected, bool duplicatePos) const;
 
     Navigator navigator_{Document{}};
 };
