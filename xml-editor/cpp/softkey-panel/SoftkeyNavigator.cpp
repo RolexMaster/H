@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "SoftkeyNavigator.h"
 #include <algorithm>
 #include <stdexcept>

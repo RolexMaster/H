@@ -1,6 +1,7 @@
 ﻿// Simple main: call the menu API directly, then explicitly print the current page.
 // Run from cpp/softkey-panel. The original XML is read only.
 // Korean MBCS build: /source-charset:utf-8 /execution-charset:.949 /D_MBCS
+#include "stdafx.h"
 #include "SoftkeyMenu.h"
 #include <cstdio>
 

@@ -1,3 +1,4 @@
+#include "stdafx.h"
 #include "SoftkeyMenu.h"
 #include <algorithm>
 #include <cstdio>
