@@ -46,7 +46,9 @@ void ReadElement(const Xml::IXMLDOMNodePtr& node, NodeId parent, Document& outpu
     const Xml::IXMLDOMNamedNodeMapPtr map = node->attributes;
     for (Xml::IXMLDOMNodePtr attribute = map->nextNode(); attribute; attribute = map->nextNode())
     {
-        attributes.emplace(Text(attribute->nodeName), Text(attribute->text));
+        // nodeValue preserves attribute whitespace. MSXML's text accessor can
+        // trim it, which would make malformed targetPath values appear valid.
+        attributes.emplace(Text(attribute->nodeName), Text(_bstr_t(attribute->nodeValue)));
     }
     const NodeId id = output.AddElement(parent, Text(node->nodeName), std::move(attributes));
     for (Xml::IXMLDOMNodePtr child = node->firstChild; child; child = child->nextSibling)

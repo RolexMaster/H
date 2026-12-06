@@ -195,7 +195,35 @@
       <FuncBtn cmdId="50004" linkRoleName="X" name="CIWS-II_@직접할당" popupBtn="X" pos="25" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
       <FuncBtn cmdId="2022" linkRoleName="X" name="SAAM_@할당해제" popupBtn="X" pos="26" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
       <FuncBtn cmdId="51003" name="SAAM_@발사인가_@(안전)" pos="27" visible="O" />
-      <FuncBtn cmdId="51004" name="무장단축키" pos="28" visible="O" />
+      <FuncBtn cmdId="51004" name="무장단축키" pos="28" visible="O">
+        <FuncBtn name="함대함 유도탄" pos="1" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X">
+          <FuncBtn name="단축키 F1" pos="1" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F2" pos="2" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F3" pos="3" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F4" pos="4" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F5" pos="5" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F6" pos="6" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F7" pos="7" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F8" pos="8" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="전술함대지유도탄" pos="9" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="무장단축키" pos="10" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="O" safeBtn="X" />
+          <FuncBtn name="뒤로가기" pos="49" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="O" safeBtn="X" />
+        </FuncBtn>
+        <FuncBtn name="전술함대지유도탄" pos="2" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X">
+          <FuncBtn name="단축키 F1" pos="1" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F2" pos="2" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F3" pos="3" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F4" pos="4" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F5" pos="5" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F6" pos="6" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F7" pos="7" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="단축키 F8" pos="8" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="함대함 유도탄" pos="9" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="X" safeBtn="X" />
+          <FuncBtn name="무장단축키" pos="10" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="O" safeBtn="X" />
+          <FuncBtn name="뒤로가기" pos="49" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="O" safeBtn="X" />
+        </FuncBtn>
+        <FuncBtn name="뒤로가기" pos="49" visible="O" cmdId="0" popupBtn="X" pwrCtl="X" sliderBtn="X" switchBtn="X" pressed="X" backBtn="O" safeBtn="X" />
+      </FuncBtn>
       <FuncBtn cmdId="2011" linkRoleName="X" name="FC1-함포_@직접할당" popupBtn="X" pos="29" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
       <FuncBtn cmdId="2012" linkRoleName="X" name="FC2-함포_@직접할당" popupBtn="X" pos="30" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />
       <FuncBtn cmdId="50009" linkRoleName="X" name="CIWS-II_@관심표적_@취소" popupBtn="X" pos="31" pwrCtl="X" sliderBtn="X" switchBtn="X" visible="O" />

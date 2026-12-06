@@ -86,7 +86,6 @@ test('real browser saves XML with exactly one root and preserves declaration, BO
     }
     assert(await evaluate(`(() => {
       for(let i=0;i<4;i++) document.getElementById('undo').click();
-      document.getElementById('closeLayout').click();
       return document.getElementById('download').disabled && document.querySelectorAll('#roleLayout [data-layout-key]').length===2;
     })()`));
     console.log('PASS: 8x2 role grid, positions 15/16 add and edit, position 17 rejected, undo, aligned 7x7 functions and no clipping at 720p/960p');
@@ -138,6 +137,25 @@ test('real browser saves XML with exactly one root and preserves declaration, BO
       assert(notice.includes('자동으로 다시 불러왔'),notice);
     }
     console.log('PASS: 5 XML variants, 3 saves each, with automatic reload and preserved XML metadata');
+    assert.equal(await evaluate('(' + verifyTargetPathEditing.toString() + ')()'),'PASS');
+    // A changed/deleted destination must block disk writes before save begins.
+    assert.equal(await evaluate('(' + verifyBrokenTargetSave.toString() + ')()'),'PASS');
+    for (const file of fixtures) assert.equal(await fs.readFile(path.join(directory,file.name),'utf8'),file.text.replace('pos="1" visible="X"','pos="1" visible="O"'));
+    await evaluate("document.getElementById('download').click()");
+    await waitFor(() => evaluate("document.getElementById('download').getAttribute('aria-busy')==='false'"),'target path save');
+    for (const file of fixtures) {
+      const saved = await fs.readFile(path.join(directory,file.name),'utf8');
+      assert.equal(saved,file.text.replace('pos="1" visible="X"','pos="1" visible="O"').replace('name="문서" pos="1" visible="X"','name="문서" pos="1" visible="X" targetPath="1/3"'));
+    }
+    assert.equal(await evaluate("document.getElementById('targetPathInput').value"),'1/3');
+    if (process.env.XML_EDITOR_TEST_SCREENSHOT_DIR) {
+      const {data} = await page.send('Page.captureScreenshot',{format:'png'});
+      await fs.writeFile(path.join(path.resolve(process.env.XML_EDITOR_TEST_SCREENSHOT_DIR),'target-path-editor.png'),Buffer.from(data,'base64'));
+    }
+    await evaluate("document.getElementById('clearTargetPath').click(); document.getElementById('attributesView').click(); document.getElementById('download').click()");
+    await waitFor(() => evaluate("document.getElementById('download').getAttribute('aria-busy')==='false'"),'target path removal save');
+    for (const file of fixtures) assert.equal(await fs.readFile(path.join(directory,file.name),'utf8'),file.text.replace('pos="1" visible="X"','pos="1" visible="O"'));
+    console.log('PASS: path/depth display, target preview, common edits/clipboard, invalid and broken targets block save, undo/redo, exact save/reload/removal across 5 files');
     const nameResult = await evaluate('(' + verifyNameClipboard.toString() + ')()');
     assert.equal(nameResult,'PASS');
     await evaluate(`document.getElementById('download').click()`);
@@ -155,9 +173,8 @@ test('real browser saves XML with exactly one root and preserves declaration, BO
       const screenshotDirectory = path.resolve(process.env.XML_EDITOR_TEST_SCREENSHOT_DIR);
       await fs.mkdir(screenshotDirectory,{recursive:true});
       await page.send('Emulation.setDeviceMetricsOverride',{width:1440,height:960,deviceScaleFactor:1,mobile:false});
-      await evaluate(`document.querySelector('#body [data-row="0"]').click(); document.getElementById('closeLayout').click()`);
+      await evaluate(`document.querySelector('#body [data-row="0"]').click();`);
       for (const name of ['delete-main.png','delete-panel.png']) {
-        if (name === 'delete-panel.png') await evaluate(`document.getElementById('layoutToggle').click()`);
         const {data} = await page.send('Page.captureScreenshot',{format:'png'});
         await fs.writeFile(path.join(screenshotDirectory,name),Buffer.from(data,'base64'));
       }
@@ -195,7 +212,6 @@ function verifyRoleLayout() {
   const slot = pos => document.querySelector(`#roleLayout [data-layout-position="${pos}"]`);
   const dblclick = element => element.dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
   const enter = input => input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
-  document.getElementById('layoutToggle').click();
   check(document.querySelectorAll('#roleLayout .layout-position').length===16,'Role grid has 16 slots');
   check(document.querySelectorAll('#functionLayout .layout-position').length===49,'Function grid keeps 49 slots');
   dblclick(slot(15));
@@ -218,10 +234,69 @@ function verifyRoleLayout() {
   return 'PASS';
 }
 
+function verifyTargetPathEditing() {
+  const $ = id => document.getElementById(id);
+  const check = (ok,label) => { if (!ok) throw Error(label); };
+  const select = index => document.querySelector(`#body [data-row="${index}"]`).click();
+  const enter = value => { $('targetPathInput').value = value; $('targetPathForm').requestSubmit(); };
+  $('expand').click(); select(1);
+  check($('layoutPagePath').value === '1' && $('layoutButtonPath').value === '1/1','Button and parent paths differ');
+  check($('layoutDepth').textContent.includes('뎁스 0'),'Role page depth 0');
+  for (const invalid of ['1/1','1//3','1/0','1/50','1/3/','2147483648','1/999999999999999','2/1']) {
+    enter(invalid); check($('message').classList.contains('error') && $('download').disabled,'Invalid destination rejected: '+invalid);
+  }
+  enter('1/3'); check(!$('download').disabled && !$('previewTargetPath').disabled,'Valid link editable');
+  $('previewTargetPath').click();
+  check($('layoutPagePath').value === '1/3' && $('layoutDepth').textContent.includes('뎁스 1'),'Preview opens target child page');
+  document.querySelector('#functionLayout [data-layout-key]').click();
+  check($('layoutButtonPath').value === '1/3/1' && $('layoutButtonDepth').textContent.includes('뎁스 1'),'Nested button depth matches C++ info.depth');
+  $('layoutUp').click(); check($('layoutPagePath').value === '1','Preview up uses XML parent');
+  select(1); $('undo').click(); check($('targetPathInput').value === '' && $('download').disabled,'Undo target');
+  $('redo').click(); check($('targetPathInput').value === '1/3','Redo target');
+  $('attributesView').click();
+  const targetCell = () => document.querySelector('#body [data-r="1"][data-attr="targetPath"]');
+  check(targetCell().textContent === '1/3','Shared targetPath column');
+  targetCell().dispatchEvent(new MouseEvent('mousedown',{bubbles:true,button:0}));
+  document.dispatchEvent(new MouseEvent('mouseup',{bubbles:true}));
+  const clipboard = new DataTransfer(); clipboard.setData('text/plain','2');
+  document.dispatchEvent(new ClipboardEvent('paste',{bubbles:true,cancelable:true,clipboardData:clipboard}));
+  check(targetCell().textContent === '2','Target path clipboard paste');
+  $('undo').click(); select(1);
+  check($('targetPathInput').value === '1/3','Shared clipboard undo');
+  return 'PASS';
+}
+
+function verifyBrokenTargetSave() {
+  const $ = id => document.getElementById(id);
+  const check = (ok,label) => { if (!ok) throw Error(label); };
+  const edit = (row, attr, value) => {
+    document.querySelector(`#body [data-r="${row}"][data-attr="${attr}"]`).dispatchEvent(new MouseEvent('dblclick',{bubbles:true}));
+    const input = document.querySelector('.cell-editor'); input.value = value;
+    input.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true}));
+  };
+  // Renumbering the destination leaves a broken reference that must be repaired.
+  edit(3,'pos','4'); $('download').click();
+  check($('message').classList.contains('error') && $('message').textContent.includes('targetPath'),'Broken path save blocked');
+  check($('download').getAttribute('aria-busy') === 'false','No save request began');
+  $('undo').click();
+  // Duplicate positions make the destination ambiguous in both C++ and the web editor.
+  edit(2,'pos','3'); $('download').click();
+  check($('message').classList.contains('error'),'Ambiguous path save blocked');
+  $('undo').click();
+  document.querySelector('#body [data-row="3"]').click(); $('deleteButtons').click(); $('download').click();
+  check($('message').classList.contains('error'),'Deleted target save blocked');
+  $('undo').click(); document.querySelector('#body [data-row="1"]').click();
+  check($('targetPathInput').value === '1/3','Undo restores link and destination');
+  return 'PASS';
+}
+
 function verifyRoleGridGeometry() {
   const check = (ok,label) => { if(!ok) throw Error(label); };
   const role = document.getElementById('roleLayout'), functions = document.getElementById('functionLayout');
-  const dialog = document.getElementById('layoutDialog'), bounds = dialog.getBoundingClientRect();
+  const dialog = document.getElementById('layoutPanel'), bounds = dialog.getBoundingClientRect();
+  const editor = document.querySelector('.workspace').getBoundingClientRect();
+  check(dialog.tagName === 'ASIDE' && bounds.left >= editor.right, 'Preview is an inline panel to the right of the editor');
+  check(!document.querySelector('#layoutDialog') && !document.querySelector('#layoutToggle'), 'No floating panel controls');
   const slots = [...role.querySelectorAll('.layout-position')];
   check(new Set(slots.map(x=>Math.round(x.getBoundingClientRect().top))).size===8,'Roles occupy eight rows');
   check(new Set(slots.map(x=>Math.round(x.getBoundingClientRect().left))).size===2,'Roles occupy two columns');

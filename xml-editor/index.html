@@ -12,22 +12,31 @@
     <div class="header-actions"><span class="privacy">◈ 파일은 로컬에서 처리됩니다</span><button id="undo" disabled>↶ 실행 취소</button><button id="redo" disabled>↷ 다시 실행</button><button id="download" class="primary" title="불러온 원본 XML에 바로 저장합니다" disabled>변경 파일 저장</button></div>
   </header>
   <main>
+    <div class="editor-split">
     <section class="workspace">
-      <div class="toolbar"><button id="attributesView" aria-pressed="false" disabled>속성 열 펼치기</button><button id="expand" disabled>모두 펼치기</button><button id="collapse" disabled>모두 접기</button><button id="addRole" disabled>+ 역할 버튼 추가</button><button id="addFunction" disabled>+ 기능 버튼 추가</button><button id="deleteButtons" class="danger" title="선택한 버튼과 하위 요소를 해당 요소가 있는 모든 파일에서 삭제합니다. 실행 취소로 복원할 수 있습니다." disabled>선택 버튼 삭제</button><button id="layoutToggle" aria-controls="layoutDialog" aria-expanded="false">소프트키판넬 레이아웃 번호</button><label class="check"><input type="checkbox" id="changedOnly"> 변경된 항목만</label></div>
+      <div class="toolbar"><button id="attributesView" aria-pressed="false" disabled>속성 열 펼치기</button><button id="expand" disabled>모두 펼치기</button><button id="collapse" disabled>모두 접기</button><button id="addRole" disabled>+ 역할 버튼 추가</button><button id="addFunction" disabled>+ 기능 버튼 추가</button><button id="deleteButtons" class="danger" title="선택한 버튼과 하위 요소를 해당 요소가 있는 모든 파일에서 삭제합니다. 실행 취소로 복원할 수 있습니다." disabled>선택 버튼 삭제</button><label class="check"><input type="checkbox" id="changedOnly"> 변경된 항목만</label></div>
       <div class="actions"><span id="selectionInfo">셀을 드래그해 범위를 선택하거나 요소 이름을 클릭하세요.</span><div class="action-buttons"><input id="bulkValue" placeholder="적용할 값" aria-label="일괄 적용 값"><button id="apply" disabled>값 적용</button><button id="remove" disabled>속성 제거</button><span class="separator"></span><button id="copy" title="선택한 한 행의 역할별 visible 값 복사" disabled>visible 행 복사</button><button id="paste" title="선택한 여러 행에 역할별 visible 값 붙여넣기" disabled>visible 행 붙여넣기</button></div></div>
       <div class="content"><div class="table-wrap" id="tableWrap"><div class="empty" id="empty"><div class="empty-icon">▦</div><strong>XML 파일을 불러오는 중입니다</strong><p>파일이 표시되지 않으면 같은 폴더에 template.xml이 있는지 확인하고<br>시작.bat을 실행해 주세요.</p></div><table id="grid" tabindex="0" aria-label="XML 속성 편집 표" hidden><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
       <footer><span id="status">준비됨</span><span>이름 여러 행 선택: Ctrl/Shift+클릭 · 셀 이동: 방향키 · 복사/붙여넣기: Ctrl+C / Ctrl+V</span></footer>
     </section>
-    <p class="note">요소는 부모 경로, 태그, name 속성과 같은 이름의 순서로 연결됩니다. 없는 요소는 자동으로 만들지 않습니다. 저장 시 XML 서식이 일부 바뀔 수 있습니다.</p>
-  </main>
-  <dialog id="layoutDialog" class="layout-dialog" aria-labelledby="layoutTitle">
-    <div class="layout-heading" title="제목 부분을 드래그하여 창 이동"><div><h2 id="layoutTitle">소프트키판넬 레이아웃</h2><p>클릭: 선택 · 빈칸 더블클릭: 추가 · 이름 또는 번호 더블클릭: 수정</p></div><button type="button" id="closeLayout" aria-label="레이아웃 창 닫기" title="닫기">✕</button></div>
+  <aside id="layoutPanel" class="layout-panel" aria-labelledby="layoutTitle">
+    <div class="layout-heading"><div><h2 id="layoutTitle">소프트키판넬 레이아웃</h2><p>클릭: 선택 · 빈칸 더블클릭: 추가 · 이름 또는 번호 더블클릭: 수정</p></div></div>
     <div class="layout-navigation"><button type="button" id="layoutUp" disabled>상위</button><span id="layoutBreadcrumb">역할 버튼을 선택하세요</span><button type="button" id="layoutDelete" class="danger" title="선택한 버튼과 하위 요소를 모든 대응 파일에서 삭제합니다" disabled>선택 버튼 삭제</button><button type="button" id="layoutDown" disabled>선택 항목 하위</button></div>
+    <div class="layout-paths">
+      <div class="path-line"><label for="layoutPagePath" id="layoutDepth">표시 중 페이지</label><input id="layoutPagePath" readonly placeholder="역할 버튼을 선택하세요" title="이 경로를 복사해 targetPath에 붙여넣으세요"></div>
+      <div class="path-line"><label for="layoutButtonPath" id="layoutButtonDepth">선택 버튼 경로</label><input id="layoutButtonPath" readonly placeholder="버튼을 선택하세요"></div>
+      <form id="targetPathForm" class="target-path-form"><label for="targetPathInput">이동 경로 · targetPath</label><div class="target-path-controls"><input id="targetPathInput" list="targetPageOptions" placeholder="예: 6/28/2" autocomplete="off" disabled><datalist id="targetPageOptions"></datalist><button id="applyTargetPath" type="submit" disabled>적용</button><button id="clearTargetPath" type="button" disabled>지우기</button><button id="previewTargetPath" type="button" disabled>목적지 보기</button></div></form>
+      <p id="targetPathStatus" role="status">경로는 template.xml 기준입니다. 역할의 첫 페이지는 뎁스 0입니다.</p>
+    </div>
     <div class="layout-panels">
       <section class="layout-section"><h3>역할 버튼 <span>8행 × 2열</span></h3><div id="roleLayout" class="layout-grid" aria-label="역할 버튼 위치 번호"></div></section>
       <section class="layout-section"><h3>기능 버튼 <span id="layoutRoleName">역할 버튼을 선택하세요</span></h3><div id="functionLayout" class="layout-grid" aria-label="기능 버튼 위치 번호"></div></section>
     </div>
-  </dialog>
+  </aside>
+    </div>
+    <p class="note">요소는 부모 경로, 태그, name 속성과 같은 이름의 순서로 연결됩니다. 없는 요소는 자동으로 만들지 않습니다. 저장 시 XML 서식이 일부 바뀔 수 있습니다.</p>
+  </main>
+
   <dialog id="addDialog">
     <form id="addForm">
       <div class="dialog-heading"><div><h2 id="addTitle"></h2><p id="addDescription"></p></div><button type="button" id="cancelAdd" aria-label="닫기">✕</button></div>

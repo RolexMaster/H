@@ -38,7 +38,60 @@ bool SoftkeyMenu::LoadXml(char* path)
     Document document;
     std::string error;
     if (!ReadXml(path, document, error)) return ReportError(error);
-    navigator_.Reset(std::move(document));
+    SoftkeyMenu candidate;
+    candidate.navigator_.Reset(std::move(document));
+    if (!candidate.BuildNavigationIndex(error)) return ReportError(error);
+    *this = std::move(candidate); // Failed loads keep the old document AND caches.
+    return true;
+}
+
+bool SoftkeyMenu::ParseTargetPath(const std::string& text, std::vector<int>& path)
+{
+    path.clear();
+    std::size_t start = 0;
+    while (start < text.size())
+    {
+        const auto end = text.find('/', start);
+        const int maximum = path.empty() ? (std::numeric_limits<int>::max)() : 49;
+        const int pos = ParsePosition(text.substr(start, end - start), maximum);
+        if (!pos) return false;
+        path.push_back(pos);
+        if (end == std::string::npos) return true;
+        start = end + 1;
+    }
+    return false; // Empty path or trailing slash.
+}
+
+bool SoftkeyMenu::BuildNavigationIndex(std::string& error)
+{
+    pages_ = CollectPageLocations();
+    pageIndices_.clear();
+    if (pages_.size() > static_cast<std::size_t>((std::numeric_limits<int>::max)()))
+    {
+        error = "Too many menu pages.";
+        return false;
+    }
+    for (std::size_t i = 0; i < pages_.size(); ++i)
+        pageIndices_.emplace(pages_[i].path, static_cast<int>(i));
+
+    const auto& document = navigator_.Xml();
+    targetPages_.assign(document.Size(), NoNode);
+    for (NodeId id = 0; id < document.Size(); ++id)
+    {
+        const auto& node = *document.Get(id);
+        const auto target = node.Attribute("targetPath");
+        if (target.empty()) continue;
+        std::vector<int> path;
+        const bool valid = node.tag == "FuncBtn" && ParseTargetPath(target, path);
+        const auto page = valid ? pageIndices_.find(path) : pageIndices_.end();
+        if (page == pageIndices_.end())
+        {
+            error = "Invalid targetPath '" + target + "' on '" + node.Label()
+                + "': expected an unambiguous page path (role/func/...).";
+            return false;
+        }
+        targetPages_[id] = pages_[static_cast<std::size_t>(page->second)].parent;
+    }
     return true;
 }
 
@@ -100,6 +153,15 @@ NavigateResult SoftkeyMenu::NavigateTo(int funcPos)
         // with children still goes UP and a failed back leaves the state untouched.
         if (IsTrue(navigator_.Xml().Get(target)->Attribute("backBtn")))
             result = NavigateBack() ? NavigateResult::Back : NavigateResult::Invalid;
+        else if (targetPages_[target] != NoNode)
+        {
+            // Load-time validation guarantees a real, unambiguous page. Do not
+            // follow the destination's own link: links never recurse/create pages.
+            const NodeId page = targetPages_[target];
+            navigator_.SelectNode(page);
+            if (navigator_.Xml().Get(page)->tag == "FuncBtn") navigator_.EnterSelected();
+            result = NavigateResult::Entered;
+        }
         else
         {
             switch (navigator_.ActivateFunction(target))
@@ -138,6 +200,7 @@ FuncBtnInfo SoftkeyMenu::MakeFuncBtnInfo(NodeId id, int rolePos, std::size_t dep
     info.switchBtn = node.Attribute("switchBtn");
     info.pressed = node.Attribute("pressed");
     info.backBtn = node.Attribute("backBtn");
+    info.targetPath = node.Attribute("targetPath");
     info.attributes = node.attributes;
     info.selected = id == selected;
     info.hasChildren = HasFunctionChildren(id);
@@ -335,14 +398,13 @@ std::vector<SoftkeyMenu::PageLocation> SoftkeyMenu::CollectPageLocations() const
 
 std::vector<MenuPageInfo> SoftkeyMenu::GetAllPageInfo() const
 {
-    auto locations = CollectPageLocations();
     const NodeId selected = navigator_.View().selected;
     std::vector<MenuPageInfo> pages;
-    pages.reserve(locations.size());
-    for (auto& location : locations)
+    pages.reserve(pages_.size());
+    for (const auto& location : pages_)
     {
         MenuPageInfo page;
-        page.path = std::move(location.path);
+        page.path = location.path;
         page.depth = page.path.size() - 1;
         const auto slots = GetFunctionSlots(location.parent);
         for (const auto& slot : slots)
@@ -356,7 +418,7 @@ std::vector<MenuPageInfo> SoftkeyMenu::GetAllPageInfo() const
 
 std::size_t SoftkeyMenu::GetPageCount() const
 {
-    return CollectPageLocations().size();
+    return pages_.size();
 }
 
 int SoftkeyMenu::FindPageIndex(const std::vector<int>& path) const
@@ -365,16 +427,8 @@ int SoftkeyMenu::FindPageIndex(const std::vector<int>& path) const
     for (std::size_t i = 1; i < path.size(); ++i)
         if (path[i] < 1 || path[i] > 49) return -1;
 
-    // Share page enumeration with GetAllPageInfo/GetPageCount, so nested,
-    // empty, hidden, back and ambiguous entries cannot change the mapping.
-    const auto pages = CollectPageLocations();
-    for (std::size_t i = 0; i < pages.size(); ++i)
-    {
-        if (pages[i].path != path) continue;
-        if (i > static_cast<std::size_t>((std::numeric_limits<int>::max)())) return -1;
-        return static_cast<int>(i);
-    }
-    return -1;
+    const auto page = pageIndices_.find(path);
+    return page == pageIndices_.end() ? -1 : page->second;
 }
 
 std::size_t SoftkeyMenu::ConsoleCharWidth(unsigned int c)
@@ -424,6 +478,7 @@ void SoftkeyMenu::PrintCurDepthButtons() const
         label += button.name;
         label += "\ncmd=" + button.cmdId + " v=" + button.visible;
         if (!button.backBtn.empty()) label += "\nback=" + button.backBtn;
+        if (!button.targetPath.empty()) label += "\nto=" + button.targetPath;
         if (cell.size() > 1) cell.push_back(std::string(cellWidth, '-'));
         const auto lines = WrapConsoleText(label, cellWidth);
         cell.insert(cell.end(), lines.begin(), lines.end());

@@ -93,7 +93,7 @@ int main()
     menu.PrintCurDepthButtons();
 
     // NavigateBack is private. In XML with backBtn=true, NavigateTo(pos) goes up.
-    // This original XML contains no nested FuncBtn or backBtn attributes.
+    // Nested pages/back buttons are controlled by the loaded XML.
     std::printf("\n[16] LoadXml: 다시 읽으면 역할 선택 초기화\n");
     loaded = menu.LoadXml(path);
     if (!loaded) return 1;
@@ -161,7 +161,7 @@ int main()
         std::printf("role=%d pos=%d name=%s target depth=%zu current depth=%d\n",
             info.rolePos, info.pos, info.name.c_str(), info.depth, menu.GetCurDepth());
 
-    // This original XML is flat; the deeper path below does not exist.
+    // This particular deeper path does not exist in the supplied XML.
     std::printf("\n[27] GetFuncBtnInfoByPath({1, 3, 5, 4}, info): 없는 경로는 실패\n");
     found = menu.GetFuncBtnInfoByPath({1, 3, 5, 4}, info);
     std::printf("found=%s retained pos=%d name=%s\n",
@@ -211,7 +211,7 @@ int main()
     std::printf("{1} -> %d\n", menu.FindPageIndex({1}));
     std::printf("{21} -> %d\n", menu.FindPageIndex({21}));
 
-    // This original XML has no submenus: these deeper page paths return -1.
+    // A path must identify an actual page, not just a function button.
     std::printf("\n[33] FindPageIndex: 길이가 다른 경로와 끝단 버튼\n");
     std::printf("{1,3} -> %d\n", menu.FindPageIndex({1,3}));
     std::printf("{1,3,5} -> %d\n", menu.FindPageIndex({1,3,5}));
@@ -248,6 +248,28 @@ int main()
     if (!loaded) return 1;
     std::printf("After reload, no role selected: pos=%d\n", menu.GetCurPos());
 
-    std::printf("\nEND: 36 direct-call scenarios completed.\n");
+    std::printf("\n[37] 중첩 페이지: 역할 6 -> 기능 28 -> 기능 1\n");
+    menu.SetCurPos(6);
+    menu.NavigateTo(28);
+    menu.PrintCurDepthButtons();
+    menu.NavigateTo(1);
+    menu.PrintCurDepthButtons();
+
+    std::printf("\n[38] targetPath 이동과 XML 상위 페이지 복귀\n");
+    found = menu.GetCurDepthFuncBtnInfo(9, info);
+    if (found && !info.targetPath.empty())
+    {
+        std::printf("pos=9 targetPath=%s\n", info.targetPath.c_str());
+        const auto result = menu.NavigateTo(9);
+        std::printf("Entered=%s pageIndex=%d depth=%d\n",
+            result == softkey::NavigateResult::Entered ? "true" : "false",
+            menu.FindPageIndex(menu.GetCurPath()), menu.GetCurDepth());
+        menu.PrintCurDepthButtons();
+    }
+    else std::printf("pos=9 has no targetPath. Configure a page path in the XML editor.\n");
+    menu.NavigateTo(49); // Only backBtn=O/true causes a back operation.
+    menu.PrintCurDepthButtons();
+
+    std::printf("\nEND: 38 direct-call scenarios completed.\n");
     return 0;
 }

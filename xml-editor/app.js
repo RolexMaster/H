@@ -144,9 +144,9 @@
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const ui = Object.fromEntries(['message','undo','redo','download','attributesView','expand','collapse','addRole','addFunction','deleteButtons','layoutDelete','layoutToggle','layoutDialog','closeLayout','roleLayout','functionLayout','layoutRoleName','layoutUp','layoutDown','layoutBreadcrumb','addDialog','addForm','addTitle','addDescription','cancelAdd','cancelAddBottom','newName','newPos','newVisible','addError','changedOnly','selectionInfo','bulkValue','apply','remove','copy','paste','empty','grid','head','body','status'].map(id => [id, $(id)]));
+  const ui = Object.fromEntries(['message','undo','redo','download','attributesView','expand','collapse','addRole','addFunction','deleteButtons','layoutDelete','layoutPanel','layoutPagePath','layoutDepth','layoutButtonPath','layoutButtonDepth','targetPathForm','targetPathInput','targetPageOptions','applyTargetPath','clearTargetPath','previewTargetPath','targetPathStatus','roleLayout','functionLayout','layoutRoleName','layoutUp','layoutDown','layoutBreadcrumb','addDialog','addForm','addTitle','addDescription','cancelAdd','cancelAddBottom','newName','newPos','newVisible','addError','changedOnly','selectionInfo','bulkValue','apply','remove','copy','paste','empty','grid','head','body','status'].map(id => [id, $(id)]));
   const state = { template: null, roles: [], rows: [], expanded: new Set(), selectedRows: new Set(), selection: null, anchorRow: null, focus: null, copied: null, undo: [], redo: [], dragging: false, loading: true, saving: false, reloadPending: false };
-  const expandedAttributes = ['visible', 'pos', 'cmdId', 'popupBtn', 'pwrCtl', 'sliderBtn', 'switchBtn', 'pressed', 'backBtn', 'safeBtn'];
+  const expandedAttributes = ['visible', 'pos', 'cmdId', 'popupBtn', 'pwrCtl', 'sliderBtn', 'switchBtn', 'pressed', 'backBtn', 'safeBtn', 'targetPath'];
   const oxAttributes = new Set(['visible', 'popupBtn', 'pwrCtl', 'sliderBtn', 'switchBtn', 'pressed', 'backBtn', 'safeBtn']);
   const numericAttributes = new Set(['pos', 'cmdId']);
   const mixedValue = Symbol('mixed');
@@ -183,9 +183,10 @@
     const selectedItem = state.rowsByKey?.get(state.layoutSelectedKey);
     ui.layoutDown.disabled = !selectedItem || selectedItem.tag !== 'FuncBtn' || selectedItem.key === layoutParent?.key || !selectedItem.children.some(key => state.rowsByKey?.get(key)?.tag === 'FuncBtn');
     updateDeleteButtons();
+    updatePathDetails();
   }
   function syncLayoutSelection() {
-    for (const entry of ui.layoutDialog.querySelectorAll('[data-layout-key]')) {
+    for (const entry of ui.layoutPanel.querySelectorAll('[data-layout-key]')) {
       entry.classList.toggle('layout-selected', entry.dataset.layoutKey === state.layoutSelectedKey);
       entry.closest('.layout-position')?.classList.toggle('current-role', [...entry.parentElement.querySelectorAll('[data-layout-key]')].some(item => item.dataset.layoutKey === state.layoutRoleKey));
     }
@@ -195,63 +196,125 @@
     while (current && current.tag !== 'RoleBtn') current = state.rowsByKey.get(current.parentKey);
     return current;
   }
+  const trueAttribute = value => /^(o|true)$/i.test((value || '').trim());
+  function positivePosition(value, maximum) {
+    if (!/^[0-9]+$/.test(value || '')) return 0;
+    const pos = Number(value);
+    return Number.isInteger(pos) && pos >= 1 && pos <= maximum ? pos : 0;
+  }
+  function parseTargetPath(value) {
+    if (!/^[0-9]+(?:\/[0-9]+)*$/.test(value)) return null;
+    const parts = value.split('/').map((part, i) => positivePosition(part, i ? 49 : 2147483647));
+    return parts.every(Boolean) ? parts : null;
+  }
+  function buttonPath(element) {
+    const path = [];
+    for (let node = element; node; node = node.parentElement) {
+      if (!['RoleBtn','FuncBtn'].includes(node.tagName)) return null;
+      const pos = positivePosition(node.getAttribute('pos'), node.tagName === 'RoleBtn' ? 2147483647 : 49);
+      if (!pos) return null;
+      path.unshift(pos);
+      if (node.tagName === 'RoleBtn') return node.parentElement?.tagName === 'User' ? path : null;
+    }
+    return null;
+  }
+  function pageIndex(role) {
+    const unique = (nodes, maximum) => {
+      const slots = new Map();
+      for (const node of nodes) {
+        const pos = positivePosition(node.getAttribute('pos'), maximum);
+        if (pos) slots.set(pos, slots.has(pos) ? null : node);
+      }
+      return [...slots].filter(([,node]) => node).sort(([a],[b]) => a - b);
+    };
+    const roles = unique([...role.doc.getElementsByTagName('RoleBtn')].filter(el => el.parentElement?.tagName === 'User'), 2147483647);
+    const pending = roles.map(([pos, element]) => ({element, path:[pos]})).reverse(), pages = new Map();
+    while (pending.length) {
+      const page = pending.pop();
+      pages.set(page.path.join('/'), page);
+      const children = unique([...page.element.children].filter(el => el.tagName === 'FuncBtn'), 49);
+      for (const [pos, element] of children.reverse()) {
+        if (!trueAttribute(element.getAttribute('backBtn')) && [...element.children].some(el => el.tagName === 'FuncBtn'))
+          pending.push({element, path:[...page.path,pos]});
+      }
+    }
+    return pages;
+  }
+  function targetPathIssues(role) {
+    const pages = pageIndex(role), issues = [];
+    for (const el of role.doc.getElementsByTagName('*')) {
+      const target = el.getAttribute('targetPath');
+      if (!target) continue;
+      const path = parseTargetPath(target);
+      if (el.tagName !== 'FuncBtn' || !path || !pages.has(path.join('/')))
+        issues.push(`${role.name} · ${el.getAttribute('name') || el.tagName}: targetPath="${target}"의 목적지 페이지가 없거나 번호가 중복되었습니다.`);
+    }
+    return issues;
+  }
+  function updatePathDetails() {
+    const template = state.roles.find(role => role.isTemplate);
+    const row = state.rowsByKey?.get(state.layoutSelectedKey);
+    const element = template?.elements.get(row?.key);
+    const parent = template?.elements.get(state.layoutParentKey);
+    const path = buttonPath(element), currentPath = buttonPath(parent);
+    ui.layoutPagePath.value = currentPath?.join('/') || '';
+    ui.layoutDepth.textContent = `표시 중 페이지${currentPath ? ` · 뎁스 ${currentPath.length - 1}` : ''}`;
+    ui.layoutButtonPath.value = path?.join('/') || '';
+    ui.layoutButtonDepth.textContent = `선택 버튼 경로${path ? ` · 소속 페이지 뎁스 ${Math.max(0, path.length - 2)}` : ''}`;
+    const canEdit = row?.tag === 'FuncBtn' && !state.loading && !state.saving;
+    ui.targetPathInput.disabled = ui.applyTargetPath.disabled = ui.clearTargetPath.disabled = !canEdit;
+    const values = row ? state.roles.filter(role => role.elements.has(row.key)).map(role => role.elements.get(row.key).getAttribute('targetPath') || '') : [];
+    const mixed = values.some(value => value !== values[0]);
+    ui.targetPathInput.value = mixed ? '' : (values[0] || '');
+    ui.targetPathInput.placeholder = mixed ? '파일별 값 다름 · 입력하면 공통 적용' : '예: 6/28/2';
+    const pages = template ? pageIndex(template) : new Map();
+    ui.targetPageOptions.innerHTML = [...pages].map(([path, page]) => `<option value="${path}">${esc(page.element.getAttribute('name') || page.element.tagName)} · 뎁스 ${page.path.length - 1}</option>`).join('');
+    const target = element?.getAttribute('targetPath') || '', parsed = parseTargetPath(target);
+    const destination = parsed && pages.get(parsed.join('/'));
+    ui.previewTargetPath.disabled = !destination || !canEdit;
+    const issues = state.roles.flatMap(targetPathIssues);
+    ui.targetPathStatus.classList.toggle('path-error', issues.length > 0);
+    if (issues.length) ui.targetPathStatus.textContent = `이동 경로 오류 ${issues.length}건 · ${issues[0]}`;
+    else if (destination) ui.targetPathStatus.textContent = trueAttribute(element.getAttribute('backBtn'))
+      ? 'backBtn이 참이므로 실행 시 targetPath보다 상위 이동이 우선합니다.'
+      : `이동 목적지: ${destination.element.getAttribute('name') || destination.element.tagName} · 뎁스 ${destination.path.length - 1} · 전체 대응 파일에 적용`;
+    else ui.targetPathStatus.textContent = 'template.xml 기준 · 경로를 복사해 targetPath에 입력하세요. 끝단 버튼 경로는 목적지로 사용할 수 없습니다.';
+    ui.targetPathStatus.title = ui.targetPathStatus.textContent;
+  }
+  ui.targetPathForm.addEventListener('submit', event => {
+    event.preventDefault();
+    if (ui.targetPathInput.disabled) return;
+    const row = state.rowsByKey.get(state.layoutSelectedKey), value = ui.targetPathInput.value;
+    const path = value ? parseTargetPath(value) : null;
+    const roles = state.roles.filter(role => role.elements.has(row.key));
+    if (value) {
+      const invalid = roles.find(role => !path || !pageIndex(role).has(path.join('/')));
+      if (invalid) { announce(`${invalid.name}: 목적지 페이지를 찾을 수 없습니다. 경로와 pos 중복을 확인하세요.`, true); return; }
+    }
+    edit(roles.map(role => ({role,key:row.key,attr:'targetPath',value:value || null})));
+  });
+  ui.clearTargetPath.addEventListener('click', () => {
+    ui.targetPathInput.value = ''; ui.targetPathForm.requestSubmit();
+  });
+  ui.previewTargetPath.addEventListener('click', () => {
+    const template = state.roles.find(role => role.isTemplate);
+    const element = template?.elements.get(state.layoutSelectedKey);
+    const path = parseTargetPath(element?.getAttribute('targetPath') || '');
+    const destination = path && pageIndex(template).get(path.join('/'));
+    if (!destination) return;
+    const row = state.rows.find(row => template.elements.get(row.key) === destination.element);
+    if (!row) return;
+    selectFromLayout(row);
+    state.layoutParentKey = row.key;
+    updateLayout();
+  });
   function setLayoutSelection(row) {
     if (!row || !['RoleBtn','FuncBtn'].includes(row.tag)) return;
     state.layoutSelectedKey = row.key;
     state.layoutRoleKey = containingRole(row)?.key;
     state.layoutParentKey = row.tag === 'RoleBtn' ? row.key : row.parentKey;
-    if (ui.layoutDialog.open) updateLayout();
+    updateLayout();
   }
-  const layoutHeading = ui.layoutDialog.querySelector('.layout-heading');
-  let layoutDrag = null, layoutPosition = null;
-  function positionLayout(left, top) {
-    const rect = ui.layoutDialog.getBoundingClientRect();
-    const width = document.documentElement.clientWidth || window.innerWidth;
-    const height = document.documentElement.clientHeight || window.innerHeight;
-    layoutPosition = {
-      left:Math.max(8, Math.min(left, width - rect.width - 8)),
-      top:Math.max(8, Math.min(top, height - rect.height - 8))
-    };
-    Object.assign(ui.layoutDialog.style, {left:`${layoutPosition.left}px`, top:`${layoutPosition.top}px`, right:'auto', bottom:'auto'});
-  }
-  function showLayout() {
-    updateLayout(); ui.layoutDialog.show();
-    if (layoutPosition) positionLayout(layoutPosition.left, layoutPosition.top);
-    ui.layoutToggle.setAttribute('aria-expanded', 'true');
-  }
-  function finishLayoutDrag(event) {
-    if (!layoutDrag || (event?.pointerId !== undefined && event.pointerId !== layoutDrag.pointerId)) return;
-    const pointerId = layoutDrag.pointerId;
-    layoutDrag = null;
-    ui.layoutDialog.classList.remove('layout-dragging');
-    if (layoutHeading.hasPointerCapture(pointerId)) layoutHeading.releasePointerCapture(pointerId);
-  }
-  layoutHeading.addEventListener('pointerdown', event => {
-    if (event.button !== 0 || event.isPrimary === false || layoutDrag || state.saving || event.target.closest('button, input, select, textarea, a')) return;
-    event.preventDefault();
-    const rect = ui.layoutDialog.getBoundingClientRect();
-    layoutDrag = {pointerId:event.pointerId, offsetX:event.clientX - rect.left, offsetY:event.clientY - rect.top};
-    positionLayout(rect.left, rect.top);
-    layoutHeading.setPointerCapture(event.pointerId);
-    ui.layoutDialog.classList.add('layout-dragging');
-  });
-  layoutHeading.addEventListener('pointermove', event => {
-    if (!layoutDrag || event.pointerId !== layoutDrag.pointerId) return;
-    event.preventDefault();
-    positionLayout(event.clientX - layoutDrag.offsetX, event.clientY - layoutDrag.offsetY);
-  });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) layoutHeading.addEventListener(type, finishLayoutDrag);
-  window.addEventListener('blur', () => finishLayoutDrag());
-  window.addEventListener('resize', () => {
-    finishLayoutDrag();
-    if (ui.layoutDialog.open && layoutPosition) positionLayout(layoutPosition.left, layoutPosition.top);
-  });
-  ui.layoutToggle.addEventListener('click', () => {
-    if (ui.layoutDialog.open) ui.layoutDialog.close(); else showLayout();
-    ui.layoutToggle.setAttribute('aria-expanded', String(ui.layoutDialog.open));
-  });
-  ui.closeLayout.addEventListener('click', () => ui.layoutDialog.close());
-  ui.layoutDialog.addEventListener('close', () => { finishLayoutDrag(); ui.layoutToggle.setAttribute('aria-expanded', 'false'); });
   ui.layoutUp.addEventListener('click', () => {
     const parent = state.rowsByKey.get(state.layoutParentKey);
     if (parent?.tag === 'FuncBtn') selectFromLayout(parent);
@@ -319,7 +382,7 @@
     const matches = new Set();
     if (ui.changedOnly.checked) {
       for (const row of state.rows) {
-        const changed = state.roles.some(role => role.added.has(row.key) || isChanged(role, row, 'name') || (state.showAttributes ? expandedAttributes : [attribute()]).some(attr => isChanged(role, row, attr)));
+        const changed = state.roles.some(role => role.added.has(row.key) || isChanged(role, row, 'name') || (state.showAttributes ? expandedAttributes : [attribute(), 'targetPath']).some(attr => isChanged(role, row, attr)));
         if (changed) { let k = row.key; while (k) { matches.add(k); k = state.rowsByKey.get(k)?.parentKey; } }
       }
     }
@@ -553,7 +616,7 @@
     const ready = !!state.template; ui.empty.hidden = ready; ui.grid.hidden = !ready;
     ui.expand.disabled = ui.collapse.disabled = !ready || state.loading; ui.attributesView.disabled = !ready || state.loading; ui.addRole.disabled = ui.addFunction.disabled = !ready || state.loading || !state.roles.length; ui.changedOnly.disabled = state.loading; ui.grid.inert = state.loading;
     document.querySelector('.workspace').inert = state.saving;
-    ui.layoutDialog.inert = ui.addDialog.inert = state.saving;
+    ui.layoutPanel.inert = ui.addDialog.inert = state.saving;
     ui.undo.disabled = state.saving || !state.undo.length; ui.redo.disabled = state.saving || !state.redo.length;
     const changes = state.roles.reduce((sum, role) => sum + [...role.elements].reduce((n, [key, el]) => {
       const before = role.original.get(key); const names = new Set([...before.keys(), ...[...el.attributes].map(a => a.name)]);
@@ -591,7 +654,7 @@
     ui.body.innerHTML = state.visible.map((row, ri) => `<tr class="${state.selectedRows.has(row.key) ? 'row-selected' : ''}"><td data-row="${ri}" class="${state.roles.some(role => isChanged(role,row,'name')) ? 'name-changed' : ''}" title="${esc(row.path.slice(state.startDepth || 0).join(' / '))}"><span style="padding-left:${Math.min((row.depth - (state.startDepth || 0)) * 17, 160)}px"></span>${row.children.length ? `<button class="tree-toggle" data-toggle="${ri}" aria-label="${state.expanded.has(row.key) ? '접기' : '펼치기'}">${state.expanded.has(row.key) ? '▾' : '▸'}</button>` : '<span class="tree-toggle"></span>'}${esc(row.label)} <span class="tag">${esc(row.tag)}</span></td>${state.columns.map((column, ci) => {
       const value = columnValue(column,row); const missing = value === undefined, mixed = value === mixedValue;
       const label = mixed ? '값 다름' : display(value);
-      return `<td data-r="${ri}" data-c="${ci}" class="cell ${missing ? 'missing' : ''} ${columnRoles(column).some(role => isChanged(role,row,column.attr)) ? 'changed' : ''} ${selectedCell(ri,ci) ? 'selected' : ''}" title="${missing ? '대응하는 요소가 없습니다' : esc(column.attr + ': ' + label)}">${missing ? '—' : esc(label)}</td>`;
+      return `<td data-attr="${esc(column.attr)}" data-r="${ri}" data-c="${ci}" class="cell ${missing ? 'missing' : ''} ${columnRoles(column).some(role => isChanged(role,row,column.attr)) ? 'changed' : ''} ${selectedCell(ri,ci) ? 'selected' : ''}" title="${missing ? '대응하는 요소가 없습니다' : esc(column.attr + ': ' + label)}">${missing ? '—' : esc(label)}</td>`;
     }).join('')}</tr>`).join('');
   }
   function edit(changes) {
@@ -609,6 +672,11 @@
         render();
         return;
       }
+      if (c.attr === 'targetPath' && c.value !== null && c.value !== '' && (el.tagName !== 'FuncBtn' || !parseTargetPath(c.value))) {
+        announce('targetPath는 기능 버튼에 역할/기능/… 형식의 양수 경로로 입력하세요. 기능 번호는 1~49입니다.', true);
+        render(); return;
+      }
+      if (c.attr === 'targetPath' && c.value === '') c.value = null;
       const id = JSON.stringify([c.role.name,c.key,c.attr]);
       const before = el.getAttribute(c.attr); if (before !== c.value) unique.set(id, {...c,before});
     }
@@ -842,7 +910,6 @@
     refreshRowSelection();
     if (!e.ctrlKey && !e.metaKey && !e.shiftKey) {
       setLayoutSelection(row);
-      if (row.tag === 'RoleBtn' && !ui.layoutDialog.open) showLayout();
     }
   });
   ui.body.addEventListener('mousedown', e => {
@@ -1031,6 +1098,10 @@
       return [...new Set([...before.keys(), ...[...el.attributes].map(a => a.name)])].some(a => el.getAttribute(a) !== (before.get(a) ?? null));
     }));
     if (!roles.length && !state.reloadPending) return;
+    for (const role of roles) {
+      const issues = targetPathIssues(role);
+      if (issues.length) { announce(issues[0] + ' targetPath를 수정하거나 지운 뒤 저장하세요.', true); return; }
+    }
     state.saving = true; state.dragging = false;
     announce(roles.length ? `${roles.length}개 변경 파일을 원본에 저장 중입니다…` : '원본 XML을 다시 불러오는 중입니다…'); render();
     try {

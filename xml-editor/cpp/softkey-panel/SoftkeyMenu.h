@@ -7,7 +7,7 @@ namespace softkey
 enum class NavigateResult
 {
     Invalid, // Missing/ambiguous position, or no role has been selected.
-    Entered, // The button's direct FuncBtn children are now displayed.
+    Entered, // A child page or an explicit targetPath page is now displayed.
     Leaf,    // The button was selected; the current depth did not change.
     Back     // backBtn was true and NavigateBack() moved up one depth.
 };
@@ -31,6 +31,7 @@ struct FuncBtnInfo
     std::string switchBtn;
     std::string pressed;
     std::string backBtn;
+    std::string targetPath; // Absolute page path, e.g. "6/28/2"; empty = normal button.
     Attributes attributes;
     bool selected = false;
     bool hasChildren = false;
@@ -75,7 +76,9 @@ public:
     // CP949 on Korean Windows. The buffer is never modified/retained.
     // Returned names/attributes also use CP_ACP std::string (printf "%s").
     // XML text not representable in CP_ACP is rejected instead of corrupted.
-    // Success clears the selection; failure preserves the previous document.
+    // Success clears selection and rebuilds page/targetPath caches. A nonempty
+    // targetPath must name a unique page (not a leaf/back button); invalid links
+    // fail the load and preserve the previous document, selection and caches.
     bool LoadXml(char* path);
 
     // Open the role's first depth and clear any function selection.
@@ -84,13 +87,15 @@ public:
 
     // Current RoleBtn pos, including while inside its nested function pages.
     // Returns 0 before role selection or after a successful LoadXml().
-    // Failed selection/load and function navigation preserve the role pos.
+    // Failed selection/load preserve it; targetPath can move to another role.
     // Read-only; does not navigate, change selection or print.
     int GetCurPos() const;
 
     // Resolve funcPos only among the CURRENT parent's direct FuncBtn children.
     // A true backBtn calls private NavigateBack() before children/leaf selection.
-    // At the role root, it returns Invalid and leaves the selection unchanged.
+    // Then a nonempty targetPath opens its cached destination page (Entered).
+    // Back moves to the destination's XML parent, not to a navigation history entry.
+    // At the role root, back returns Invalid and leaves the selection unchanged.
     // Navigation produces no output. Call PrintCurDepthButtons() explicitly.
     NavigateResult NavigateTo(int funcPos);
     // Print a 7-row x 7-column grid, preserving empty slots and wrapping names.
@@ -162,6 +167,8 @@ private:
     FunctionSlots GetFunctionSlots(NodeId parent) const;
     bool HasFunctionChildren(NodeId parent) const;
     std::vector<PageLocation> CollectPageLocations() const;
+    bool BuildNavigationIndex(std::string& error);
+    static bool ParseTargetPath(const std::string& text, std::vector<int>& path);
 
     // Called only by NavigateTo() when the destination has a true backBtn.
     bool NavigateBack();
@@ -177,5 +184,8 @@ private:
                                NodeId selected, bool duplicatePos) const;
 
     Navigator navigator_{Document{}};
+    std::vector<PageLocation> pages_;
+    std::map<std::vector<int>, int> pageIndices_;
+    std::vector<NodeId> targetPages_; // Indexed by source NodeId, resolved once on load.
 };
 }
