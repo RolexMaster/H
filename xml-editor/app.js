@@ -1232,3 +1232,90 @@
   }
   state.rowsByKey = new Map(); render(); loadLocalFiles();
 })();
+
+(() => {
+  'use strict';
+  const container = document.querySelector('.editor-split');
+  const splitter = document.getElementById('workspaceSplitter');
+  const workspace = document.getElementById('xmlWorkspace');
+  const stacked = window.matchMedia('(max-width:1050px)');
+  const storageKey = 'xml-editor.workspace-split-ratio';
+  let ratio = 0.5, drag = null;
+  try {
+    const stored = localStorage.getItem(storageKey);
+    const value = Number(stored);
+    if (stored !== null && stored.trim() && Number.isFinite(value) && value >= 0 && value <= 1) ratio = value;
+  } catch { /* Resizing still works when browser storage is unavailable. */ }
+  function limits() {
+    if (stacked.matches) return null;
+    const rect = container.getBoundingClientRect();
+    const available = rect.width - splitter.getBoundingClientRect().width;
+    if (available <= 0) return null;
+    const style = getComputedStyle(container);
+    return {left:rect.left, available,
+      minimum:parseFloat(style.getPropertyValue('--editor-min-width')),
+      maximum:available - parseFloat(style.getPropertyValue('--panel-min-width'))};
+  }
+  const clamp = (value, range) => Math.max(range.minimum, Math.min(value, range.maximum));
+  function applyRatio() {
+    const range = limits();
+    if (!range) return;
+    const width = clamp(range.available * ratio, range);
+    container.style.setProperty('--editor-width', `${width}px`);
+    const percent = Math.round(width / range.available * 100);
+    splitter.setAttribute('aria-valuemin', String(Math.floor(range.minimum / range.available * 100)));
+    splitter.setAttribute('aria-valuemax', String(Math.ceil(range.maximum / range.available * 100)));
+    splitter.setAttribute('aria-valuenow', String(percent));
+    splitter.setAttribute('aria-valuetext', `XML 편집 ${percent}% · 소프트키판넬 ${100 - percent}%`);
+  }
+  function persist() {
+    try { localStorage.setItem(storageKey, String(ratio)); } catch { /* Optional preference. */ }
+  }
+  function moveTo(width, range) {
+    ratio = clamp(width, range) / range.available;
+    applyRatio();
+  }
+  function finishDrag(commit = true) {
+    if (!drag) return;
+    const previous = drag; drag = null;
+    if (!commit) { ratio = previous.ratio; applyRatio(); }
+    else persist();
+    document.body.classList.remove('splitter-dragging');
+    if (splitter.hasPointerCapture(previous.id)) splitter.releasePointerCapture(previous.id);
+  }
+  splitter.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || event.isPrimary === false || drag || !limits()) return;
+    event.preventDefault();
+    splitter.focus({preventScroll:true});
+    drag = {id:event.pointerId, offset:event.clientX - splitter.getBoundingClientRect().left, ratio};
+    splitter.setPointerCapture(event.pointerId);
+    document.body.classList.add('splitter-dragging');
+  });
+  splitter.addEventListener('pointermove', event => {
+    if (!drag || event.pointerId !== drag.id) return;
+    const range = limits();
+    if (range) moveTo(event.clientX - range.left - drag.offset, range);
+  });
+  splitter.addEventListener('pointerup', event => { if (drag?.id === event.pointerId) finishDrag(); });
+  splitter.addEventListener('pointercancel', event => { if (drag?.id === event.pointerId) finishDrag(false); });
+  splitter.addEventListener('lostpointercapture', () => finishDrag());
+  splitter.addEventListener('dblclick', () => { finishDrag(); ratio = 0.5; applyRatio(); persist(); });
+  splitter.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && drag) { event.preventDefault(); finishDrag(false); return; }
+    const range = limits();
+    if (!range || event.ctrlKey || event.metaKey || event.altKey) return;
+    let width = workspace.getBoundingClientRect().width;
+    const step = event.shiftKey ? 50 : 10;
+    if (event.key === 'ArrowLeft') width -= step;
+    else if (event.key === 'ArrowRight') width += step;
+    else if (event.key === 'Home') width = range.minimum;
+    else if (event.key === 'End') width = range.maximum;
+    else return;
+    event.preventDefault();
+    moveTo(width, range); persist();
+  });
+  window.addEventListener('blur', () => finishDrag());
+  window.addEventListener('resize', () => { finishDrag(); applyRatio(); });
+  new ResizeObserver(applyRatio).observe(container);
+  applyRatio();
+})();

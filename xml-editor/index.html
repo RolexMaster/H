@@ -13,12 +13,13 @@
   </header>
   <main>
     <div class="editor-split">
-    <section class="workspace">
+    <section class="workspace" id="xmlWorkspace">
       <div class="toolbar"><button id="attributesView" aria-pressed="false" disabled>속성 열 펼치기</button><button id="expand" disabled>모두 펼치기</button><button id="collapse" disabled>모두 접기</button><button id="addRole" disabled>+ 역할 버튼 추가</button><button id="addFunction" disabled>+ 기능 버튼 추가</button><button id="deleteButtons" class="danger" title="선택한 버튼과 하위 요소를 해당 요소가 있는 모든 파일에서 삭제합니다. 실행 취소로 복원할 수 있습니다." disabled>선택 버튼 삭제</button><label class="check"><input type="checkbox" id="changedOnly"> 변경된 항목만</label></div>
       <div class="actions"><span id="selectionInfo">셀을 드래그해 범위를 선택하거나 요소 이름을 클릭하세요.</span><div class="action-buttons"><input id="bulkValue" placeholder="적용할 값" aria-label="일괄 적용 값"><button id="apply" disabled>값 적용</button><button id="remove" disabled>속성 제거</button><span class="separator"></span><button id="copy" title="선택한 한 행의 역할별 visible 값 복사" disabled>visible 행 복사</button><button id="paste" title="선택한 여러 행에 역할별 visible 값 붙여넣기" disabled>visible 행 붙여넣기</button></div></div>
       <div class="content"><div class="table-wrap" id="tableWrap"><div class="empty" id="empty"><div class="empty-icon">▦</div><strong>XML 파일을 불러오는 중입니다</strong><p>파일이 표시되지 않으면 같은 폴더에 template.xml이 있는지 확인하고<br>시작.bat을 실행해 주세요.</p></div><table id="grid" tabindex="0" aria-label="XML 속성 편집 표" hidden><thead id="head"></thead><tbody id="body"></tbody></table></div></div>
       <footer><span id="status">준비됨</span><span>이름 여러 행 선택: Ctrl/Shift+클릭 · 셀 이동: 방향키 · 복사/붙여넣기: Ctrl+C / Ctrl+V</span></footer>
     </section>
+    <div id="workspaceSplitter" class="workspace-splitter" role="separator" tabindex="0" aria-orientation="vertical" aria-label="XML 편집 영역 너비 조절" aria-controls="xmlWorkspace layoutPanel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" title="좌우 드래그: 너비 조절 · 더블클릭: 반반으로 초기화 · 방향키: 너비 조절"></div>
   <aside id="layoutPanel" class="layout-panel" aria-labelledby="layoutTitle">
     <div class="layout-heading"><div><h2 id="layoutTitle">소프트키판넬 레이아웃</h2><p>클릭: 선택 · 빈칸 더블클릭: 추가 · 이름 또는 번호 더블클릭: 수정</p></div></div>
     <div class="layout-navigation"><button type="button" id="layoutUp" disabled>상위</button><span id="layoutBreadcrumb">역할 버튼을 선택하세요</span><button type="button" id="layoutDelete" class="danger" title="선택한 버튼과 하위 요소를 모든 대응 파일에서 삭제합니다" disabled>선택 버튼 삭제</button><button type="button" id="layoutDown" disabled>선택 항목 하위</button></div>
