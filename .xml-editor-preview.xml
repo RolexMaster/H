@@ -1,0 +1,34 @@
+<Preview>
+  <Section name="모의훈련">
+    <Label name="3차원 전시" showId="true" displayButtons="true" />
+    <Label name="시나리오 변환" showId="true" displayButtons="true" />
+    <Label name="개체모델 등록" showId="true" userList="modelRegistration" displayButtons="true" />
+  </Section>
+  <Section name="체계지원">
+    <Label name="계산기" showId="true" userList="utility" />
+    <Label name="메모장" showId="true" userList="utility" />
+    <Label name="도움말" showId="true" userList="utility" />
+    <Label name="단위 변환기" showId="true" userList="utility" />
+    <Label name="화면저장기" showId="true" userList="utility" />
+  </Section>
+  <Role name="기본">
+    <Label>로그인화면전시위치_BMP</Label>
+    <Label>로그인화면전시위치1</Label>
+    <Label>로그인화면전시위치2</Label>
+    <Label>로그인화면전시위치3</Label>
+    <Label>운용윈도우화면이동_BMP</Label>
+    <Label>운용윈도우화면이동좌</Label>
+    <Label>운용윈도우화면이동우</Label>
+    <Label>활성화_@윈도우찾기</Label>
+    <Label>전시화면저장_BMP</Label>
+    <Label>전시화면저장좌</Label>
+    <Label>전시화면저장중</Label>
+    <Label>전시화면저장우</Label>
+    <Label>전시화면저장하</Label>
+  </Role>
+  <Role name="전시설정">
+    <Label>전시기밝기_BMP</Label>
+    <Label>전시기명암_BMP</Label>
+    <Label>밝기/명암_@초기화</Label>
+  </Role>
+</Preview>
