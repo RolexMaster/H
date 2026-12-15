@@ -1,0 +1,2128 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UserSKP.xml 편집</title>
+<link rel="stylesheet" href="../style.css">
+<style>
+#xml-glance-kr{
+  --gl-paper:light-dark(#fff,#1e2229);--gl-ink:light-dark(#1a2738,#f0f3f8);
+  --gl-sub:light-dark(#536577,#adbacd);--gl-rule:light-dark(#d8e0e9,#39404d);
+  --gl-band:light-dark(#f3f6fa,#262e39);--gl-alt:light-dark(#f9fbfe,#222932);
+  --gl-blue:light-dark(#1558ae,#9bc7ff);--gl-sel:light-dark(#e1eeff,#203e60);
+  --gl-id:light-dark(#126c60,#89ddcd);--gl-soft:light-dark(#f3f8ff,#202e40);
+  --gl-w:34%;--gl-h:26px;--gl-font:13px;
+  container-type:inline-size;overflow:clip;border-radius:11px;border:1px solid var(--gl-rule);
+  background:var(--gl-paper);color:var(--gl-ink);font:14px/1.4 "Segoe UI","Malgun Gothic",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;letter-spacing:-.015em;text-align:left
+}
+#xml-glance-kr *{box-sizing:border-box}
+#xml-glance-kr :is(button,summary){color:inherit;text-align:left;font:inherit;letter-spacing:inherit}
+#xml-glance-kr button{display:block;width:100%;background:transparent;appearance:none;border:none;border-radius:0;box-shadow:none;padding:0;min-height:var(--gl-h);font-size:var(--gl-font)}
+#xml-glance-kr button:hover{background:var(--gl-band)}
+#xml-glance-kr button[aria-pressed=true]{background:var(--gl-sel);color:var(--gl-blue);box-shadow:inset 3px 0 var(--gl-blue)}
+#xml-glance-kr :is(button,summary):focus-visible{outline:2px solid var(--gl-blue);outline-offset:-2px}
+#xml-glance-kr .gl-top{display:flex;gap:10px;align-items:center;padding:10px 78px 10px 14px;border-bottom:1px solid var(--gl-rule);flex-wrap:wrap}
+#xml-glance-kr .gl-top strong{font-size:15px;font-weight:650}
+#xml-glance-kr .gl-mark{display:grid;place-items:center;width:26px;height:26px;color:var(--gl-paper);background:var(--gl-blue);border-radius:6px}
+#xml-glance-kr .gl-mark{font:600 13px Consolas,monospace}
+#xml-glance-kr .gl-note{color:var(--gl-sub);font-size:12px}
+#xml-glance-kr .gl-main{display:grid;grid-template-columns:51% 49%}
+#xml-glance-kr .gl-main section{display:flex;flex-direction:column;min-width:0}
+#xml-glance-kr .gl-right{border-left:2px solid var(--gl-rule)}
+#xml-glance-kr .gl-title{padding:10px 12px;display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:15px;font-weight:650}
+#xml-glance-kr .gl-title span{font-size:12px;color:var(--gl-sub);font-weight:400;white-space:nowrap}
+#xml-glance-kr .gl-current{background:var(--gl-soft);color:var(--gl-blue);border-left:1px solid var(--gl-rule)}
+#xml-glance-kr .gl-files{display:grid;grid-template-columns:minmax(0,1fr) var(--gl-w)}
+#xml-glance-kr .gl-grid{display:grid;grid-template-columns:minmax(0,1fr) 42px calc(var(--gl-w) / 2) calc(var(--gl-w) / 2);align-items:stretch}
+#xml-glance-kr .gl-grid>span{display:flex;align-items:center;justify-content:center;padding:3px 1px}
+#xml-glance-kr .gl-grid>span:first-child{justify-content:flex-start;padding-left:14px;overflow-wrap:anywhere}
+#xml-glance-kr .gl-grid>span:nth-child(3){border-left:1px solid var(--gl-rule)}
+#xml-glance-kr .gl-labels{background:var(--gl-band);color:var(--gl-sub);font-size:12px;min-height:27px;border-block:1px solid var(--gl-rule)}
+#xml-glance-kr .gl-group{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:5px 10px;font-weight:600;font-size:13px;background:var(--gl-alt);border-bottom:1px solid var(--gl-rule);min-height:29px}
+#xml-glance-kr .gl-group span{font-size:12px;color:var(--gl-sub);font-weight:400}
+#xml-glance-kr .gl-compare-row{display:grid}
+#xml-glance-kr .gl-compare-row:not(:hover):not([aria-pressed=true])>span:nth-child(n+3){background:var(--gl-soft)}
+#xml-glance-kr .gl-compare-row>span:nth-child(2){color:var(--gl-sub)}
+#xml-glance-kr .gl-compare-row>span.gl-missing{grid-column:3/5;color:var(--gl-sub);font-size:12px}
+html.overview{background:#f1f4f8}
+html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
+#xml-glance-kr{max-width:1680px;margin:0 auto}
+#xml-glance-kr [hidden]{display:none!important}
+#xml-glance-kr .gl-bar{align-items:center;gap:8px;min-height:46px;padding:8px 12px}
+#xml-glance-kr .gl-bar b{font-weight:650;overflow-wrap:anywhere}
+#xml-glance-kr .gl-actions{display:flex;gap:6px;flex-wrap:wrap}
+#xml-glance-kr .gl-actions button{width:auto;padding:4px 10px;font-weight:600;border-radius:6px;border:1px solid var(--gl-rule);font-size:13px}
+#xml-glance-kr #gl-load{color:var(--gl-paper);background:var(--gl-blue);border-color:var(--gl-blue)}
+#xml-glance-kr .gl-source,#xml-glance-kr .gl-warning{padding:0 12px 7px;font-size:12px;color:var(--gl-sub);overflow-wrap:anywhere}
+#xml-glance-kr .gl-warning{color:light-dark(#a0341d,#ffb5a1)}
+#xml-glance-kr .gl-right.is-over{box-shadow:inset 0 0 0 3px var(--gl-blue);background:var(--gl-soft)}
+#xml-glance-kr .gl-tools{display:grid;grid-template-columns:minmax(0,42%) minmax(0,1fr);gap:8px;padding:3px 12px 10px}
+#xml-glance-kr .gl-tools :is(select,input){box-sizing:border-box;min-width:0;width:100%;height:32px;border-radius:6px;border:1px solid var(--gl-rule);padding:4px 8px;background:var(--gl-paper);font:inherit;font-size:13px;color:var(--gl-ink)}
+#xml-glance-kr .gl-tools :focus-visible{outline:2px solid var(--gl-blue);outline-offset:1px}
+#xml-glance-kr .gl-menu-area{flex:1 1 0;height:0;min-height:310px;overflow-y:auto;scrollbar-gutter:stable;overscroll-behavior:contain}
+#xml-glance-kr .gl-menu-area .gl-group{position:sticky;top:0;z-index:1;background:var(--gl-band);color:var(--gl-blue);padding:6px 12px;justify-content:flex-start;gap:8px;list-style:none}
+#xml-glance-kr .gl-block summary::-webkit-details-marker{display:none}
+#xml-glance-kr .gl-block summary::before{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-45deg)}
+#xml-glance-kr .gl-block[open] summary::before{transform:translateY(-2px) rotate(45deg)}
+#xml-glance-kr .gl-block summary span{margin-left:auto}
+#xml-glance-kr .gl-fields{display:grid;grid-template-columns:minmax(0,1fr) 66px 72px;align-items:center;text-align:left;gap:4px;padding:4px 12px}
+#xml-glance-kr .gl-labels.gl-fields{padding-right:calc(12px + var(--gl-scrollbar,0px));background:var(--gl-alt)}
+#xml-glance-kr .gl-fields span:first-child{overflow-wrap:anywhere}
+#xml-glance-kr .gl-fields span:nth-child(2){text-align:center;color:var(--gl-sub);font-size:12px}
+#xml-glance-kr .gl-fields span:last-child{text-align:right;overflow-wrap:anywhere}
+#xml-glance-kr .gl-service{min-height:30px;border-bottom:1px solid var(--gl-band)}
+#xml-glance-kr .gl-service span:last-child{color:var(--gl-id);font-weight:600;font-family:Consolas,monospace}
+#xml-glance-kr .gl-empty{padding:24px 12px;text-align:center;font-size:13px;color:var(--gl-sub)}
+#xml-glance-kr .gl-right .gl-foot{font-size:12px;gap:6px;flex-wrap:wrap}
+#xml-glance-kr #gl-service-info{min-height:36px}
+#xml-glance-kr button:not(:disabled),#xml-glance-kr summary{cursor:pointer}
+#xml-glance-kr button:disabled{opacity:.65;cursor:wait}
+@container(max-width:680px){
+  #xml-glance-kr .gl-menu-area{height:420px;flex:none}
+  #xml-glance-kr .gl-fields{grid-template-columns:minmax(0,1fr) 52px 64px;padding-inline:8px}
+  #xml-glance-kr .gl-tools{padding-inline:8px}
+}
+@container(max-width:380px){
+  #xml-glance-kr .gl-tools{grid-template-columns:1fr}
+}
+#xml-glance-kr .gl-foot{margin-top:auto;border-top:1px solid var(--gl-rule);display:flex;align-items:center;min-height:35px;font-size:12px;color:var(--gl-sub);padding:7px 11px;overflow-wrap:anywhere;background:var(--gl-alt)}
+#xml-glance-kr #gl-more{border-top:1px solid var(--gl-rule);background:var(--gl-band)}
+#xml-glance-kr summary{padding:10px 14px;font-size:13px;overflow-wrap:anywhere}
+#xml-glance-kr .gl-totals{margin-left:12px;color:var(--gl-sub);font-size:12px}
+#xml-glance-kr .gl-all{display:grid;grid-template-columns:28% 33% 39%;background:var(--gl-paper)}
+#xml-glance-kr .gl-all>div{min-width:0;border-top:1px solid var(--gl-rule)}
+#xml-glance-kr .gl-all>div+div{border-left:1px solid var(--gl-rule)}
+#xml-glance-kr .gl-all table{width:100%;font:inherit;font-size:12px;border-collapse:collapse;margin:0;text-align:right}
+#xml-glance-kr .gl-all caption{text-align:left;font-size:14px;font-weight:600;padding:8px 12px}
+#xml-glance-kr .gl-all :is(td,th){padding:4px 11px;font-weight:400;border:0;text-align:right}
+#xml-glance-kr .gl-all th{background:var(--gl-band);color:var(--gl-sub)}
+#xml-glance-kr .gl-all tr:nth-child(even){background:var(--gl-alt)}
+#xml-glance-kr .gl-all tr>:first-child{text-align:left}
+@container(max-width:910px){
+  #xml-glance-kr .gl-main{grid-template-columns:50% 50%}
+  #xml-glance-kr .gl-files{--gl-w:36%}
+  #xml-glance-kr .gl-grid{--gl-w:36%;grid-template-columns:minmax(0,1fr) 33px 18% 18%}
+  #xml-glance-kr .gl-title{padding-inline:8px;font-size:14px}
+  #xml-glance-kr .gl-current span{display:none}
+  #xml-glance-kr .gl-grid>span:first-child{padding-left:9px}
+  #xml-glance-kr .gl-group{padding-inline:8px}
+}
+@container(max-width:680px){
+  #xml-glance-kr .gl-main,#xml-glance-kr .gl-all{grid-template-columns:100%}
+  #xml-glance-kr .gl-right{border-left:none;border-top:2px solid var(--gl-rule)}
+  #xml-glance-kr .gl-top{gap:6px}
+  #xml-glance-kr .gl-title{padding-inline:7px}
+  #xml-glance-kr .gl-totals{display:block;margin:4px 0 0 13px}
+  #xml-glance-kr .gl-all>div+div{border-left:0}
+}
+@media(pointer:coarse) and (max-width:720px){#xml-glance-kr button,#xml-glance-kr summary{min-height:44px}}
+</style>
+</head>
+<body>
+<p id="glanceStart" hidden>프로젝트 폴더에서 <strong>시작.bat</strong>을 실행한 뒤 <a href="http://127.0.0.1:39392/output/xml-glance.html">UserSKP 편집기 열기</a>를 누르세요.</p>
+  <section id="userSkpView" aria-labelledby="userSkpTitle" hidden>
+    <header class="topbar">
+      <button id="backToEditor" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>XML 편집기로</button>
+      <h1 id="userSkpTitle">UserSKP.xml 편집</h1>
+      <div class="skp-actions">
+        <button type="button" id="skpUndo" title="Ctrl+Z" disabled>↶ 실행 취소</button>
+        <button type="button" id="skpRedo" title="Ctrl+Y" disabled>↷ 다시 실행</button>
+        <button type="button" id="skpSave" class="primary" disabled>UserSKP.xml 저장</button>
+      </div>
+    </header>
+    <div class="skp-split">
+      <section id="skpEditor" aria-labelledby="skpHeading">
+        <div class="skp-heading">
+          <div class="skp-heading-title">
+            <h2 id="skpHeading">UserSKP.xml</h2>
+            <span id="skpCount"></span>
+          </div>
+          <div class="skp-head-actions" id="skpHeadActions">
+            <button type="button" id="skpNew" disabled>+ 서비스 추가</button>
+            <button type="button" id="skpOverview" aria-pressed="true" hidden disabled>전체 보기</button>
+            <button type="button" id="skpReload" disabled>다시 읽기</button>
+          </div>
+          <button type="button" id="skpCompact" aria-controls="skpHeadActions skpToolbar" aria-expanded="true">도구 접기</button>
+        </div>
+        <div class="skp-service" id="skpToolbar">
+          <div class="skp-tools">
+            <select id="skpService" aria-label="목록 필터" autocomplete="off" disabled><option value="-1">전체 서비스</option></select>
+            <input id="skpSearch" type="search" aria-label="서비스, 역할, 버튼 검색" placeholder="서비스, 역할, 버튼 검색" autocomplete="off" disabled>
+            <div class="skp-list-actions">
+              <label><input type="checkbox" id="skpChanged" disabled> 변경된 항목만</label>
+              <button type="button" id="skpFold" disabled>모두 접기</button>
+              <button type="button" id="skpRemoveClear" hidden>선택 해제</button>
+              <button type="button" id="skpRemoveSelected" class="danger" aria-haspopup="dialog" disabled>선택 삭제</button>
+            </div>
+          </div>
+          <div class="skp-selection" id="skpSelection" hidden>
+            <dl id="skpFields" aria-live="polite" aria-atomic="true">
+              <div id="skpRoleField"><dt>역할</dt><dd id="skpRoleName"></dd></div>
+              <div><dt id="skpServiceLabel">서비스명</dt><dd><span id="skpUserName" hidden></span><span id="skpServiceName"></span></dd></div>
+              <div><dt>서비스 ID</dt><dd id="skpId"></dd></div>
+            </dl>
+            <span id="skpAccess" hidden></span>
+            <div class="skp-selection-actions">
+              <button type="button" id="skpEditId" aria-haspopup="dialog" hidden>서비스 번호 변경</button>
+              <div id="skpManageActions" hidden>
+                <button type="button" id="skpRename" aria-haspopup="dialog">서비스명 수정</button>
+                <button type="button" id="skpDelete" class="danger" aria-haspopup="dialog">서비스 삭제</button>
+              </div>
+              <button type="button" id="skpMoveRole" class="primary" aria-haspopup="dialog" aria-describedby="skpHint" hidden>역할 서비스 변경</button>
+              <button type="button" id="skpDetails" aria-expanded="false" aria-controls="skpFields skpHint">상세</button>
+            </div>
+            <p id="skpHint" hidden></p>
+          </div>
+        </div>
+        <div class="skp-scroll">
+          <div id="skpTree" aria-label="서비스, 역할 및 버튼 목록"></div>
+        </div>
+        <div class="skp-foot">
+          <strong id="skpStatus" aria-live="polite">변경 0건</strong>
+          <p id="skpNotice" role="status" hidden></p>
+          <span id="skpRemoveHint" role="status" hidden></span>
+          <span id="skpScope"></span>
+        </div>
+      </section>
+      <section class="skp-reference" aria-label="참조 파일">
+        <div class="skp-ref-heading">
+          <div class="skp-tabs" role="tablist" aria-label="참조 파일 선택">
+            <button type="button" id="skpTemplateTab" role="tab" aria-selected="true" aria-controls="skpTemplate">template.xml</button>
+            <button type="button" id="skpServiceTab" role="tab" aria-selected="false" aria-controls="catalogHost" tabindex="-1">Service.xml</button>
+          </div>
+          <span class="skp-readonly" title="두 파일 모두 읽기 전용">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            <span>읽기 전용</span>
+          </span>
+          <button type="button" id="skpRefCompact" aria-expanded="true" aria-controls="skpTemplateTools catalogTools">도구 접기</button>
+        </div>
+        <div id="skpTemplate" role="tabpanel" aria-labelledby="skpTemplateTab">
+          <div class="skp-tools" id="skpTemplateTools">
+            <input type="search" id="skpTemplateSearch" placeholder="템플릿 버튼 검색" aria-label="템플릿 버튼 검색" autocomplete="off">
+            <label><input type="checkbox" id="skpAvailable"> 추가 가능한 항목만</label>
+            <button type="button" id="skpTemplateFold" aria-controls="skpTemplateTree" disabled>모두 펼치기</button>
+          </div>
+          <div class="skp-transfer">
+            <div id="skpTransferInfo" aria-live="polite" aria-atomic="true">
+              <strong id="skpTemplateSource">선택 없음</strong>
+              <span id="skpTemplateTarget">왼쪽에서 추가할 서비스를 선택하세요.</span>
+            </div>
+            <section class="skp-transfer-actions" aria-label="선택한 항목 복사">
+              <button type="button" id="skpTemplateClear" hidden>선택 해제</button>
+              <button type="button" id="skpTemplateCopy" disabled>← 선택 항목 추가</button>
+              <button type="button" id="skpRefDetails" aria-expanded="false" aria-controls="skpTransferInfo">상세</button>
+            </section>
+          </div>
+          <div id="skpTemplateTree"></div>
+          <div class="skp-foot"><strong id="skpTemplateCount"></strong><span>왼쪽 행으로 끌어 놓아도 복사됩니다.</span></div>
+        </div>
+        <div id="catalogHost" role="tabpanel" aria-labelledby="skpServiceTab" hidden>
+          <section id="serviceCatalog" aria-labelledby="skpServiceTab">
+            <div class="catalog-toolbar" id="catalogTools">
+              <select id="catalogSelect" aria-label="서비스 분류 선택"></select>
+              <label class="catalog-query">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+                <input type="search" id="catalogSearch" placeholder="메뉴 이름 또는 ID 검색" aria-label="메뉴 이름 또는 ServiceID 검색" autocomplete="off">
+              </label>
+              <button type="button" id="catalogReload" title="다시 읽기" aria-label="다시 읽기"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/></svg><span>다시 읽기</span></button>
+            </div>
+            <p id="catalogError" role="alert" hidden></p>
+            <div class="catalog-content">
+              <section class="catalog-main" aria-label="서비스 메뉴">
+                <div class="catalog-scroll" tabindex="0" aria-label="서비스 목록 스크롤">
+                  <table aria-label="Service.xml 메뉴 목록">
+                    <thead><tr><th scope="col">메뉴 이름</th><th scope="col" title="ServiceID가 없는 메뉴는 — 로 표시합니다.">ServiceID</th><th scope="col">분류</th></tr></thead>
+                    <tbody id="catalogRows"></tbody>
+                  </table>
+                  <div id="catalogEmpty">Service.xml을 읽는 중입니다…</div>
+                </div>
+                <div class="catalog-bottom"><span id="catalogStatus" role="status"></span><span id="catalogTotal"></span></div>
+              </section>
+            </div>
+          </section>
+        </div>
+      </section>
+    </div>
+    <dialog id="skpRemoveDialog" aria-labelledby="skpRemoveTitle" aria-describedby="skpRemoveSummary skpRemoveNote">
+      <form id="skpRemoveForm">
+        <div class="dialog-heading"><div><h2 id="skpRemoveTitle">선택한 항목을 삭제할까요?</h2><p id="skpRemoveSummary"></p></div></div>
+        <ul id="skpRemoveList"></ul>
+        <p id="skpRemoveNote"></p>
+        <div class="dialog-actions">
+          <button type="button" id="skpRemoveCancel" autofocus>취소</button>
+          <button type="submit" id="skpRemoveApply" class="danger">삭제</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="skpManageDialog" aria-labelledby="skpManageTitle" aria-describedby="skpManageTarget skpManageNote">
+      <form id="skpManageForm">
+        <div class="dialog-heading"><div><h2 id="skpManageTitle"></h2><p id="skpManageTarget"></p></div></div>
+        <div id="skpNamePicker">
+          <label for="skpNameInput">Service.xml 등록명 · 서비스 ID</label>
+          <input id="skpNameSearch" type="search" autocomplete="off" placeholder="서비스명 또는 ID 검색" aria-label="등록된 서비스명 또는 ID 검색" aria-controls="skpNameInput">
+          <select id="skpNameInput" size="7" disabled aria-describedby="skpNameStatus skpNameError"></select>
+          <p id="skpNameStatus" role="status"></p>
+        </div>
+        <p id="skpNameError" role="alert" class="dialog-error" hidden></p>
+        <p id="skpManageNote" class="dialog-note"></p>
+        <div class="dialog-actions">
+          <button type="button" id="skpManageCancel">취소</button>
+          <button type="submit" id="skpManageApply" class="primary">수정 적용</button>
+        </div>
+      </form>
+    </dialog>
+    <dialog id="skpNewDialog" aria-labelledby="skpNewTitle">
+      <form id="skpNewForm">
+        <div class="dialog-heading"><div><h2 id="skpNewTitle">Service.xml에서 서비스 추가</h2><p id="skpDialogNote" hidden></p></div></div>
+        <input id="skpChoiceSearch" type="search" placeholder="서비스명, ID 또는 분류 검색" aria-label="서비스명, ID 또는 분류 검색" autocomplete="off" autofocus>
+        <label for="skpNewId">서비스명 · ID · 분류</label>
+        <select id="skpNewId" size="7" disabled></select>
+        <p id="skpChoiceStatus" role="status"></p>
+        <p id="skpExclusions" hidden></p>
+        <div class="dialog-actions"><button type="button" id="skpCancel">취소</button><button id="skpConfirm" class="primary" type="submit">추가</button></div>
+      </form>
+    </dialog>
+  </section>
+
+<div id="xml-glance-kr" hidden lang="ko" aria-label="세 XML 파일 한눈에 보기">
+  <header class="gl-top">
+    <span class="gl-mark">&lt;/&gt;</span>
+    <strong>XML 한눈에 보기</strong><span class="gl-note">버튼 비교 · 서비스 파일은 읽기 전용</span>
+  </header>
+  <div class="gl-main">
+    <section class="gl-left" aria-label="템플릿과 저장된 버튼 비교">
+      <div class="gl-files">
+        <div class="gl-title">template.xml <span id="gl-na"></span></div>
+        <div class="gl-title gl-current">UserSKP.xml <span id="gl-nb"></span></div>
+      </div>
+      <div class="gl-labels gl-grid"><span>버튼 이름</span><span>pos</span><span>원본 행</span><span>visible</span></div>
+      <div id="gl-compare"></div>
+      <div class="gl-foot" id="gl-button-info" aria-live="polite"></div>
+    </section>
+    <section class="gl-right" id="gl-panel" aria-label="서비스 파일">
+      <div class="gl-title gl-bar">
+        <div><b id="gl-file-name">Service.xml</b> <span id="gl-nc"></span></div>
+        <div class="gl-actions">
+          <input id="gl-file" type="file" accept=".xml,application/xml,text/xml" hidden>
+          <button type="button" id="gl-load">파일 열기</button>
+          <button type="button" id="gl-reload" hidden>다시 읽기</button>
+        </div>
+      </div>
+      <div class="gl-source" id="gl-origin" role="status"></div>
+      <div class="gl-warning" id="gl-error" role="alert" hidden></div>
+      <div class="gl-tools">
+        <select id="gl-filter" aria-label="분류 선택"></select>
+        <input id="gl-find" type="search" autocomplete="off" placeholder="메뉴 이름 또는 ID 검색" aria-label="메뉴 이름 또는 ID 검색">
+      </div>
+      <div class="gl-labels gl-fields"><span>메뉴 이름</span><span>유형</span><span>ServiceID</span></div>
+      <div class="gl-menu-area" id="gl-menus" aria-label="서비스 메뉴 목록"></div>
+      <div class="gl-foot" id="gl-service-info" aria-live="polite"></div>
+    </section>
+  </div>
+  <details id="gl-more">
+    <summary><span>파일별 집계</span><span class="gl-totals" id="gl-summary"></span></summary>
+    <div class="gl-all" id="gl-full"></div>
+  </details>
+</div>
+
+
+<script src="../app.js"></script>
+<script id="glance-controller">
+(()=>{
+  'use strict';
+  const $ = id => document.getElementById(id);
+  if (location.protocol==='file:') {
+    $('glanceStart').hidden=false;
+    return;
+  }
+  const {readFile,serializeFile,fetchLocalEntries,localFile}=XmlFiles;
+  const view=$('userSkpView');
+  const standalone=!$('editorView');
+  const root=document.getElementById('xml-glance-kr');
+  const get=id=>root?.querySelector('#gl-'+id);
+  const sum=(arr,i)=>arr.reduce((a,r)=>a+r[i],0);
+  const make=(parent,tag,css,txt)=>{
+    const el=document.createElement(tag);el.className=css;
+    if(txt!=null)el.textContent=String(txt);
+    parent.appendChild(el);return el;
+  };
+  function label(parent,name,qty,service=false,comment=''){
+    const title=make(parent,service?'summary':'div','gl-group',name);
+    make(title,'span','',comment+qty+'개');
+  }
+  function totals(title,head,body){
+    const table=make(make(get('full'),'div',''),'table','');
+    make(table,'caption','',title);
+    const h=make(make(table,'thead',''),'tr','');
+    head.forEach(t=>make(h,'th','',t).setAttribute('scope','col'));
+    const part=make(table,'tbody','');
+    body.forEach(values=>{const tr=make(part,'tr','');values.forEach(val=>make(tr,'td','',val))});
+    return table.parentElement;
+  }
+  const preview=standalone&&location.hash==='#preview';
+  let groups=[],selected=null,loadId=0;
+  const area=get('menus'),filter=get('filter'),search=get('find');
+  const fold=s=>s.normalize('NFC').toLowerCase().replace(/\s+/g,'');
+  // Older local servers expose only the project file list. Read just the
+  // requested records from it when a newer, dedicated route is absent.
+  async function projectFiles(names){
+    const res=await fetch('/api/files',{cache:'no-store'});
+    if(!res.ok)throw Error('편집기 서버에서 파일 목록을 가져올 수 없습니다.');
+    const files=await res.json();
+    return names.map(name=>{
+      const file=files.find(entry=>entry.name.toLowerCase()===name.toLowerCase());
+      if(!file)throw Error(name+' 파일이 없습니다.');
+      return file;
+    });
+  }
+  // Read display values directly from the source XML.
+  function menuItem(node){
+    return [node.getAttribute('MenuName')||'',
+      node.getAttribute('ServiceID')||'',node.getAttribute('MenuType')||''];
+  }
+  function parseXml(text){
+    if(/<!DOCTYPE/i.test(text))throw Error('DOCTYPE을 포함한 XML은 열 수 없습니다.');
+    const doc=new DOMParser().parseFromString(text.replace(/^\uFEFF/,''),'application/xml');
+    if(doc.querySelector('parsererror'))throw Error('XML 문법을 확인해 주세요.');
+    if(doc.documentElement.localName!=='Service')throw Error('Service 루트가 있는 XML을 선택해 주세요.');
+    return doc;
+  }
+  function serviceCategory(node,root){
+    let section=node.parentElement;
+    while(section && section!==root && section.parentElement!==root) section=section.parentElement;
+    return section?.localName || root.localName;
+  }
+  function parseService(text){
+    const doc=parseXml(text), root=doc.documentElement;
+    const categories=new Map();
+    for(const section of root.children){
+      if(!section.hasAttribute('MenuName')&&!section.hasAttribute('ServiceID')) categories.set(section.localName,[]);
+    }
+    for(const node of root.querySelectorAll('[MenuName],[ServiceID]')){
+      const title=serviceCategory(node,root);
+      if(!categories.has(title)) categories.set(title,[]);
+      categories.get(title).push(menuItem(node));
+    }
+    const result=[...categories].map(([title,items])=>({title,items}));
+    if(!result.some(g=>g.items.length))throw Error('메뉴 이름 또는 서비스 ID가 있는 목록을 찾지 못했습니다.');
+    return result;
+  }
+  const decode=file=>new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(atob(file.data),c=>c.charCodeAt(0)));
+  let buttonSummary='', serviceSummary='', comparisonTicket=0;
+  function summary(){
+    get('summary').textContent=[buttonSummary,serviceSummary].filter(Boolean).join('  ·  ');
+  }
+  function parseButtons(file){
+    const text=decode(file).replace(/\r\n?/g,'\n'), doc=parseXml(text);
+    const lines=new Map(), elements=doc.querySelectorAll('*');
+    let line=1,offset=0,index=0;
+    // Pair opening tags with XML nodes in document order for the source line column.
+    for(const m of text.matchAll(/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<([^!/?\s>]+)(?=[\s/>])/gu)){
+      if(!m[1])continue;
+      const element=elements[index++];
+      if(element?.tagName!==m[1])throw Error(file.name+'의 원본 행을 확인할 수 없습니다.');
+      line+=text.slice(offset,m.index).split('\n').length-1;
+      lines.set(element,line);
+      offset=m.index;
+    }
+    return {doc,lines};
+  }
+  function showButtons(template,user){
+    const templateRoles=[...template.doc.querySelectorAll('Service > User > RoleBtn')];
+    const services=[...user.doc.querySelectorAll('Service > userservice')];
+    const savedRoles=services.flatMap(service=>[...service.querySelectorAll(':scope > RoleBtn')]);
+    const count=element=>element.getElementsByTagName('FuncBtn').length;
+    const a=templateRoles.map(role=>[template.lines.get(role),count(role)]);
+    const b=services.map(service=>[user.lines.get(service),service.getElementsByTagName('RoleBtn').length,count(service)]);
+    for(const table of [
+      totals('template.xml · 역할별',['시작 행','기능 수'],a),
+      totals('UserSKP.xml · 그룹별',['시작 행','역할 수','기능 수'],b)
+    ])table.dataset.buttons='';
+    buttonSummary='템플릿 기능 '+sum(a,1)+'개 · 저장된 기능 '+sum(b,2)+'개';
+    summary();
+    const list=get('compare'), buttons=[];
+    let matched=0;
+    for(const role of templateRoles){
+      const title=role.getAttribute('name')||'';
+      const children=[...role.getElementsByTagName('FuncBtn')];
+      if(!children.length)continue;
+      label(list,title,children.length);
+      const saved=savedRoles.filter(node=>(node.getAttribute('name')||'')===title).flatMap(node=>[...node.getElementsByTagName('FuncBtn')]);
+      for(const child of children){
+        const name=child.getAttribute('name'), pos=child.getAttribute('pos')||'—';
+        const match=saved.find(n=>n.tagName==='FuncBtn'&&n.getAttribute('name')===name);
+        const button=make(list,'button','gl-compare-row gl-grid');
+        button.type='button';
+        button.setAttribute('aria-pressed','false');
+        make(button,'span','',name);
+        make(button,'span','',pos);
+        if(match){
+          matched++;
+          make(button,'span','',user.lines.get(match));
+          make(button,'span','',match.getAttribute('visible')||'—');
+        }else make(button,'span','gl-missing','템플릿만');
+        button.addEventListener('click',()=>{
+          const active=button.getAttribute('aria-pressed')==='true';
+          for(const row of buttons)row.setAttribute('aria-pressed',String(!active&&button===row));
+          get('button-info').textContent=active?'같은 역할 안에서 버튼 이름으로 비교':
+            name+' · template.xml '+template.lines.get(child)+'행 · '+(match?'UserSKP.xml '+user.lines.get(match)+'행':'템플릿에만 있음');
+        });
+        buttons.push(button);
+      }
+    }
+    get('na').textContent=buttons.length+'개 버튼';
+    get('nb').textContent=matched+'개 일치';
+    get('button-info').textContent=buttons.length?'같은 역할 안에서 버튼 이름으로 비교':'표시할 화면 버튼이 없습니다.';
+  }
+  async function loadButtons(){
+    const ticket=++comparisonTicket;
+    get('compare').replaceChildren();
+    get('na').textContent=get('nb').textContent=buttonSummary='';
+    get('full').querySelectorAll('[data-buttons]').forEach(t=>t.remove());
+    get('button-info').textContent='파일을 읽고 있습니다.';
+    summary();
+    try{
+      const res=await fetch('/api/preview/buttons',{cache:'no-store'});
+      if(!res.ok&&res.status!==404)throw Error('template.xml과 UserSKP.xml을 확인하세요.');
+      const files=res.ok?await res.json():await projectFiles(['template.xml','UserSKP.xml']);
+      if(ticket===comparisonTicket)showButtons(...files.map(parseButtons));
+    }catch(err){
+      if(ticket===comparisonTicket)get('button-info').textContent=err.message;
+    }
+  }
+  function updateServiceInfo(shown){
+    get('service-info').textContent=selected
+      ? [selected.title,selected.name,selected.type,selected.id?'ID '+selected.id:'ID 없음'].filter(Boolean).join('  ·  ')
+      : shown+'개 메뉴  ·  빈 ID는 — 로 표시합니다.';
+  }
+  function alignHeader(){
+    root.style.setProperty('--gl-scrollbar',Math.max(0,area.offsetWidth-area.clientWidth)+'px');
+  }
+  function renderMenus(){
+    const query=fold(search.value);
+    const fragment=document.createDocumentFragment();
+    let shown=0;
+    selected=null;
+    groups.forEach(({title,items},index)=>{
+      if(filter.value!==''&&Number(filter.value)!==index)return;
+      const matching=items.filter(([name,id])=>!query||[title,name,id].some(v=>fold(v).includes(query)));
+      if(query&&!matching.length)return;
+      shown+=matching.length;
+      const wrap=make(fragment,'details','gl-block');
+      wrap.open=filter.value!==''||!!query||matching.length>0;
+      label(wrap,title,matching.length,true);
+      if(!matching.length)make(wrap,'div','gl-empty','이 분류에는 메뉴가 없습니다.');
+      for(const [name,id,type] of matching){
+        const b=make(wrap,'button','gl-service gl-fields');
+        b.type='button';
+        b.setAttribute('aria-pressed','false');
+        make(b,'span','',name||'이름 없음');
+        make(b,'span','',type||'—');
+        make(b,'span','',id||'—');
+        b.addEventListener('click',()=>{
+          const active=b.getAttribute('aria-pressed')==='true';
+          area.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+          b.setAttribute('aria-pressed',String(!active));
+          selected=active?null:{title,name,id,type};
+          updateServiceInfo(shown);
+        });
+      }
+    });
+    if(!fragment.childElementCount)make(fragment,'div','gl-empty','일치하는 메뉴가 없습니다.');
+    area.replaceChildren(fragment);
+    area.scrollTop=0;
+    alignHeader();
+    updateServiceInfo(shown);
+  }
+  function display(next,name,origin){
+    groups=next;
+    get('file-name').textContent=name;
+    const count=groups.reduce((n,g)=>n+g.items.length,0);
+    get('nc').textContent=groups.length+'개 분류 · '+count+'개 메뉴';
+    get('origin').textContent=origin;
+    get('error').hidden=true;
+    get('reload').textContent=origin.startsWith('직접')?'원본으로':'다시 읽기';
+    filter.replaceChildren(new Option('전체 분류 ('+count+')',''));
+    groups.forEach((g,k)=>filter.add(new Option(g.title+' ('+g.items.length+')',String(k))));
+    search.value='';
+    serviceSummary='서비스 메뉴 '+count+'개';
+    summary();
+    get('full').querySelector('[data-service]')?.remove();
+    const table=totals(name+' · 분류별',['분류','메뉴 수','ID 있음'],
+      groups.map(g=>[g.title,g.items.length,g.items.filter(([,id])=>id.trim()).length]));
+    table.setAttribute('data-service','');
+    filter.disabled=search.disabled=false;
+    renderMenus();
+  }
+  async function load(read,name,origin){
+    const ticket=++loadId;
+    groups=[]; selected=null;
+    area.replaceChildren();
+    filter.replaceChildren();
+    filter.disabled=search.disabled=true;
+    get('file-name').textContent=name;
+    get('nc').textContent=get('service-info').textContent=serviceSummary='';
+    get('origin').textContent='파일을 읽고 있습니다.';
+    get('full').querySelector('[data-service]')?.remove();
+    summary();
+    get('error').hidden=true;
+    get('reload').disabled=true;
+    try{
+      const text=await read();
+      if(ticket===loadId)display(parseService(text),name,origin);
+    }catch(err){
+      if(ticket!==loadId)return;
+      get('origin').textContent='';
+      get('error').textContent=err.message||'파일 읽기에 실패했습니다.';
+      get('error').hidden=false;
+    }finally{
+      if(ticket===loadId)get('reload').disabled=false;
+    }
+  }
+  function loadFile(file){
+    if(file)load(()=>file.text(),file.name,'직접 연 파일 · '+new Date(file.lastModified).toLocaleString('ko-KR'));
+  }
+  async function readProject(){
+    const res=await fetch('/api/files?name=Service.xml',{cache:'no-store'});
+    if(res.ok&&res.headers.get('content-type')?.includes('application/json')){
+      const file=(await res.json()).find(f=>f.name.toLowerCase()==='service.xml');
+      if(!file)throw Error('프로젝트에 Service.xml이 없습니다.');
+      return decode(file);
+    }
+    if (!preview) {
+      throw Error('Service.xml을 읽을 수 없습니다. 시작.bat과 같은 폴더에 파일이 있는지 확인하세요.');
+    }
+    if(res.status===404||res.ok){
+      const xml=await fetch('../Service.xml',{cache:'no-store'});
+      if(xml.ok)return xml.text();
+    }
+    throw Error('프로젝트의 Service.xml을 읽지 못했습니다. 파일 열기를 이용해 주세요.');
+  }
+  // The service tab and the picker read the same file and share the same parser.
+  function startCatalog(){
+    const el=id=>document.getElementById('catalog'+id);
+    const select=el('Select'), query=el('Search'), refresh=el('Reload');
+    const rows=el('Rows'), empty=el('Empty'), error=el('Error');
+    let entries=[], current='', revision=0;
+    function render(){
+      const term=fold(query.value);
+      const filtered=entries.filter(entry=>(!current||entry.title===current)
+        && (!term||fold(entry.name).includes(term)||fold(entry.id).includes(term)));
+      const fragment=document.createDocumentFragment();
+      for(const entry of filtered){
+        const tr=make(fragment,'tr','');
+        make(tr,'td','',entry.name||'이름 없음');
+        make(tr,'td','',entry.id||'—');
+        make(tr,'td','',entry.title);
+      }
+      rows.replaceChildren(fragment);
+      rows.closest('.catalog-scroll').scrollTop=0;
+      empty.hidden=filtered.length>0;
+      empty.textContent=term?'검색 결과가 없습니다.':'표시할 서비스가 없습니다.';
+      el('Status').textContent=(current||'전체 분류')+' · '+filtered.length+'개 메뉴';
+      select.value=current;
+    }
+    function show(next){
+      const counts=new Map();
+      let total=0;
+      entries=[];
+      for(const {title,items} of next){
+        total+=items.length;
+        for(const [name,id] of items){
+          counts.set(title,(counts.get(title)||0)+1);
+          entries.push({title,name,id:id.trim()});
+        }
+      }
+      if(!counts.has(current))current='';
+      select.replaceChildren();
+      for(const [value,count] of [['',entries.length],...counts]){
+        const label=value||'전체 분류';
+        select.add(new Option(label+' ('+count+')',value));
+      }
+      el('Total').textContent='전체 '+counts.size+'개 분류 · '+total+'개 메뉴';
+      render();
+    }
+    async function read(){
+      const ticket=++revision;
+      error.hidden=true;
+      query.disabled=select.disabled=refresh.disabled=true;
+      entries=[];
+      rows.replaceChildren();
+      select.replaceChildren();
+      el('Total').textContent=el('Status').textContent='';
+      empty.textContent='Service.xml을 읽는 중입니다…';
+      empty.hidden=false;
+      try{
+        const data=parseService(await readProject());
+        if(ticket!==revision)return;
+        show(data);
+        query.disabled=select.disabled=false;
+      }catch(err){
+        if(ticket!==revision)return;
+        error.textContent=err.message||'Service.xml을 읽을 수 없습니다.';
+        error.hidden=false;
+        empty.textContent='파일을 확인한 뒤 다시 읽기를 눌러 주세요.';
+      }finally{
+        if(ticket===revision)refresh.disabled=false;
+      }
+    }
+    select.addEventListener('change',()=>{current=select.value;render();});
+    query.addEventListener('input',render);
+    refresh.addEventListener('click',read);
+    query.disabled=select.disabled=true;
+    return read;
+  }
+
+  // Keep edits in a draft. Each save patches a fresh copy of the original XML.
+  function createSkpEditor() {
+    const tree = $('skpTree'), search = $('skpSearch'), changed = $('skpChanged');
+    for (const compact of [$('skpCompact'),$('skpRefCompact')]) {
+      const targets = compact.getAttribute('aria-controls').split(' ').map(id=>$(id));
+      compact.addEventListener('click',()=>{
+        const open = compact.getAttribute('aria-expanded') !== 'true';
+        for (const target of targets) target.hidden = !open;
+        compact.setAttribute('aria-expanded',String(open));
+        compact.textContent = open ? '도구 접기' : '도구 펼치기';
+      });
+    }
+    for (const details of [$('skpDetails'),$('skpRefDetails')]) {
+      details.addEventListener('click',()=>{
+        const open = details.getAttribute('aria-expanded') !== 'true';
+        details.setAttribute('aria-expanded',String(open));
+        details.textContent = open ? '접기' : '상세';
+      });
+    }
+    const save = $('skpSave'), reload = $('skpReload'), fold = $('skpFold');
+    const previous = $('skpUndo'), next = $('skpRedo'), notice = $('skpNotice'), overview = $('skpOverview');
+    const service = $('skpService'), editId = $('skpEditId'), add = $('skpNew'), dialog = $('skpNewDialog');
+    const manage = $('skpManageDialog'), nameList = $('skpNameInput'), nameError = $('skpNameError');
+    const nameSearch = $('skpNameSearch'), nameStatus = $('skpNameStatus');
+    const renameService = $('skpRename'), deleteService = $('skpDelete'), applyService = $('skpManageApply');
+    let manageIndex = null, nameRequest = 0, nameChoices = new Map();
+    const groupRows = new Map(), roleRows = new Map(), moveRole = $('skpMoveRole');
+    const removeDialog = $('skpRemoveDialog'), removeSelected = $('skpRemoveSelected');
+    const removePicks = new Map(), removeChecks = [];
+    // The highlighted row is independent of the list filter and disclosure arrows.
+    let pickedGroup = null, pickedRole = '', dialogMode = 'add';
+    const library = $('skpTemplateTree'), find = $('skpTemplateSearch'), available = $('skpAvailable');
+    const templateFold = $('skpTemplateFold'), templateCopy = $('skpTemplateCopy');
+    const openedRoles = new Set(), dropRows = new WeakMap();
+    const templatePicks = new Map(), templateChecks = [];
+    let searchRoles = null, dropMark = null;
+    const pane = $('skpEditor');
+    const choiceSearch = $('skpChoiceSearch'), choiceList = $('skpNewId'), confirmChoice = $('skpConfirm');
+    let dialogItems = [], requestNumber = 0;
+    const undoStack = [], redoStack = [];
+    let outline = [], currentView = [], lastGroup = null;
+    let source, original = [], groups = [], selected = -1, busy = false;
+    let choices = new Map(), templates = [], templateError = '', drag = null;
+    const emptyProfile = () => ({roles:new Map(), utilities:[], displayMenus:[], modelRegistration:null});
+    let profile = emptyProfile();
+    const normalize = value => value.normalize('NFC').toLowerCase().replace(/\s+/g,'');
+    const attr = (el, key = 'name') => el.getAttribute(key) || '';
+    const numeric = value => /^[0-9]+$/.test(value);
+    const keyOf = value => value.replace(/^0+(?=\d)/,'');
+    const size = group => group.roles.reduce((n,role) => n + role.buttons.length,0);
+    const active = () => groups[selected];
+    const serviceName = group => group.assignment?.name || choices.get(keyOf(group.id))?.name || group.name;
+    const selectedService = () => selected === -1 ? pickedGroup : selected;
+    const nameChanged = (group,i) => !!original[i] && group.name !== original[i].name;
+    // Stable original group and role indices are kept for lossless XML patches.
+    const baseRole = role => original[role.origin]?.roles.find(item => item.index === role.index);
+    const moved = (role, group) => role.origin !== undefined && role.origin !== group;
+    const keptCount = role => role.kept?.length ?? baseRole(role)?.buttons.length ?? 0;
+    const addedCount = role => role.buttons.length - keptCount(role);
+    const deletedCount = role => (baseRole(role)?.buttons.length || 0) - keptCount(role);
+    const hasButtonEdits = group => !!group.deletedRoles?.length || group.roles.some(role=>addedCount(role) || deletedCount(role));
+    const needsServiceCheck = (group,i) => group.removed ? !!original[i] :
+      group.id !== original[i]?.id || nameChanged(group,i) || hasButtonEdits(group) || group.roles.some(role=>moved(role,i));
+    const countChanges = () => groups.reduce((n,g,i) => {
+      if (g.removed) return n + Number(!!original[i]) + g.roles.filter(role=>moved(role,i)).length;
+      return n + Number(g.id !== original[i]?.id) + Number(nameChanged(g,i)) + (g.deletedRoles?.length || 0) +
+        g.roles.reduce((sum,role)=>sum + Number(moved(role,i)) + addedCount(role) + deletedCount(role),0);
+    },0);
+    function message(text, error = false) {
+      notice.hidden = !text;
+      notice.textContent = text;
+      notice.classList.toggle('error',error);
+    }
+    async function readDisplayProfile() {
+      const result = emptyProfile();
+      try {
+        const response = await fetch('/output/preview-scope.xml',{cache:'no-store'});
+        if (!response.ok) return result;
+        const text = await response.text();
+        if (/<!DOCTYPE/i.test(text)) return result;
+        const doc = new DOMParser().parseFromString(text,'application/xml');
+        if (doc.documentElement.tagName !== 'Preview' || doc.querySelector('parsererror')) return result;
+        for (const role of doc.querySelectorAll('Preview > Role')) {
+          result.roles.set(attr(role),new Set([...role.children].filter(el=>el.tagName==='Label').map(el=>el.textContent)));
+        }
+        const labels = doc.querySelectorAll('Preview > Section > Label[userList="modelRegistration"]');
+        if (labels.length === 1) result.modelRegistration = {category:attr(labels[0].parentElement),name:attr(labels[0])};
+        for (const label of doc.querySelectorAll('Preview > Section > Label[userList="utility"]')) {
+          result.utilities.push({category:attr(label.parentElement),name:attr(label)});
+        }
+        for (const label of doc.querySelectorAll('Preview > Section > Label[displayButtons="true"]')) {
+          result.displayMenus.push({category:attr(label.parentElement),name:attr(label)});
+        }
+      } catch { /* The viewer is still available without display preferences. */ }
+      return result;
+    }
+    const matchesMenu = (item,entry) => !!item && !!entry && item.category === entry.category &&
+      normalize(item.name) === normalize(entry.name);
+    function utilityMenu(item) {
+      return !!item && (/^(일반|도구|사무|문서|업무|화면설정|개인설정|Office|General|Documents|Tools)$/i.test(item.category) ||
+        profile.utilities.some(entry=>matchesMenu(item,entry)));
+    }
+    function displayRole(role) {
+      const labels = profile.roles.get(role.name);
+      return !!labels && role.buttons.every(label=>labels.has(label));
+    }
+    function matchesOriginalLayout(group,menu) {
+      const [primary,...extra] = group.roles;
+      return primary?.name === menu.category && primary.buttons.some(label=>
+        normalize(label.replaceAll('_@','')) === normalize(menu.name)) &&
+        extra.every(displayRole) && new Set(extra.map(role=>role.name)).size === extra.length;
+    }
+    function preservesOriginalLayout(i) {
+      const [primary,...extra] = groups[i].roles, before = original[i].roles[0];
+      return primary?.origin === i && primary.index === before.index && primary.name === before.name &&
+        primary.buttons.length === before.buttons.length && primary.buttons.every((label,n)=>label === before.buttons[n]) &&
+        extra.every(role=>!moved(role,i) && displayRole(role));
+    }
+    function modelRegistrationIndex(services,data) {
+      const target = profile.modelRegistration;
+      if (!target) return -1;
+      const matches = [...services.values()].filter(item=>matchesMenu(item,target));
+      if (matches.length !== 1) return -1;
+      const candidates = data.filter(group=>{
+        const id = keyOf(group.id), item = services.get(id);
+        if (group.fixed || !item || (item !== matches[0] && !(utilityMenu(item) && group.name === item.name))) return false;
+        return outline.filter(view=>keyOf(view.id) === id).length === 1 && matchesOriginalLayout(group,target);
+      });
+      return candidates.length === 1 ? data.indexOf(candidates[0]) : -1;
+    }
+    function generalService(group) {
+      if (!group || group.fixed || keyOf(group.id) === '0') return false;
+      const item = group.assignment || choices.get(keyOf(group.id));
+      return utilityMenu(item) && group.roles.every(displayRole);
+    }
+    function canManageService(i) {
+      const group = groups[i], saved = original[i];
+      if (saved?.modelRegistration) {
+        const item = group.assignment;
+        const paired = group.paired && item?.code === group.id && item.name === group.name &&
+          (utilityMenu(item) || matchesMenu(item,profile.modelRegistration));
+        return (group.id === saved.id || paired) && preservesOriginalLayout(i);
+      }
+      if (!generalService(group) || (saved && !generalService(saved))) return false;
+      return group.roles.every(role=>!moved(role,i) || generalService(original[role.origin]));
+    }
+    function rolesOf(parent) {
+      const roles = [];
+      for (const [index,role] of [...parent.children].entries()) {
+        if (role.tagName !== 'RoleBtn') continue;
+        const name = attr(role);
+        // Only direct leaf FuncBtn elements have a one-to-one editable position.
+        const buttons = [...role.children].filter(el => el.tagName === 'FuncBtn' && !el.children.length).map(el => attr(el));
+        roles.push({index,name,buttons});
+      }
+      return roles;
+    }
+    function readOutline(root) {
+      const result = [];
+      for (const [index,element] of [...root.children].entries()) {
+        if (element.tagName !== 'userservice') continue;
+        const roles = [];
+        for (const [position,role] of [...element.children].entries()) {
+          if (role.tagName !== 'RoleBtn') continue;
+          const children = [...role.getElementsByTagName('FuncBtn')];
+          const labels = children.map(node=>attr(node));
+          roles.push({position,name:attr(role),labels});
+        }
+        result.push({index,name:attr(element),id:attr(element,'id'),roles});
+      }
+      return result;
+    }
+    function projectOutline() {
+      // Negative selections address the overview (-1) or a read-only source group.
+      const result = outline.map((entry,i) => {
+        const editable = groups.findIndex(group => group.index === entry.index);
+        return {...entry,selection:editable < 0 ? -2-i : editable,roles:entry.roles.map(role=>({...role,added:[]}))};
+      }).filter(entry=>!groups[entry.selection]?.removed);
+      for (const [i,group] of groups.entries()) {
+        if (group.removed) continue;
+        let view = result.find(entry=>entry.selection === i);
+        if (!view) {
+          view = {name:group.name,id:group.id,selection:i,roles:[]};
+          result.push(view);
+        }
+        if (!group.fixed) view.roles = [];
+        for (const role of group.roles) {
+          const retained = keptCount(role);
+          let row = group.fixed && view.roles.find(item=>item.position===role.index && item.name===role.name);
+          if (!row) {
+            row = {name:role.name,labels:role.buttons.slice(0,retained)};
+            view.roles.push(row);
+          }
+          row.added = role.buttons.slice(retained);
+          row.deleted = deletedCount(role);
+          row.moved = moved(role,i);
+          if (!group.fixed) row.draft = role;
+        }
+      }
+      for (const view of result) {
+        const group = groups[view.selection];
+        if (group) {
+          view.name = serviceName(group);
+          view.id = group.id;
+          if (canManageService(view.selection) && group.name.trim() && group.name !== view.name) view.localName = group.name;
+          view.renamed = nameChanged(group,view.selection);
+        }
+        view.total = view.roles.reduce((sum,role)=>sum+role.labels.length+role.added.length,0);
+      }
+      return result;
+    }
+    function serviceChoices(doc) {
+      const items = new Map(), seen = new Set();
+      let visible = 0;
+      const root = doc?.documentElement;
+      if (!root || root.localName !== 'Service') return {items,visible};
+      for (const entry of root.querySelectorAll('[MenuName],[ServiceID]')) {
+        const listed = entry.hasAttribute('MenuName') && entry.parentElement.parentElement === root;
+        if (listed) visible++;
+        const code = attr(entry,'ServiceID').trim(), name = attr(entry,'MenuName').trim();
+        if (!numeric(code) || keyOf(code) === '0') continue;
+        const key = keyOf(code);
+        // Count collisions across the entire file, even when one row is not shown.
+        if (seen.has(key)) { items.delete(key); continue; }
+        seen.add(key);
+        if (name && listed) {
+          items.set(key,{code,name,category:entry.parentElement.localName});
+        }
+      }
+      return {items,visible};
+    }
+    function displayFile(file, services) {
+      const root = file.doc.documentElement;
+      if (root.tagName !== 'Service') throw Error('UserSKP.xml의 Service 요소를 찾을 수 없습니다.');
+      const data = [];
+      for (const [index,element] of [...root.children].entries()) {
+        if (element.tagName !== 'userservice') continue;
+        const name = attr(element), code = attr(element,'id');
+        const shared = name === '항상전시' && code === '0';
+        // Existing groups need not be registered in Service.xml to be editable.
+        if (!numeric(code)) continue;
+        const roles = rolesOf(element);
+        const mixed = roles.length !== element.children.length ||
+          roles.some(role => role.buttons.length !== element.children[role.index].children.length);
+        if (!shared && mixed) continue;
+        for (const role of roles) role.origin = data.length;
+        data.push({index,name,id:code,roles,fixed:shared});
+      }
+      const keep = active()?.id, prior = selected, previousRole = roleRows.get(pickedRole);
+      const priorService = groups[pickedGroup]?.id;
+      outline = readOutline(root);
+      for (const group of data) {
+        const id = keyOf(group.id), menu = services.get(id);
+        if (!menu || group.fixed || !profile.displayMenus.some(entry=>matchesMenu(menu,entry))) continue;
+        group.displayButtons = outline.filter(entry=>keyOf(entry.id)===id).length === 1 && matchesOriginalLayout(group,menu);
+      }
+      const registration = modelRegistrationIndex(services,data);
+      if (registration >= 0) data[registration].modelRegistration = true;
+      original = data; groups = structuredClone(data); source = file; choices = services;
+      selected = prior < 0 && prior >= -1-outline.length ? prior : groups.findIndex(item=>item.id===keep);
+      lastGroup = null;
+      const retained = groups.findIndex(item=>item.id===priorService);
+      pickedGroup = retained < 0 ? null : retained;
+      const retainedIndex = Number(pickedRole.split(':')[1]);
+      const retainedGroup = groups.findIndex(group=>group.id === previousRole?.view.id);
+      pickedRole = retainedGroup >= 0 && (selected === -1 || selected === retainedGroup) &&
+        groups[retainedGroup].roles[retainedIndex]?.name === previousRole.role.name
+        ? retainedGroup+':'+retainedIndex : '';
+      undoStack.length = redoStack.length = 0;
+      changed.checked = false;
+    }
+    function options(services, row, exceptGroup = null) {
+      const occupied = new Set();
+      for (const [index,el] of [...(source?.doc.documentElement.children || [])].entries()) {
+        if (el.tagName !== 'userservice' || groups.some(g => g.index === index)) continue;
+        occupied.add(keyOf(attr(el,'id')));
+      }
+      const targets = new Map();
+      for (const [index,group] of groups.entries()) {
+        if (group.removed || index === exceptGroup) continue;
+        const id = keyOf(group.id);
+        if (row && !occupied.has(id) && !group.fixed && index !== row.view.selection &&
+            !group.roles.some(role=>role.name === row.role.name)) targets.set(id,index);
+        else targets.delete(id);
+        occupied.add(id);
+      }
+      return [...services.values()].flatMap(item => {
+        const id = keyOf(item.code);
+        if (!occupied.has(id)) return [item];
+        const target = targets.get(id);
+        return target === undefined ? [] : [{...item,target}];
+      });
+    }
+    function status() {
+      const count = countChanges(), group = active();
+      save.disabled = busy || !count;
+      previous.disabled = busy || !undoStack.length;
+      next.disabled = busy || !redoStack.length;
+      reload.disabled = busy || count > 0;
+      reload.title = count ? '저장하거나 실행 취소하면 다시 읽을 수 있습니다.' : '세 파일 다시 읽기';
+      service.disabled = overview.disabled = busy || !currentView.length;
+      overview.setAttribute('aria-pressed',String(selected === -1));
+      const hasSelection = pickedGroup !== null || !!pickedRole;
+      overview.hidden = selected === -1 && !hasSelection && !currentView.some(view=>view.selection===lastGroup);
+      overview.textContent = selected !== -1 ? '전체 보기' : hasSelection ? '이 그룹 보기' : '이전 그룹 보기';
+      const managed = selectedService();
+      const supported = canManageService(managed);
+      editId.disabled = busy || !group || group.fixed;
+      $('skpManageActions').hidden = !groups[managed] || groups[managed].fixed;
+      renameService.disabled = deleteService.disabled = busy || !supported;
+      renameService.title = deleteService.title = supported ? 'UserSKP.xml에만 적용' : '일반 화면 서비스에서만 사용할 수 있습니다.';
+      moveRole.disabled = busy || !roleRows.get(pickedRole)?.role.draft;
+      removeSelected.disabled = busy || !removePicks.size;
+      $('skpRemoveClear').disabled = busy;
+      add.disabled = busy || !source;
+      add.title = 'Service.xml에서 선택';
+      search.disabled = busy || !currentView.length;
+      changed.disabled = busy || !group;
+      tree.inert = $('skpTemplate').inert = busy;
+      pane.setAttribute('aria-busy',String(busy));
+      $('skpStatus').textContent = '변경 '+count+'건';
+      $('skpCount').textContent = !source ? '' : '서비스 '+currentView.length+'개 · 역할 '+
+        currentView.reduce((n,g)=>n+g.roles.length,0)+'개 · 기능 '+currentView.reduce((n,g)=>n+g.total,0)+'개';
+      fold.textContent = tree.querySelector('[aria-expanded=false]') ? '모두 펼치기' : '모두 접기';
+      fold.disabled = busy || (!groupRows.size && !roleRows.size);
+    }
+    function textRow(parent,tag,cls,value) {
+      const element = document.createElement(tag);
+      element.className = cls; element.textContent = value; parent.append(element);
+      return element;
+    }
+    function setRowOpen(row, open) {
+      row.toggle.setAttribute('aria-expanded',String(open));
+      row.content.hidden = !open;
+    }
+    function showSelection(key, groupKey = null) {
+      const row = roleRows.get(key);
+      const groupRow = row ? null : groupRows.get(groupKey);
+      pickedRole = row ? key : '';
+      pickedGroup = groupRow ? groupKey : null;
+      for (const item of roleRows.values()) item.button.setAttribute('aria-pressed',String(item === row));
+      for (const item of groupRows.values()) {
+        item.button.setAttribute('aria-pressed',String(item === groupRow));
+        item.head.classList.toggle('skp-current-parent',item.view === row?.view);
+      }
+      const view = row?.view || groupRow?.view || currentView.find(entry=>entry.selection === selected);
+      const group = groups[view?.selection], saved = original[view?.selection];
+      const edited = group && group.id !== saved?.id;
+      $('skpSelection').hidden = !view;
+      $('skpRoleField').hidden = !!groupRow;
+      $('skpServiceLabel').textContent = groupRow ? '선택한 서비스' : '서비스명';
+      $('skpRoleName').textContent = row?.role.name || '선택 없음';
+      $('skpUserName').hidden = !view?.localName;
+      $('skpUserName').textContent = view?.localName || '';
+      $('skpServiceName').textContent = view?.name || '—';
+      $('skpRoleName').title = row?.role.name || '';
+      $('skpServiceLabel').parentElement.title = view?.localName ? view.localName+' · Service.xml · '+view.name : view?.name || '';
+      $('skpId').textContent = group?.id ?? (view?.id || '—');
+      const relocated = row?.role.moved;
+      $('skpId').classList.toggle('skp-id-dirty',!!edited || !!relocated);
+      moveRole.hidden = !row;
+      editId.hidden = !group || group.fixed || selected === -1;
+      const access = $('skpAccess');
+      access.hidden = !view || (!!group && !group.fixed);
+      access.textContent = group?.fixed ? 'ID 고정' : '조회 전용';
+      const hint = $('skpHint');
+      hint.textContent = !source ? '' :
+        groupRow && saved?.displayButtons && acceptsTemplate(view.selection) ? '기본·전시설정 역할과 그 안의 버튼을 추가하거나 삭제할 수 있습니다. 기존 역할은 그대로 유지됩니다.' :
+        groupRow && group && !group.fixed && !canManageService(groupRow.view.selection) ? '서비스명 수정과 삭제는 일반 화면 서비스에서만 가능합니다.' :
+        row && group?.fixed ? '공용 그룹은 서비스 ID가 고정되어 있어 역할을 옮길 수 없습니다.' :
+        row && !group ? '조회 전용 그룹의 역할은 서비스를 변경할 수 없습니다.' :
+        relocated ? '역할 이동 예정 · ID '+original[row.role.draft.origin].id+' → '+group.id :
+        selected === -1 ? row ? '역할 서비스 변경은 선택한 역할과 하위 버튼에만 적용됩니다.' : '' :
+        !group ? '조회 전용 그룹입니다. 원본 XML 구조를 보존하기 위해 이 그룹의 편집은 지원하지 않습니다.' :
+        edited && saved ? '서비스 번호 변경 예정 · '+saved.id+' → '+group.id :
+        row && group.roles.length > 1 ? '서비스 번호 변경은 그룹 전체에, 역할 서비스 변경은 선택한 역할에만 적용됩니다.' :
+        !row && roleRows.size ? '역할 이름을 눌러 선택하세요.' : '';
+      hint.hidden = !hint.textContent;
+      renderTemplate();
+      status();
+    }
+    function treeHeader(parent, view, open, role = null, index, count) {
+      const kind = role ? 'skp-role' : 'skp-group';
+      const rows = role ? roleRows : groupRows;
+      const key = role ? view.selection+':'+index : view.selection;
+      const name = role ? role.name : view.localName || view.name;
+      const head = textRow(parent,'div','skp-tree-head '+kind+'-head','');
+      const toggle = textRow(head,'button','skp-tree-toggle '+kind+'-toggle','');
+      toggle.type = 'button';
+      toggle.setAttribute('aria-label',name+(role ? ' 하위 버튼' : ' 하위 역할')+' 펼치기 또는 접기');
+      const button = textRow(head,'button','skp-tree-select '+kind+'-select','');
+      button.type = 'button';
+      const removable = role ? canRemoveDisplay(view.selection,role.draft) : canRemoveService(view.selection);
+      const item = removable ? addRemoveCheck(head,view,role?.draft,null,button) : null;
+      if (!item) button.title = removalReason(view.selection,role ? '역할' : '서비스');
+      const caption = textRow(button,'span','skp-tree-caption',name);
+      textRow(caption,'small','',role ? count+'개' : '역할 '+view.roles.length+'개 · 기능 '+view.total+'개');
+      if (!role && acceptsTemplate(view.selection)) textRow(caption,'small','skp-display-target','화면 버튼 추가 가능');
+      if (role?.moved) textRow(button,'small','skp-tag','이동 예정');
+      if (role?.deleted) textRow(button,'small','skp-tag',role.deleted+'개 삭제 예정');
+      if (!role && groups[view.selection]?.deletedRoles?.length)
+        textRow(caption,'small','skp-tag','역할 '+groups[view.selection].deletedRoles.length+'개 삭제 예정');
+      if (!role && view.renamed) textRow(button,'small','skp-tag','수정됨');
+      textRow(button,'span','skp-check',role ? '현재 역할' : '현재 서비스').setAttribute('aria-hidden','true');
+      const content = textRow(parent,'div',kind+'-items','');
+      content.id = kind+'-items-'+rows.size;
+      toggle.setAttribute('aria-controls',content.id);
+      const row = {view,role,head,toggle,button,content};
+      dropRows.set(head,row);
+      dropRows.set(content,row);
+      rows.set(key,row);
+      setRowOpen(row,open);
+      toggle.addEventListener('click',()=>{ setRowOpen(row,content.hidden); status(); });
+      button.addEventListener('click',event=>{
+        selectForRemoval(event,item,button.title);
+        if (role) {
+          setRowOpen(row,true);
+          showSelection(key);
+        } else showSelection('',key);
+        button.scrollIntoView({block:'nearest'});
+      });
+      return content;
+    }
+    function renderTree() {
+      const term = normalize(search.value), all = selected === -1;
+      const matching = value => normalize(value).includes(term);
+      const views = all ? currentView : currentView.filter(entry=>entry.selection===selected);
+      const fragment = document.createDocumentFragment();
+      let listed = 0;
+      groupRows.clear(); roleRows.clear();
+      removePicks.clear(); removeChecks.length = 0;
+      for (const view of views) {
+        const content = document.createDocumentFragment();
+        const groupMatch = matching(view.name) || matching(view.id) || (view.localName && matching(view.localName));
+        for (const [index,role] of view.roles.entries()) {
+          const roleMatch = groupMatch || matching(role.name);
+          const entries = role.labels.concat(role.added).map((name,pos)=>({name,pos,added:pos>=role.labels.length}))
+            .filter(item=>(!changed.checked || role.moved || item.added) && (roleMatch || matching(item.name)));
+          const count = entries.length;
+          if (!count && ((changed.checked && !role.moved && !role.deleted) || !roleMatch)) continue;
+          const branch = treeHeader(content,view,!!term || count > 0,role,index,count);
+          const removable = role.draft && canRemoveDisplay(view.selection,role.draft);
+          for (const {name,pos,added} of entries) {
+            const row = textRow(branch,removable ? 'label' : 'div',added ? 'skp-line skp-dirty' : 'skp-line','');
+            textRow(row,'span','',name);
+            const item = removable ? addRemoveCheck(row,view,role.draft,pos) : null;
+            if (!item) row.title = removalReason(view.selection,'기능 버튼');
+            row.addEventListener('click',event=>{
+              if (event.target === item?.input) return;
+              event.preventDefault();
+              selectForRemoval(event,item,row.title);
+              if (item) showSelection(view.selection+':'+index);
+            });
+            if (added) textRow(row,'span','skp-tag','추가됨');
+          }
+          if (!count) textRow(branch,'div','skp-aggregate',role.labels.length ? '추가한 기능 버튼 없음' : '기능 버튼 없음');
+          listed += count;
+        }
+        if (all) {
+          if (!content.childElementCount && !groupMatch) continue;
+          const branch = textRow(fragment,'div','skp-group','');
+          const items = treeHeader(branch,view,!!term || roleRows.get(pickedRole)?.view === view);
+          if (!content.childElementCount) textRow(content,'div','skp-aggregate','역할 버튼 없음');
+          items.append(content);
+        } else fragment.append(content);
+      }
+      if (changed.checked && active()?.deletedRoles?.length && !term)
+        textRow(fragment,'p','skp-aggregate','삭제 예정 역할 · '+active().deletedRoles.map(index=>
+          original[selected].roles.find(role=>role.index===index).name).join(', '));
+      if (!fragment.childElementCount) textRow(fragment,'p','skp-empty',
+        term ? '검색 결과가 없습니다.' : changed.checked ? '변경된 버튼이 없습니다.' :
+        active() ? '여기에 템플릿 버튼을 끌어오세요.' : '표시할 항목이 없습니다.');
+      tree.replaceChildren(fragment);
+      syncRemoval();
+      $('skpScope').textContent = '기능 버튼 '+listed+'개 표시';
+      showSelection(roleRows.has(pickedRole) || all ? pickedRole : roleRows.keys().next().value,pickedGroup);
+    }
+    function render() {
+      currentView = projectOutline();
+      if (!active()) changed.checked = false;
+      service.replaceChildren(new Option('전체 서비스','-1'),...currentView.map(view=>{
+        const group = groups[view.selection];
+        const info = ' · ID '+(view.id || '—')+(group ? '' : ' · 조회 전용');
+        return new Option((view.localName || view.name)+info+' · '+view.total+'개',String(view.selection));
+      }));
+      service.value = String(selected);
+      service.title = service.selectedOptions[0]?.text || '목록 필터';
+      renderTree();
+    }
+    function snapshot() { return {groups:structuredClone(groups), selected, pickedGroup, pickedRole}; }
+    function commit(change) {
+      if (busy) return;
+      undoStack.push(snapshot()); redoStack.length = 0;
+      change();
+      message(''); render();
+    }
+    function historyStep(redo) {
+      const stack = redo ? redoStack : undoStack;
+      if (busy || !stack.length) return;
+      (redo ? undoStack : redoStack).push(snapshot());
+      ({groups,selected,pickedGroup,pickedRole} = stack.pop());
+      message(''); render();
+    }
+    function switchGroup(value) {
+      if (selected !== -1) lastGroup = selected;
+      if (value === -1) pickedRole = '';
+      selected = value;
+      search.value = ''; changed.checked = false;
+      message(''); render();
+      tree.parentElement.scrollTop = 0;
+    }
+    service.addEventListener('change',() => switchGroup(Number(service.value)));
+    overview.addEventListener('click',() => {
+      const back = groupRows.get(pickedGroup)?.view || roleRows.get(pickedRole)?.view ||
+        currentView.find(view=>view.selection===lastGroup) || currentView[0];
+      switchGroup(selected === -1 ? back.selection : -1);
+      if (selected !== -1) roleRows.get(pickedRole)?.button.scrollIntoView({block:'nearest'});
+    });
+    function validateUserName() {
+      const group = groups[manageIndex], choice = nameChoices.get(nameList.value);
+      const changed = !!choice && (choice.name !== group.name || choice.code !== group.id);
+      applyService.disabled = nameList.disabled || !changed;
+      $('skpManageNote').textContent = changed
+        ? '변경 후 · '+choice.name+' · ID '+choice.code
+        : '선택한 서비스명과 ID를 UserSKP.xml에 함께 적용합니다.';
+      return applyService.disabled ? null : choice;
+    }
+    function renderUserNames(preferred) {
+      const term = normalize(nameSearch.value);
+      const entries = [...nameChoices.values()].filter(item=>[item.name,item.code,item.category].some(field=>normalize(field).includes(term)));
+      nameList.replaceChildren(...entries.map(item=>new Option(item.name+' · ID '+item.code+' · '+item.category,item.code)));
+      nameList.value = preferred || '';
+      nameList.disabled = !entries.length;
+      nameStatus.textContent = !nameChoices.size ? '등록된 서비스가 없습니다.' : !entries.length ? '검색 결과가 없습니다.' : '서비스 '+entries.length+'개';
+      if (nameList.selectedIndex<0) nameList.scrollTop=0;
+      nameList.selectedOptions[0]?.scrollIntoView({block:'nearest'});
+      validateUserName();
+    }
+    async function openManage(action) {
+      const i = selectedService(), group = groups[i];
+      if (busy || dialog.open || manage.open || !canManageService(i) || group.removed) return;
+      const removing = action === 'delete';
+      const ticket = ++nameRequest;
+      manageIndex = i;
+      manage.dataset.action = action;
+      $('skpManageTitle').textContent = removing ? '서비스를 삭제할까요?' : '서비스명 수정';
+      $('skpManageTarget').textContent = (group.name || serviceName(group))+' · ID '+group.id;
+      $('skpManageNote').textContent = removing
+        ? 'UserSKP.xml에서 이 서비스와 하위 역할 '+group.roles.length+'개, 기능 버튼 '+size(group)+'개를 삭제합니다. 저장 전까지 실행 취소할 수 있습니다. Service.xml은 유지됩니다.'
+        : '선택한 서비스명과 ID를 UserSKP.xml에 함께 적용합니다.';
+      $('skpNamePicker').hidden = nameSearch.disabled = removing;
+      nameSearch.value = '';
+      nameList.replaceChildren();
+      nameList.disabled = true;
+      nameChoices = new Map();
+      nameStatus.textContent = 'Service.xml을 읽고 있습니다.';
+      nameError.hidden = true;
+      applyService.textContent = removing ? '서비스 삭제' : '수정 적용';
+      applyService.disabled = !removing;
+      manage.showModal();
+      if (removing) { $('skpManageCancel').focus(); return; }
+      nameSearch.focus();
+      try {
+        const doc = parseXml(await readProject());
+        if (ticket !== nameRequest || !manage.open) return;
+        const {items} = serviceChoices(doc);
+        for (const item of options(items,null,i)) {
+          if (utilityMenu(item) || (original[i]?.modelRegistration && matchesMenu(item,profile.modelRegistration)))
+            nameChoices.set(item.code,item);
+        }
+        const current = nameChoices.get(group.id);
+        renderUserNames(current?.name===group.name ? current.code : '');
+      } catch (error) {
+        if (ticket !== nameRequest || !manage.open) return;
+        nameSearch.disabled = true;
+        nameStatus.textContent = '';
+        nameError.textContent = 'Service.xml의 등록명을 읽을 수 없습니다. '+error.message;
+        nameError.hidden = false;
+      }
+    }
+    renameService.addEventListener('click',()=>openManage('rename'));
+    deleteService.addEventListener('click',()=>openManage('delete'));
+    $('skpManageCancel').addEventListener('click',()=>manage.close());
+    nameSearch.addEventListener('input',()=>{ if (nameChoices.size) renderUserNames(nameList.value); });
+    nameSearch.addEventListener('keydown',event=>{
+      if (event.key !== 'Enter' && event.key !== 'ArrowDown') return;
+      if (event.isComposing) return;
+      event.preventDefault();
+      if (!nameList.disabled) nameList.focus();
+    });
+    nameList.addEventListener('change',validateUserName);
+    $('skpManageForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      const i = manageIndex, group = groups[i];
+      if (!manage.open || busy || selectedService() !== i || !canManageService(i) || group.removed) return;
+      const removing = manage.dataset.action === 'delete';
+      const choice = removing ? null : validateUserName();
+      if (!removing && !choice) return;
+      const priorName = group.name || serviceName(group);
+      manage.close();
+      commit(()=>{
+        search.value = ''; changed.checked = false;
+        if (removing) {
+          // Keep indices stable for role origins and the undo history.
+          group.removed = true;
+          selected = -1; pickedRole = ''; pickedGroup = lastGroup = null;
+        } else {
+          group.paired = true;
+          assignService(group,choice);
+        }
+      });
+      if (removing) {
+        message('「'+priorName+'」 서비스를 목록에서 삭제했습니다. 저장 전까지 실행 취소할 수 있습니다.');
+        previous.focus({preventScroll:true});
+      } else {
+        groupRows.get(i)?.button.scrollIntoView({block:'nearest'});
+        message('서비스명과 ID를 함께 적용했습니다. UserSKP.xml 저장을 누르면 파일에 반영됩니다.');
+      }
+    });
+    function choiceStatus(text,error = false) {
+      $('skpChoiceStatus').textContent = text;
+      $('skpChoiceStatus').classList.toggle('error',error);
+    }
+    function renderChoices() {
+      const term = normalize(choiceSearch.value), last = choiceList.value;
+      const matches = dialogItems.filter(item=>[item.name,item.code,item.category].some(field=>normalize(field).includes(term)));
+      choiceList.replaceChildren(...matches.map(item=>{
+        const target = dialogMode !== 'role' ? '' : item.target === undefined ? ' · 미사용' : ' · 기존 그룹';
+        return new Option(item.name+' · ID '+item.code+' · '+item.category+target,item.code);
+      }));
+      choiceList.disabled = confirmChoice.disabled = !matches.length;
+      if (matches.length) {
+        choiceList.value = matches.find(item=>item.code === last)?.code || matches[0].code;
+        choiceList.scrollTop = 0;
+        choiceList.selectedOptions[0]?.scrollIntoView({block:'nearest'});
+      }
+      choiceStatus(!dialogItems.length ? '선택할 수 있는 서비스가 없습니다.' :
+        !matches.length ? '검색 결과가 없습니다.' :
+        '선택 가능 '+dialogItems.length+'개'+(term ? ' 중 '+matches.length+'개 표시' : ''));
+    }
+    async function openServiceDialog(mode) {
+      const row = mode === 'role' ? roleRows.get(pickedRole) : null;
+      const group = row ? groups[row.view.selection] : active();
+      if (busy || !source || dialog.open || (mode === 'role' && !row?.role.draft) ||
+          (mode !== 'add' && (!group || group.fixed))) return;
+      const request = ++requestNumber;
+      dialogMode = mode;
+      $('skpNewTitle').textContent = row ? '역할 서비스 변경' :
+        mode === 'group' ? 'Service.xml에서 그룹 ID 변경' : 'Service.xml에서 서비스 추가';
+      const note = $('skpDialogNote');
+      note.hidden = mode === 'add';
+      if (!note.hidden) {
+        const scope = row ? '「'+row.role.name+'」 역할과 하위 버튼 '+row.role.draft.buttons.length+'개만 변경합니다.' :
+          (group.roles.length ? '역할 '+group.roles.length+'개 모두에 적용됩니다.' : '그룹의 ID를 변경합니다.')+
+          (original[selected] ? ' 기존 XML 그룹 이름은 유지됩니다.' : '');
+        note.textContent = serviceName(group)+' (ID '+group.id+') · '+scope;
+      }
+      confirmChoice.textContent = row ? '선택한 역할에 적용' : mode === 'group' ? '그룹 전체에 적용' : '추가';
+      choiceSearch.value = '';
+      dialogItems = [];
+      choiceList.replaceChildren();
+      choiceList.disabled = confirmChoice.disabled = true;
+      $('skpExclusions').hidden = true;
+      choiceStatus('Service.xml을 읽고 있습니다.');
+      dialog.showModal();
+      try {
+        const doc = parseXml(await readProject());
+        if (request !== requestNumber || !dialog.open) return;
+        const {items,visible} = serviceChoices(doc);
+        dialogItems = options(items,row);
+        const used = items.size-dialogItems.length, invalid = visible-items.size;
+        $('skpExclusions').hidden = !used && !invalid;
+        $('skpExclusions').textContent = '메뉴 '+visible+'개 중 '+[
+          used && (row ? '현재 그룹, 같은 역할이 있거나 이동할 수 없는 그룹 ' : '사용 중인 ID ')+used+'개',
+          invalid && '이름·ID 누락, 형식 오류 또는 중복 '+invalid+'개'
+        ].filter(Boolean).join(', ')+' 제외';
+        renderChoices();
+      } catch (error) {
+        if (request === requestNumber && dialog.open) choiceStatus(error.message,true);
+      }
+    }
+    choiceSearch.addEventListener('input',()=>{ if (dialogItems.length) renderChoices(); });
+    choiceSearch.addEventListener('keydown',event=>{
+      if (event.key==='Enter' || event.key==='ArrowDown') {
+        event.preventDefault();
+        if (!event.isComposing && !choiceList.disabled) choiceList.focus();
+      }
+    });
+    function assignService(group,choice) {
+      group.id = choice.code;
+      group.assignment = choice;
+      if (group.index === undefined || group.paired) group.name = choice.name;
+    }
+    function createService(choice) {
+      const group = {roles:[],fixed:false};
+      assignService(group,choice);
+      groups.push(group);
+      return group;
+    }
+    function changeRoleService(row,choice) {
+      const from = groups[row.view.selection], role = row.role.draft;
+      const target = groups[choice.target];
+      if (!role || !from || from.fixed || !from.roles.includes(role) || target?.fixed ||
+          target?.roles.some(item=>item.name===role.name)) return;
+      commit(() => {
+        search.value = ''; changed.checked = false;
+        if (!target && from.roles.length === 1) {
+          // No siblings to split off. Keep the group's name, attributes and position.
+          assignService(from,choice);
+          selected = row.view.selection;
+          return;
+        }
+        const destination = target || createService(choice);
+        if (!target) destination.autoCreated = true;
+        from.roles.splice(from.roles.indexOf(role),1);
+        if (from.autoCreated && !from.roles.length) groups.splice(row.view.selection,1);
+        selected = groups.indexOf(destination);
+        destination.roles.push(role);
+        // Roles returned to their original group retain their document order.
+        const order = item => item.origin === selected ? item.index : Infinity;
+        destination.roles.sort((a,b)=>order(a)-order(b));
+        pickedRole = selected+':'+destination.roles.indexOf(role);
+      });
+      roleRows.get(pickedRole)?.button.scrollIntoView({block:'nearest'});
+    }
+    moveRole.addEventListener('click',()=>openServiceDialog('role'));
+    editId.addEventListener('click',()=>openServiceDialog('group'));
+    add.addEventListener('click',()=>openServiceDialog('add'));
+    $('skpCancel').addEventListener('click',()=>dialog.close());
+    $('skpNewForm').addEventListener('submit',event => {
+      event.preventDefault();
+      const group = active(), row = roleRows.get(pickedRole);
+      if (!dialog.open || (dialogMode === 'group' && (!group || group.fixed))) return;
+      const choice = dialogItems.find(item => item.code === choiceList.value);
+      if (!choice || busy || confirmChoice.disabled) return;
+      dialog.close();
+      if (dialogMode === 'role') {
+        if (row) changeRoleService(row,choice);
+        return;
+      }
+      if (dialogMode === 'group') {
+        commit(() => assignService(group,choice));
+        return;
+      }
+      commit(() => {
+        selected = groups.length;
+        createService(choice);
+        search.value = ''; changed.checked = false;
+      });
+      tab(0);
+    });
+    function templateTarget() {
+      return roleRows.get(pickedRole) || groupRows.get(pickedGroup) ||
+        {view:currentView.find(entry=>entry.selection === selected)};
+    }
+    function acceptsTemplate(i) {
+      const group = groups[i], saved = original[i];
+      if (!group || group.fixed || group.removed) return false;
+      if (saved?.displayButtons) return group.id === saved.id && preservesOriginalLayout(i);
+      return !saved?.modelRegistration && canManageService(i);
+    }
+    function canRemoveDisplay(i,role) {
+      if (!role || !displayRole(role) || !acceptsTemplate(i)) return false;
+      const before = baseRole(role);
+      if (!before) return role.origin === undefined;
+      const owner = original[role.origin];
+      return displayRole(before) && (!owner.displayButtons || owner.roles[0] !== before);
+    }
+    function canRemoveService(i) {
+      const group = groups[i];
+      return !!group && !group.fixed && !group.removed && canManageService(i);
+    }
+    function removalReason(i,kind) {
+      if (!groups[i]) return '조회 전용 서비스의 항목은 삭제할 수 없습니다.';
+      if (groups[i].fixed) return '공용 그룹은 삭제할 수 없습니다.';
+      if (kind === '서비스') return '이 서비스는 전체 삭제 대상이 아닙니다. 체크박스가 있는 하위 항목만 삭제할 수 있습니다.';
+      if (original[i]?.displayButtons) return '이 서비스의 기본 역할과 기능 버튼은 유지됩니다.';
+      return '일반 화면 설정에 해당하는 '+kind+'만 삭제할 수 있습니다.';
+    }
+    // A service and its individual roles never coexist in the deletion map.
+    function includeRole(i,role) {
+      removePicks.set(role,{i,role,whole:true,indices:new Set(role.buttons.keys())});
+    }
+    function setRemoval(i,role,pos,checked) {
+      const group = groups[i];
+      if (!role) {
+        for (const member of group.roles) removePicks.delete(member);
+        if (checked) removePicks.set(group,{i,group});
+        else removePicks.delete(group);
+        return;
+      }
+      // Unchecking a descendant keeps only the independently removable siblings.
+      if (removePicks.delete(group)) {
+        for (const member of group.roles) if (canRemoveDisplay(i,member)) includeRole(i,member);
+      }
+      if (pos === null) {
+        if (checked) includeRole(i,role);
+        else removePicks.delete(role);
+        return;
+      }
+      const indices = removePicks.get(role)?.indices || new Set();
+      if (checked) indices.add(pos);
+      else indices.delete(pos);
+      if (indices.size) removePicks.set(role,{i,role,whole:false,indices});
+      else removePicks.delete(role);
+    }
+    // Only explicit clicks select deletion targets. Expanding or restoring a row never does.
+    function selectForRemoval(event,item,reason) {
+      const additive = event.ctrlKey || event.metaKey;
+      if (!additive) removePicks.clear();
+      if (item) setRemoval(item.i,item.role,item.pos,!additive || !item.input.checked);
+      syncRemoval(reason);
+    }
+    function addRemoveCheck(parent,view,role,pos,before = null) {
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.className = 'skp-remove-check';
+      const detail = !role ? '서비스 전체' : role.name+' / '+(pos === null ? '역할 전체' : role.buttons[pos]);
+      input.title = (view.localName || view.name)+' / '+detail+' 삭제 선택';
+      input.setAttribute('aria-label',input.title);
+      parent.insertBefore(input,before);
+      const item = {input,i:view.selection,role,pos};
+      removeChecks.push(item);
+      input.addEventListener('change',()=>{
+        setRemoval(item.i,role,pos,input.checked);
+        syncRemoval();
+      });
+      return item;
+    }
+    function syncRemoval(reason = '') {
+      const picks = [...removePicks.values()];
+      const touched = new Set(picks.map(p=>p.i));
+      for (const {input,i,role,pos} of removeChecks) {
+        const all = removePicks.has(groups[i]), pick = removePicks.get(role);
+        input.checked = all || (pos === null ? !!pick?.whole : !!pick?.indices.has(pos));
+        input.indeterminate = !input.checked && pos === null && (role ? !!pick : touched.has(i));
+      }
+      let services = 0, roles = 0, funcs = 0;
+      for (const pick of picks) {
+        if (pick.group) {
+          services++;
+          roles += pick.group.roles.length;
+          funcs += size(pick.group);
+        } else {
+          if (pick.whole) roles++;
+          funcs += pick.indices.size;
+        }
+      }
+      const summary = [services && '서비스 '+services+'개',roles && '역할 '+roles+'개',
+        funcs && '기능 버튼 '+funcs+'개'].filter(Boolean).join(' · ');
+      removeSelected.disabled = busy || !picks.length;
+      removeSelected.textContent = picks.length ? '선택 삭제 ('+(services+roles+funcs)+')' : '선택 삭제';
+      removeSelected.title = summary || reason || '항목 이름을 누르거나 체크박스로 여러 항목을 선택하세요.';
+      $('skpRemoveClear').hidden = !picks.length;
+      const hint = $('skpRemoveHint');
+      hint.textContent = reason || '현재 목록에 삭제 가능한 항목이 없습니다.';
+      hint.classList.toggle('skp-selection-hint',!!reason);
+      hint.hidden = !reason && (!source || !!removeChecks.length || !!search.value || changed.checked);
+      $('skpRemoveSummary').textContent = summary;
+      $('skpRemoveNote').textContent = (services ? '선택한 서비스의 모든 하위 역할과 기능 버튼도 삭제됩니다.' : '서비스는 유지됩니다.')+
+        ' UserSKP.xml을 저장하기 전까지 실행 취소할 수 있습니다.';
+    }
+    $('skpRemoveClear').addEventListener('click',()=>{ removePicks.clear(); syncRemoval(); });
+    removeSelected.addEventListener('click',()=>{
+      if (busy || !removePicks.size) return;
+      const list = $('skpRemoveList');
+      list.replaceChildren();
+      for (const {i,group,role,whole,indices} of removePicks.values()) {
+        const entry = textRow(list,'li','','');
+        const name = (groups[i].name || serviceName(groups[i]))+' (ID '+groups[i].id+')';
+        if (group) {
+          textRow(entry,'strong','',name);
+          textRow(entry,'div','','서비스 전체 · 역할 '+group.roles.length+'개 · 기능 버튼 '+size(group)+'개');
+          continue;
+        }
+        textRow(entry,'strong','',name+' / '+role.name);
+        const labels = [...indices].sort((a,b)=>a-b).map(pos=>role.buttons[pos]+' ('+(pos+1)+'번째)').join(', ');
+        textRow(entry,'div','',whole ? '역할 전체 및 하위 기능 버튼 '+role.buttons.length+'개' : labels);
+        if (!whole && !baseRole(role) && indices.size === role.buttons.length)
+          textRow(entry,'div','','추가 중인 역할의 마지막 버튼이므로 새 역할 추가도 취소됩니다.');
+      }
+      removeDialog.showModal();
+      $('skpRemoveCancel').focus();
+    });
+    $('skpRemoveCancel').addEventListener('click',()=>removeDialog.close());
+    $('skpRemoveForm').addEventListener('submit',event=>{
+      event.preventDefault();
+      if (busy || !removeDialog.open || !removePicks.size) return;
+      const picks = [...removePicks.values()], summary = $('skpRemoveSummary').textContent;
+      removeDialog.close();
+      if (picks.some(({i,group,role})=>group
+        ? groups[i] !== group || !canRemoveService(i)
+        : !groups[i]?.roles.includes(role) || !canRemoveDisplay(i,role))) {
+        message('삭제할 항목을 다시 선택하세요.',true);
+        return;
+      }
+      commit(()=>{
+        for (const {i,group,role,whole,indices} of picks) {
+          if (group) {
+            group.removed = true;
+            if (lastGroup === i) lastGroup = null;
+            if (selected === i) selected = -1;
+            continue;
+          }
+          const before = baseRole(role);
+          if (whole || (!before && indices.size === role.buttons.length)) {
+            if (before) (groups[role.origin].deletedRoles ||= []).push(role.index);
+            groups[i].roles.splice(groups[i].roles.indexOf(role),1);
+          } else {
+            if (before) {
+              const kept = role.kept || [...before.buttons.keys()];
+              role.kept = kept.filter((_,pos)=>!indices.has(pos));
+            }
+            role.buttons = role.buttons.filter((_,pos)=>!indices.has(pos));
+          }
+        }
+        const {i,role} = picks.find(p=>p.role) || picks[0], index = groups[i].roles.indexOf(role);
+        pickedRole = index < 0 ? '' : i+':'+index;
+        pickedGroup = index < 0 && !groups[i].removed ? i : null;
+      });
+      message(summary+' 삭제 · 저장 전까지 실행 취소할 수 있습니다.');
+    });
+    // Checkboxes represent distinct direct children. Keep the selection across
+    // disclosure, searches and target changes without modifying the template DOM.
+    function selectedTemplates() {
+      const items=[];
+      for(const role of templates){
+        const pick=templatePicks.get(role);
+        if(pick) items.push({role,whole:pick.whole,keys:role.buttons.flatMap((record,i)=>pick.keys.has(i)?[i]:[])});
+      }
+      return items;
+    }
+    function setTemplatePick(item,on) {
+      const pick=templatePicks.get(item.role)||{keys:new Set()};
+      for(const key of item.keys){if(on)pick.keys.add(key);else pick.keys.delete(key);}
+      pick.whole=on&&item.whole;
+      if(pick.keys.size)templatePicks.set(item.role,pick);else templatePicks.delete(item.role);
+    }
+    function transferPlan(items,target) {
+      const i = target.view?.selection, group = groups[i];
+      const failure = reason=>({count:0,reason});
+      if (!target.view || !acceptsTemplate(i)) return failure('왼쪽에서 일반 화면 서비스를 선택하세요.');
+      const byName = new Map();
+      for (const {role,keys,whole} of items) {
+        if (!templates.includes(role) || !keys.length || keys.some(k=>!profile.roles.get(role.name)?.has(role.buttons[k])))
+          return failure('템플릿 항목을 다시 선택하세요.');
+        if (target.role && items.length===1 && !whole && target.role.name !== role.name)
+          return failure('선택한 기능 버튼과 같은 이름의 역할을 선택하세요.');
+        const matches = group.roles.filter(entry=>entry.name===role.name);
+        const existing = target.role?.name===role.name ? target.role.draft : matches[0];
+        if (matches.length>1 && target.role?.name!==role.name) return failure('추가할 역할을 선택하세요.');
+        if (existing && !canRemoveDisplay(i,existing)) return failure('기존 역할은 유지됩니다.');
+        if (!byName.has(role.name)) byName.set(role.name,{name:role.name,existing,additions:[]});
+        const entry = byName.get(role.name);
+        for (const key of keys) {
+          const label = role.buttons[key];
+          if (!existing?.buttons.includes(label) && !entry.additions.includes(label)) entry.additions.push(label);
+        }
+      }
+      const changes = [...byName.values()].filter(entry=>entry.additions.length);
+      const count = changes.reduce((total,entry)=>total+entry.additions.length,0);
+      return count ? {i,group,changes,count} : failure('이미 추가된 버튼입니다.');
+    }
+    function copyButtons(items,target = templateTarget()) {
+      if (!items.length || busy) return;
+      const {i,group,changes,count,reason} = transferPlan(items,target);
+      if (reason) { message(reason,true); return; }
+      commit(() => {
+        for (const entry of changes) {
+          const role = entry.existing || {name:entry.name,buttons:[]};
+          if (!entry.existing) group.roles.push(role);
+          role.buttons.push(...entry.additions);
+          pickedRole = i+':'+group.roles.indexOf(role);
+        }
+        for (const item of items) setTemplatePick(item,false);
+        pickedGroup = null;
+        search.value = '';
+      });
+      roleRows.get(pickedRole)?.content.querySelector('.skp-dirty:last-child')?.scrollIntoView({block:'nearest'});
+      const where = changes.length === 1 ? changes[0].name : '역할 '+changes.length+'개';
+      message(serviceName(group)+' / '+where+'에 버튼 '+count+'개를 추가했습니다.');
+    }
+    function updateTransfer() {
+      let visible = 0;
+      for (const {item,box,pick,row,canDrop,canAdd} of templateChecks) {
+        const keys = templatePicks.get(item.role)?.keys;
+        const checked = item.keys.filter(key=>keys?.has(key)).length;
+        box.checked = checked === item.keys.length;
+        box.indeterminate = checked > 0 && !box.checked;
+        row.draggable = canDrop && (canAdd || checked > 0);
+        pick.setAttribute('aria-pressed',box.indeterminate ? 'mixed' : String(box.checked));
+        if (item.whole) visible += checked;
+      }
+      const items = selectedTemplates(), total = items.reduce((n,item)=>n+item.keys.length,0);
+      const target = templateTarget(), {view,role} = target;
+      const needsGroup = !!source && !groups.some((group,i)=>acceptsTemplate(i));
+      const dest = view ? [view.localName || view.name,role?.name].filter(Boolean).join(' / ') : '';
+      const plan = total ? transferPlan(items,target) : null;
+      const count = plan?.count || 0;
+      let title = '선택 없음';
+      if (total) {
+        title = total === 1 ? items[0].role.name+' / '+(items[0].role.buttons[items[0].keys[0]]||'(이름 없음)') :
+          '역할 '+items.length+'개 · 기능 버튼 '+total+'개 선택';
+        if (total > visible) title += ' (필터 밖 '+(total-visible)+'개 포함)';
+      }
+      $('skpTemplateSource').textContent = $('skpTemplateSource').title = title;
+      let hint = '';
+      if (needsGroup) hint = '왼쪽의 ‘+ 서비스 추가’에서 서비스를 선택하세요.';
+      else if (count) {
+        const roles = plan.changes.map(entry=>entry.name+(entry.existing ? '' : ' (새 역할)'));
+        hint = '추가 위치 · '+(view.localName || view.name)+' / '+roles.join(', ');
+        if (count !== total) hint += ' · 중복 '+(total-count)+'개 제외';
+      } else if (!view) hint = '왼쪽에서 버튼을 추가할 서비스를 선택하세요.';
+      else hint = '선택 위치 · '+dest+'  '+(plan?.reason || (!acceptsTemplate(view.selection) ? '추가할 서비스를 선택하세요.' : ''));
+      $('skpTemplateTarget').textContent = $('skpTemplateTarget').title = hint;
+      $('skpTemplateClear').hidden = !total;
+      templateCopy.disabled = !count;
+      templateCopy.textContent = count ? '← '+count+'개 추가' : '← 선택 항목 추가';
+    }
+    $('skpTemplateClear').addEventListener('click',()=>{
+      templatePicks.clear();
+      updateTransfer();
+    });
+    templateCopy.addEventListener('click',()=>copyButtons(selectedTemplates()));
+    function updateTemplateFold() {
+      templateFold.disabled = !library.querySelector('.skp-template-toggle');
+      templateFold.textContent = library.querySelector('[aria-expanded=false]') || templateFold.disabled ? '모두 펼치기' : '모두 접기';
+    }
+    function setTemplateOpen(toggle,open) {
+      const key = Number(toggle.dataset.index), state = searchRoles || openedRoles;
+      if (open) state.add(key); else state.delete(key);
+      toggle.setAttribute('aria-expanded',String(open));
+      $(toggle.getAttribute('aria-controls')).hidden = !open;
+    }
+    templateFold.addEventListener('click',()=>{
+      const expand = !!library.querySelector('[aria-expanded=false]');
+      for (const toggle of library.querySelectorAll('.skp-template-toggle')) setTemplateOpen(toggle,expand);
+      updateTemplateFold();
+    });
+    function renderTemplate() {
+      const fragment = document.createDocumentFragment(), term = normalize(find.value);
+      const target = templateTarget(), canDrop = selected === -1
+        ? [...groupRows.keys()].some(acceptsTemplate) : acceptsTemplate(selected);
+      templateChecks.length = 0;
+      let total = 0;
+      for (const role of templates) {
+        const matches=name=>normalize(name).includes(term)||normalize(role.name).includes(term);
+        const buttons = role.buttons.concat(role.referenceOnly);
+        const selectable = key=>key<role.buttons.length && profile.roles.get(role.name)?.has(role.buttons[key]);
+        const shown = buttons.flatMap((name,key)=>matches(name) && (!available.checked ||
+          (selectable(key) && (!target.view || transferPlan([{role,keys:[key]}],target).count))) ? [key] : []);
+        const keys = shown.filter(selectable);
+        const count = shown.length;
+        if (!count && (available.checked || !matches(role.name))) continue;
+        total += count;
+        const section = textRow(fragment,'section','skp-template-group','');
+        const heading = textRow(section,'div','skp-template-heading','');
+        const toggle = textRow(heading,'button','skp-tree-toggle skp-template-toggle','');
+        const body = textRow(section,'div','skp-template-items','');
+        body.id = 'skp-template-items-'+role.index;
+        body.hidden = !(searchRoles || openedRoles).has(role.index);
+        toggle.type = 'button';
+        toggle.dataset.index = role.index;
+        toggle.setAttribute('aria-label',role.name+' 기능 버튼 펼치기 또는 접기');
+        toggle.setAttribute('aria-controls',body.id);
+        toggle.setAttribute('aria-expanded',String(!body.hidden));
+        toggle.addEventListener('click',()=>{
+          setTemplateOpen(toggle,body.hidden);
+          updateTemplateFold();
+        });
+        function action(row,name,labels,readOnlyText='조회 전용') {
+          const isRole = name == null;
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.className = 'skp-template-check';
+          box.disabled = !labels.length;
+          row.append(box);
+          if (box.disabled) {
+            box.title = readOnlyText;
+            box.setAttribute('aria-label',[role.name,name,readOnlyText].filter(Boolean).join(' '));
+            if (!isRole) {
+              textRow(row,'span','skp-template-label',name);
+              textRow(row,'small','skp-tag',readOnlyText);
+              return;
+            }
+          }
+          const pick = textRow(row,'button','skp-template-select',isRole ? role.name : name);
+          pick.type = 'button';
+          if (isRole) textRow(pick,'small','',count+'개');
+          if (box.disabled) {
+            pick.addEventListener('click',()=>toggle.click());
+            textRow(row,'small','skp-tag',readOnlyText);
+            return;
+          }
+          const item = {role,whole:isRole,keys:labels};
+          box.setAttribute('aria-label',role.name+' '+(isRole ? '기능 버튼 '+labels.length+'개 전체' : name)+' 선택');
+          box.addEventListener('change',()=>{
+            setTemplatePick(item,box.checked);
+            if (isRole && box.checked && body.hidden) {
+              setTemplateOpen(toggle,true);
+              updateTemplateFold();
+            }
+            updateTransfer();
+          });
+          pick.addEventListener('click',()=>box.click());
+          const plan = transferPlan([item],target), n = plan.count;
+          const canAdd = selected === -1 || n > 0 || [...roleRows.values()].some(row=>transferPlan([item],row).count);
+          templateChecks.push({item,box,pick,row,canDrop,canAdd});
+          const control = textRow(row,'button','skp-import',n ? (isRole ? n+'개 추가' : '+') :
+            isRole ? '기능 '+labels.length+'개' : '—');
+          control.type = 'button';
+          control.disabled = !n;
+          control.title = plan.reason || '선택한 위치에 추가';
+          control.setAttribute('aria-label',role.name+' '+(isRole ? '기능 버튼 '+n+'개' : name)+' 추가');
+          control.addEventListener('click',()=>copyButtons([item]));
+          if (!canDrop) return;
+          row.addEventListener('dragstart',event => {
+            if (busy) { event.preventDefault(); return; }
+            drag = box.checked || box.indeterminate ? selectedTemplates() : [item];
+            event.dataTransfer.effectAllowed = 'copy';
+            event.dataTransfer.setData('text/plain',drag.flatMap(entry=>entry.keys.map(key=>entry.role.buttons[key])).join('\n'));
+            pane.classList.add('skp-dragging');
+          });
+          row.addEventListener('dragend',endDrag);
+        }
+        action(heading,null,keys);
+        for (const key of shown) {
+          const row = textRow(body,'div','skp-line','');
+          action(row,buttons[key],selectable(key) ? [key] : []);
+        }
+      }
+      if (!fragment.childElementCount) textRow(fragment,'p','skp-empty',templateError || '조건에 맞는 버튼이 없습니다.');
+      library.replaceChildren(fragment);
+      const selectable = templateChecks.filter(check=>!check.item.whole).length;
+      $('skpTemplateCount').textContent = '기능 버튼 '+total+'개 · 선택 가능 '+selectable+'개';
+      updateTemplateFold();
+      updateTransfer();
+    }
+    function dropTarget(event) {
+      const node = event.target.closest('.skp-tree-head,.skp-role-items,.skp-group-items');
+      return dropRows.get(node) || templateTarget();
+    }
+    function markDrop(node) {
+      if (dropMark === node) return;
+      dropMark?.classList.remove('skp-drop');
+      dropMark = node;
+      dropMark?.classList.add('skp-drop');
+    }
+    function endDrag() {
+      drag = null; markDrop(null); pane.classList.remove('skp-dragging');
+    }
+    tree.addEventListener('dragover',event => {
+      if (!drag || busy) return;
+      event.preventDefault();
+      const target = dropTarget(event);
+      const allowed = transferPlan(drag,target).count > 0;
+      event.dataTransfer.dropEffect = allowed ? 'copy' : 'none';
+      markDrop(allowed ? target.head || tree : null);
+    });
+    tree.addEventListener('dragleave',event => {
+      if (!tree.contains(event.relatedTarget)) markDrop(null);
+    });
+    tree.addEventListener('drop',event => {
+      if (!drag) return;
+      event.preventDefault();
+      const items = drag, target = dropTarget(event);
+      endDrag(); copyButtons(items,target);
+    });
+    function filterTemplate() {
+      searchRoles = normalize(find.value) || available.checked ? new Set(templates.map(role=>role.index)) : null;
+      renderTemplate();
+    }
+    find.addEventListener('input',filterTemplate);
+    available.addEventListener('change',filterTemplate);
+    async function readSource() {
+      const entries = await fetchLocalEntries();
+      async function get(name) {
+        const record = entries.find(entry => entry.name.toLowerCase() === name.toLowerCase());
+        if (!record) throw Error('같은 폴더에 '+name+'이 없습니다.');
+        return readFile(localFile(record));
+      }
+      const [file,template,catalog] = await Promise.allSettled([get('UserSKP.xml'),get('template.xml'),get('Service.xml')]);
+      if (file.status === 'rejected') throw file.reason;
+      profile = await readDisplayProfile();
+      displayFile(file.value,serviceChoices(catalog.status === 'fulfilled' ? catalog.value.doc : null).items);
+      const user = template.status === 'fulfilled' && template.value.doc.querySelector('Service > User');
+      templates = user ? rolesOf(user).map(role=>{
+        const node = user.children[role.index];
+        const referenceOnly = [...node.getElementsByTagName('FuncBtn')]
+          .filter(el=>el.parentElement!==node || el.children.length>0).map(el=>attr(el));
+        return {...role,referenceOnly};
+      }) : [];
+      templateError = template.status === 'rejected' ? template.reason.message : !user ? '템플릿에서 User를 찾을 수 없습니다.' : '';
+      templatePicks.clear();
+      if (searchRoles) searchRoles = new Set(templates.map(role=>role.index));
+      render();
+    }
+    async function load() {
+      if (busy || countChanges()) return;
+      busy = true; status(); message('파일을 읽고 있습니다.');
+      try {
+        await readSource();
+        message('');
+      } catch (error) {
+        message(error.message + (source ? ' 기존 목록을 유지합니다.' : ''),true);
+      } finally { busy = false; status(); }
+    }
+    function append(parent,tag,name) {
+      const element = parent.ownerDocument.createElement(tag);
+      element.setAttribute('name',name); parent.append(element);
+      return element;
+    }
+    async function serializeDraft() {
+      const file = await readFile(localFile({name:source.name,data:source.sourceData,version:source.version}));
+      const root = file.doc.documentElement, moves = [], removedRoles = [], removedGroups = [];
+      const sourceRole = role => root.children[original[role.origin].index].children[role.index];
+      // Use original element indices. Filtered rows never supply write offsets.
+      for (const [i,g] of groups.entries()) {
+        if ((g.removed || nameChanged(g,i) || g.paired) && !canManageService(i))
+          throw Error('수정하거나 삭제한 서비스의 내용을 다시 확인하세요.');
+        if (g.removed) {
+          if (original[i]) removedGroups.push(original[i]);
+          for (const role of g.roles) {
+            if (moved(role,i)) removedRoles.push(sourceRole(role));
+          }
+          continue;
+        }
+        if (hasButtonEdits(g) && !acceptsTemplate(i))
+          throw Error('일반 화면 버튼을 편집할 서비스를 다시 확인하세요.');
+        for (const index of g.deletedRoles || []) {
+          const role = original[i].roles.find(entry=>entry.index===index);
+          if (!canRemoveDisplay(i,role)) throw Error('삭제할 역할을 다시 확인하세요.');
+          const node = sourceRole(role);
+          if (node?.tagName !== 'RoleBtn' || attr(node)!==role.name) throw Error('삭제할 역할이 원본과 일치하지 않습니다.');
+          removedRoles.push(node);
+        }
+        const parent = original[i] ? root.children[g.index] : append(root,'userservice',g.name);
+        if (nameChanged(g,i)) parent.setAttribute('name',g.name);
+        if (g.id !== original[i]?.id) {
+          if (g.fixed || !numeric(g.id)) throw Error('서비스 ID를 확인하세요.');
+          parent.setAttribute('id',g.id);
+        }
+        for (const role of g.roles) {
+          const before = baseRole(role);
+          const node = before ? sourceRole(role) : append(parent,'RoleBtn',role.name);
+          if (moved(role,i)) {
+            if (!before || original[role.origin].fixed || g.fixed || node?.tagName !== 'RoleBtn' || attr(node) !== role.name)
+              throw Error('이동할 역할의 원본을 확인하세요.');
+            moves.push({node,slot:append(parent,'RoleBtn',role.name)});
+          }
+          if (deletedCount(role)) {
+            if (!canRemoveDisplay(i,role)) throw Error('삭제할 기능 버튼을 다시 확인하세요.');
+            const kept = new Set(role.kept);
+            for (const [pos,child] of [...node.children].entries()) {
+              if (kept.has(pos)) continue;
+              if (child.tagName !== 'FuncBtn' || child.children.length || attr(child)!==before.buttons[pos])
+                throw Error('삭제할 기능 버튼이 원본과 일치하지 않습니다.');
+              child.remove();
+            }
+          }
+          for (const name of role.buttons.slice(keptCount(role))) append(node,'FuncBtn',name);
+        }
+      }
+      // Resolve role moves before deleting their previous parents. All original offsets
+      // have been consumed before any DOM removal can shift adjacent nodes.
+      for (const node of removedRoles) node.remove();
+      let output = serializeFile(file);
+      if (moves.length) {
+        output = XmlPreserve.relocate(output,file.doc,moves);
+        parseXml(output);
+      }
+      if (removedGroups.length) {
+        const updated = await readFile(new File([output],source.name));
+        const parents = [...updated.doc.documentElement.children];
+        for (const group of removedGroups) {
+          const node = parents[group.index];
+          if (node?.tagName !== 'userservice' || attr(node,'id') !== group.id || attr(node) !== group.name)
+            throw Error('삭제 대상이 원본과 일치하지 않습니다. 저장을 중단했습니다.');
+          node.remove();
+        }
+        output = serializeFile(updated);
+      }
+      parseXml(output);
+      return output;
+    }
+    async function saveChanges() {
+      if (busy || !countChanges()) return;
+      busy = true; status(); message('UserSKP.xml을 저장하고 있습니다.');
+      try {
+        if (source?.name?.toLowerCase() !== 'userskp.xml') throw Error('UserSKP.xml만 저장할 수 있습니다.');
+        const entries = await fetchLocalEntries();
+        const catalog = entries.find(entry=>entry.name.toLowerCase()==='service.xml');
+        if (groups.some(needsServiceCheck)) {
+          const latest = serviceChoices(catalog ? parseXml(decode(catalog)) : null).items;
+          for (const [i,g] of groups.entries()) {
+            if (!needsServiceCheck(g,i)) continue;
+            const check = g.removed ? original[i] : g;
+            const key = keyOf(check.id);
+            const item = latest.get(key), expected = check.assignment || choices.get(key);
+            if (!item || item.code !== expected?.code || item.name !== expected.name || item.category !== expected.category) {
+              throw Error('Service.xml의 서비스 정보가 변경되었습니다. 목록을 다시 확인하세요.');
+            }
+            if (!g.removed && (g.paired || !original[i] || nameChanged(g,i)) && (g.name !== item.name || g.id !== item.code)) {
+              throw Error('서비스명과 ID가 Service.xml의 등록 정보와 일치하지 않습니다. 다시 선택하세요.');
+            }
+          }
+        }
+        const file = {name:source.name,version:source.version,content:await serializeDraft()};
+        const response = await fetch('/api/save',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({files:[file]})});
+        const result = await response.json();
+        const saved = result.saved?.find(record => record.name === source.name);
+        if (!response.ok || !saved?.version) throw Error(result.error || '저장 결과를 확인할 수 없습니다.');
+        try {
+          await readSource();
+          message('UserSKP.xml을 저장하고 다시 읽었습니다.');
+        } catch (error) {
+          source = null; groups = []; original = []; outline = []; undoStack.length = redoStack.length = 0;
+          render(); message('저장 완료. 다시 읽기를 눌러 목록을 불러오세요. '+error.message,true);
+        }
+      } catch (error) {
+        message('저장 실패 · '+error.message,true);
+      } finally { busy = false; status(); }
+    }
+    previous.addEventListener('click', () => historyStep(false));
+    next.addEventListener('click', () => historyStep(true));
+    save.addEventListener('click',saveChanges);
+    reload.addEventListener('click',load);
+    search.addEventListener('input',renderTree);
+    changed.addEventListener('change',renderTree);
+    fold.addEventListener('click',() => {
+      const expand = !!tree.querySelector('[aria-expanded=false]');
+      for (const rows of [groupRows, roleRows]) for (const row of rows.values()) setRowOpen(row,expand);
+      status();
+    });
+    document.addEventListener('keydown',event => {
+      if ($('userSkpView').hidden || !(event.ctrlKey || event.metaKey) || event.target.matches?.('input,select') || dialog.open || manage.open || removeDialog.open) return;
+      const key = event.key.toLowerCase();
+      if (key !== 'z' && key !== 'y') return;
+      event.preventDefault(); historyStep(key === 'y' || event.shiftKey);
+    });
+    if (standalone) window.addEventListener('beforeunload',event=>{
+      if (!countChanges()) return;
+      event.preventDefault();
+      event.returnValue=true;
+    });
+    return () => {
+      if (!$('catalogHost').hidden) reloadCatalog();
+      if (!undoStack.length && !redoStack.length) load();
+      else status();
+    };
+  }
+
+  const tabs=[$('skpTemplateTab'),$('skpServiceTab')];
+  let reloadCatalog, showEditor, preparing;
+  function tab(index,refresh=true) {
+    tabs.forEach((button,i)=>{
+      button.setAttribute('aria-selected',String(index===i));
+      button.tabIndex=index===i ? 0 : -1;
+      $(button.getAttribute('aria-controls')).hidden=index!==i;
+    });
+    if (index===1 && refresh) reloadCatalog?.();
+  }
+  tabs.forEach((button,index)=>{
+    button.addEventListener('click',()=>tab(index));
+    button.addEventListener('keydown',event=>{
+      if (!['ArrowLeft','ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      tab(1-index);
+      tabs[1-index].focus();
+    });
+  });
+  async function prepareEditor(){
+    $('catalogReload').onclick=null;
+    $('skpReload').onclick=null;
+    reloadCatalog=startCatalog();
+    showEditor=createSkpEditor();
+  }
+  view.openWorkspace=async showServices=>{
+    document.title='UserSKP.xml 편집';
+    view.hidden=false;
+    $('backToEditor').focus({preventScroll:true});
+    if (showServices) tab(1,false);
+    if (!showEditor) {
+      try {
+        preparing ||= prepareEditor();
+        await preparing;
+      } catch (err) {
+        preparing=null;
+        const text=err.message||'편집기를 초기화할 수 없습니다.';
+        for(const el of [$('catalogError'),$('skpNotice')]){
+          el.textContent=text;
+          el.hidden=false;
+          el.classList.add('error');
+        }
+        $('catalogEmpty').textContent='파일을 확인한 뒤 다시 읽기를 눌러 주세요.';
+        $('catalogSearch').disabled=$('catalogSelect').disabled=true;
+        $('skpReload').disabled=false;
+        $('skpReload').onclick=$('catalogReload').onclick=()=>view.openWorkspace(false);
+        return;
+      }
+    }
+    if (!view.hidden) showEditor();
+  };
+  view.closeWorkspace=()=>{
+    if ($('skpNewDialog').open) $('skpNewDialog').close();
+    if ($('skpManageDialog').open) $('skpManageDialog').close();
+    if ($('skpRemoveDialog').open) $('skpRemoveDialog').close();
+    view.hidden=true;
+  };
+  $('backToEditor').addEventListener('click',()=>{
+    if (!standalone) view.dispatchEvent(new Event('return-to-editor'));
+    else location.assign('/');
+  });
+  if (preview) {
+    document.documentElement.classList.add('overview');
+    root.hidden=false;
+    document.title='XML 한눈에 보기';
+    initOverview();
+  } else if (standalone) {
+    view.openWorkspace(location.hash==='#catalog'||location.hash==='#service');
+  }
+
+  function initOverview(){
+    function reload(){
+      loadButtons();
+      load(readProject,'Service.xml','프로젝트 원본 · '+new Date().toLocaleTimeString('ko-KR')+' 읽음');
+    }
+    const fileInput=get('file'),panel=get('panel');
+    get('load').addEventListener('click',()=>fileInput.click());
+    fileInput.addEventListener('change',()=>{
+      loadFile(fileInput.files[0]);
+      fileInput.value='';
+    });
+    panel.addEventListener('dragover',e=>{e.preventDefault();panel.classList.add('is-over')});
+    panel.addEventListener('dragleave',e=>{if(!panel.contains(e.relatedTarget))panel.classList.remove('is-over')});
+    panel.addEventListener('drop',e=>{
+      e.preventDefault();panel.classList.remove('is-over');
+      loadFile(e.dataTransfer.files[0]);
+    });
+    filter.addEventListener('change',renderMenus);
+    search.addEventListener('input',renderMenus);
+    get('reload').addEventListener('click',reload);
+    filter.disabled=search.disabled=true;
+    get('load').disabled=get('reload').disabled=false;
+    reload();
+    if(window.ResizeObserver)new ResizeObserver(alignHeader).observe(area);
+  }
+})();
+</script>
+</body>
+</html>

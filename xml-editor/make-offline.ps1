@@ -10,7 +10,7 @@ $packageDirectory = Join-Path $outputDirectory $PackageName
 $archivePath = Join-Path $outputDirectory ($PackageName + '.zip')
 $runtimeDirectory = Join-Path $sourceDirectory 'runtime'
 $runtimeFiles = @('node.exe', 'LICENSE', 'runtime-info.json')
-$applicationFiles = @('시작.bat', 'server.js', 'index.html', 'app.js', 'style.css', 'README.md', '오프라인 실행 안내.txt')
+$applicationFiles = @('시작.bat', 'server.js', 'index.html', 'app.js', 'style.css', 'README.md', '오프라인 실행 안내.txt', 'output/xml-glance.html', '.xml-editor-preview.xml')
 
 if ((Test-Path -LiteralPath $packageDirectory) -or (Test-Path -LiteralPath $archivePath)) {
     throw 'Output already exists. Choose another -PackageName; existing files are never overwritten.'
@@ -30,11 +30,10 @@ if (($LASTEXITCODE -ne 0) -or ($actualVersion -ne $runtimeInfo.version)) { throw
 New-Item -ItemType Directory -Path $outputDirectory -Force | Out-Null
 New-Item -ItemType Directory -Path $packageDirectory | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'runtime') | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $packageDirectory 'output') | Out-Null
 foreach ($name in $applicationFiles) { Copy-Item -LiteralPath (Join-Path $sourceDirectory $name) -Destination (Join-Path $packageDirectory $name) }
 foreach ($name in $runtimeFiles) { Copy-Item -LiteralPath (Join-Path $runtimeDirectory $name) -Destination (Join-Path $packageDirectory 'runtime') }
-$xmlFiles = @(Get-ChildItem -LiteralPath $sourceDirectory -File -Filter '*.xml' | Where-Object { $_.Name -ine '로그인전.xml' })
-foreach ($file in $xmlFiles) { Copy-Item -LiteralPath $file.FullName -Destination $packageDirectory }
-
+# Public packages contain only the explicit application and runtime file lists.
 $manifest = @(Get-ChildItem -LiteralPath $packageDirectory -Recurse -File | Sort-Object FullName | ForEach-Object {
     [ordered]@{
         path = $_.FullName.Substring($packageDirectory.Length + 1).Replace('\', '/')
@@ -53,5 +52,5 @@ Set-Content -LiteralPath ($archivePath + '.sha256') -Value ($archiveHash + '  ' 
     bytes = (Get-Item -LiteralPath $archivePath).Length
     sha256 = $archiveHash
     runtime = $actualVersion
-    xmlFiles = $xmlFiles.Count
+    xmlFiles = 0
 } | ConvertTo-Json

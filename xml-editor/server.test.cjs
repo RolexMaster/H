@@ -34,6 +34,50 @@ async function fixture(t) {
   return {root, original, origin, list, save, request};
 }
 
+test('the glance page can read only Service.xml through its preview request without enabling saves', async t => {
+  const f = await fixture(t);
+  const page = '<!doctype html><title>XML</title>';
+  await fs.mkdir(path.join(f.root, 'output'));
+  await fs.writeFile(path.join(f.root, 'output', 'xml-glance.html'), page);
+  assert.equal(await (await fetch(f.origin + '/output/xml-glance.html')).text(), page);
+  const file = path.join(f.root, 'Service.xml');
+  for (const name of ['도움말', '메모장']) {
+    const content = '<Service><일반><item MenuName="' + name + '" ServiceID="1"/></일반></Service>';
+    await fs.writeFile(file, content);
+    const response = await fetch(f.origin + '/api/files?name=Service.xml');
+    assert.equal(response.status, 200);
+    const records = await response.json();
+    assert.deepEqual(records.map(f => f.name), ['Service.xml']);
+    assert.equal(Buffer.from(records[0].data, 'base64').toString('utf8'), content);
+    assert.equal((await f.save([f.request(records[0], '<Service/>')])).status, 400);
+    assert.equal(await fs.readFile(file, 'utf8'), content);
+  }
+});
+
+test('preview settings are available to the viewer but excluded from XML editing',async t=>{
+  const f=await fixture(t);
+  const name='.xml-editor-preview.xml',content='<Preview/>';
+  await fs.writeFile(path.join(f.root,name),content);
+  const response=await fetch(f.origin+'/output/preview-scope.xml');
+  assert.equal(response.status,200);
+  assert.equal(await response.text(),content);
+  assert(!(await f.list()).some(entry=>entry.name===name));
+  assert.equal((await f.save([{name,version:versionOf(content),content:'<Service/>'}])).status,400);
+  assert.equal(await fs.readFile(path.join(f.root,name),'utf8'),content);
+});
+
+test('comparison preview reads current XML files without granting save access',async t=>{
+  const f=await fixture(t);
+  const userPath=path.join(f.root,'UserSKP.xml');
+  await fs.writeFile(userPath,'<Service/>');
+  const get=async()=> (await fetch(f.origin+'/api/preview/buttons')).json();
+  const records=await get();
+  assert.deepEqual(records.map(file=>file.name),['template.xml','UserSKP.xml']);
+  assert.equal((await f.save([f.request(records[1],'<Service></Service>')])).status,400);
+  await fs.writeFile(userPath,'<Service><userservice/></Service>');
+  assert.equal(Buffer.from((await get())[1].data,'base64').toString(),'<Service><userservice/></Service>');
+});
+
 test('saves Korean filenames, preserves bytes in backup, reloads and permits an idempotent retry', async t => {
   const f = await fixture(t);
   assert.equal((await fetch(f.origin + '/')).status, 200);

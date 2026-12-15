@@ -136,13 +136,63 @@
     }
     return apply(text,edits);
   }
-  const api = {capture,serialize};
+
+  // Move entire XML elements into newly appended slots after normal edits.
+  // Capture the updated offsets so edits inside a moved element travel with it.
+  function relocate(text,doc,moves) {
+    const {byElement} = capture(text,doc);
+    const edits = [];
+    for (const {node,slot} of moves) {
+      const from = byElement.get(node), to = byElement.get(slot);
+      if (!from || !to || from.name !== to.name || slot.hasChildNodes()) fail();
+      edits.push({start:from.start,end:from.end,text:''},
+        {start:to.start,end:to.end,text:text.slice(from.start,from.end)});
+    }
+    return apply(text,edits);
+  }
+
+  // Shared XML transport and byte-preserving serialization for both screens.
+  async function readFile(file) {
+    const bytes = await file.arrayBuffer();
+    let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+    catch { throw new Error(`${file.name}: UTF-8 파일만 열 수 있습니다.`); }
+    const declaration = text.match(/^\s*<\?xml\s[^?]*\?>/i)?.[0] || '';
+    const encoding = declaration.match(/encoding\s*=\s*['"]([^'"]+)/i)?.[1];
+    if (encoding && !/^utf-?8$/i.test(encoding)) throw new Error(`${file.name}: UTF-8 인코딩만 지원합니다.`);
+    if (/<!DOCTYPE/i.test(text)) throw new Error(`${file.name}: DOCTYPE이 있는 파일은 지원하지 않습니다.`);
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) throw new Error(`${file.name}: 올바른 XML 형식이 아닙니다.`);
+    return { name: file.name, version: file.sourceVersion, sourceData: file.sourceData, doc, declaration, source:XmlPreserve.capture(text,doc), bom: new Uint8Array(bytes).slice(0,3).join(',') === '239,187,191' };
+  }
+  function serializeFile(role) {
+    // Patch the original text instead of reserializing unchanged XML.
+    const content = (role.bom ? '\ufeff' : '') + XmlPreserve.serialize(role.source,role.doc);
+    const check = new DOMParser().parseFromString(content, 'application/xml');
+    if (check.querySelector('parsererror')) throw new Error(`${role.name}: 저장할 XML 형식이 올바르지 않아 저장을 중단했습니다.`);
+    return content;
+  }
+  async function fetchLocalEntries() {
+    const response = await fetch('/api/files', {cache:'no-store'});
+    if (!response.ok) throw new Error('파일 목록을 불러오지 못했습니다. 서버 연결을 확인하세요.');
+    const entries = await response.json();
+    if (!Array.isArray(entries) || entries.some(file => typeof file?.name !== 'string' || typeof file.data !== 'string')) throw new Error('파일 목록 응답이 올바르지 않습니다.');
+    return entries.filter(file => !['로그인전.xml','.xml-editor-preview.xml'].includes(file.name.toLowerCase()));
+  }
+  function localFile({name, data, version}) {
+    const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
+    return Object.assign(new File([bytes], name, {type:'application/xml'}), {sourceVersion:version, sourceData:data});
+  }
+  globalThis.XmlFiles = Object.freeze({readFile,serializeFile,fetchLocalEntries,localFile});
+  const api = {capture,serialize,relocate};
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else globalThis.XmlPreserve = api;
 })();
 
 (() => {
   'use strict';
+  if (!document.getElementById("editorView")) return;
+  const {fetchLocalEntries,localFile,serializeFile} = XmlFiles;
   const $ = id => document.getElementById(id);
   const ui = Object.fromEntries(['message','undo','redo','download','attributesView','expand','collapse','addRole','addFunction','deleteButtons','layoutDelete','layoutPanel','layoutPagePath','layoutDepth','layoutButtonPath','layoutButtonDepth','targetPathForm','targetPathInput','targetPageOptions','applyTargetPath','clearTargetPath','previewTargetPath','targetPathStatus','roleLayout','functionLayout','layoutRoleName','layoutUp','layoutDown','layoutBreadcrumb','addDialog','addForm','addTitle','addDescription','cancelAdd','cancelAddBottom','newName','newPos','newVisible','addError','changedOnly','selectionInfo','bulkValue','apply','remove','copy','paste','empty','grid','head','body','status'].map(id => [id, $(id)]));
   const state = { template: null, roles: [], rows: [], expanded: new Set(), selectedRows: new Set(), selection: null, anchorRow: null, focus: null, copied: null, undo: [], redo: [], dragging: false, loading: true, saving: false, reloadPending: false };
@@ -356,28 +406,53 @@
     return { elements, rows };
   }
   async function readFile(file) {
-    const bytes = await file.arrayBuffer();
-    let text;
-    try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
-    catch { throw new Error(`${file.name}: UTF-8 파일만 열 수 있습니다.`); }
-    const declaration = text.match(/^\s*<\?xml\s[^?]*\?>/i)?.[0] || '';
-    const encoding = declaration.match(/encoding\s*=\s*['"]([^'"]+)/i)?.[1];
-    if (encoding && !/^utf-?8$/i.test(encoding)) throw new Error(`${file.name}: UTF-8 인코딩만 지원합니다.`);
-    if (/<!DOCTYPE/i.test(text)) throw new Error(`${file.name}: DOCTYPE이 있는 파일은 지원하지 않습니다.`);
-    const doc = new DOMParser().parseFromString(text, 'application/xml');
-    if (doc.querySelector('parsererror')) throw new Error(`${file.name}: 올바른 XML 형식이 아닙니다.`);
+    const parsed = await XmlFiles.readFile(file);
+    const doc = parsed.doc;
     const {elements, rows} = indexDocument(doc);
     const original = new Map([...elements].map(([key, el]) => [key, new Map([...el.attributes].map(a => [a.name, a.value]))]));
-    return { name: file.name, version: file.sourceVersion, sourceData: file.sourceData, doc, elements, rows, original, added: new Set(), deleted: new Set(), declaration, source:XmlPreserve.capture(text,doc), bom: new Uint8Array(bytes).slice(0,3).join(',') === '239,187,191' };
-  }
-  function serializeFile(role) {
-    // Patch the original text instead of reserializing unchanged XML.
-    const content = (role.bom ? '\ufeff' : '') + XmlPreserve.serialize(role.source,role.doc);
-    const check = new DOMParser().parseFromString(content, 'application/xml');
-    if (check.querySelector('parsererror')) throw new Error(`${role.name}: 저장할 XML 형식이 올바르지 않아 저장을 중단했습니다.`);
-    return content;
+    return {...parsed, elements, rows, original, added:new Set(), deleted:new Set()};
   }
   function resetSelection() { state.selection = null; state.selectedRows.clear(); state.anchorRow = null; state.focus = null; }
+  function orderedRows() {
+    const template = state.roles.find(role => role.isTemplate), positions = new Map();
+    for (const row of state.rows) {
+      const value = valueAt(template, row, 'pos');
+      positions.set(row.key, /^[0-9]+$/.test(value ?? '') ? Number(value) : Infinity);
+    }
+    const ordered = [];
+    function visit(siblings) {
+      // Sort the view only: XML order and identity keys must remain unchanged.
+      const isButton = row => ['RoleBtn', 'FuncBtn'].includes(row.tag);
+      const buttons = siblings.filter(isButton).sort((a, b) => positions.get(a.key) - positions.get(b.key));
+      let index = 0;
+      for (const sibling of siblings) {
+        const row = isButton(sibling) ? buttons[index++] : sibling;
+        ordered.push(row);
+        visit(row.children.map(key => state.rowsByKey.get(key)));
+      }
+    }
+    visit(state.rows.filter(row => !row.parentKey));
+    return ordered;
+  }
+  function captureCellSelection() {
+    const s = state.selection;
+    return s && {...s, keys:state.visible.slice(Math.min(s.r1,s.r2),Math.max(s.r1,s.r2)+1).map(row => row.key), activeKey:state.visible[s.r2]?.key};
+  }
+  function restoreCellSelection(snapshot) {
+    if (!snapshot) return;
+    const indices = new Map(state.visible.map((row, index) => [row.key, index]));
+    const selected = snapshot.keys.map(key => indices.get(key)).filter(index => index !== undefined);
+    const active = indices.get(snapshot.activeKey);
+    if (!selected.length || active === undefined) { state.selection = null; return; }
+    const first = Math.min(...selected), last = Math.max(...selected);
+    if (selected.length === snapshot.keys.length && last - first + 1 === selected.length && (active === first || active === last)) {
+      state.selection = {r1:active === first ? last : first,r2:active,c1:snapshot.c1,c2:snapshot.c2};
+    } else {
+      // A reordered range may no longer be rectangular. Keep its active cell,
+      // rather than accidentally including unrelated rows in the next edit.
+      state.selection = {r1:active,r2:active,c1:snapshot.c2,c2:snapshot.c2};
+    }
+  }
   function visibleRows() {
     const matches = new Set();
     if (ui.changedOnly.checked) {
@@ -386,7 +461,7 @@
         if (changed) { let k = row.key; while (k) { matches.add(k); k = state.rowsByKey.get(k)?.parentKey; } }
       }
     }
-    return state.rows.filter(row => {
+    return orderedRows().filter(row => {
       if (row.depth < (state.startDepth || 0)) return false;
       if (ui.changedOnly.checked) return matches.has(row.key);
       let parent = row.parentKey;
@@ -610,7 +685,7 @@
     if (cellRect.top < top) scroller.scrollTop += cellRect.top - top;
     else if (cellRect.bottom > bottom) scroller.scrollTop += cellRect.bottom - bottom;
   }
-  function render(skipLayout = false) {
+  function render(skipLayout = false, cellSelection = null) {
     state.rowsByKey = new Map(state.rows.map(r => [r.key, r]));
     if (!skipLayout) updateLayout();
     const ready = !!state.template; ui.empty.hidden = ready; ui.grid.hidden = !ready;
@@ -629,6 +704,7 @@
     if (ready) {
       const anchorKey = state.visible?.[state.anchorRow]?.key;
       state.visible = visibleRows();
+      restoreCellSelection(cellSelection);
       const visibleKeys = new Set(state.visible.map(row => row.key));
       state.selectedRows = new Set([...state.selectedRows].filter(key => visibleKeys.has(key)));
       const anchorIndex = state.visible.findIndex(row => row.key === anchorKey);
@@ -681,13 +757,14 @@
       const before = el.getAttribute(c.attr); if (before !== c.value) unique.set(id, {...c,before});
     }
     const batch = [...unique.values()]; if (!batch.length) { announce('변경할 값이 없습니다.'); return; }
+    const selection = captureCellSelection();
     for (const c of batch) setValue(c, c.value);
     refreshRowNames();
-    state.undo.push(batch); state.redo = []; announce(`${batch.length}개 속성을 변경했습니다.`); render();
+    state.undo.push(batch); state.redo = []; announce(`${batch.length}개 속성을 변경했습니다.`); render(false, selection);
   }
   function setValue(c, value) { const el = c.role.elements.get(c.key); if (value === null) el.removeAttribute(c.attr); else el.setAttribute(c.attr, value); }
-  function undo() { if (state.saving) return; const batch = state.undo.pop(); if (!batch) return; if (batch.kind === 'insert') removeInserted(batch); else if (batch.kind === 'delete') restoreDeleted(batch); else for (const c of batch) setValue(c,c.before); refreshRowNames(); state.redo.push(batch); render(); }
-  function redo() { if (state.saving) return; const batch = state.redo.pop(); if (!batch) return; if (batch.kind === 'insert') insertElements(batch); else if (batch.kind === 'delete') removeButtons(batch); else for (const c of batch) setValue(c,c.value); refreshRowNames(); state.undo.push(batch); render(); }
+  function undo() { if (state.saving) return; const batch = state.undo.pop(); if (!batch) return; const selection = !batch.kind && captureCellSelection(); if (batch.kind === 'insert') removeInserted(batch); else if (batch.kind === 'delete') restoreDeleted(batch); else for (const c of batch) setValue(c,c.before); refreshRowNames(); state.redo.push(batch); render(false, selection); }
+  function redo() { if (state.saving) return; const batch = state.redo.pop(); if (!batch) return; const selection = batch.kind !== 'delete' && captureCellSelection(); if (batch.kind === 'insert') insertElements(batch); else if (batch.kind === 'delete') removeButtons(batch); else for (const c of batch) setValue(c,c.value); refreshRowNames(); state.undo.push(batch); render(false, selection); }
   function selectedButtons() {
     const rows = state.selection
       ? (state.visible || []).slice(Math.min(state.selection.r1,state.selection.r2),Math.max(state.selection.r1,state.selection.r2)+1)
@@ -915,8 +992,9 @@
   ui.body.addEventListener('mousedown', e => {
     if (e.target.closest('.cell-editor')) return;
     const cell = e.target.closest('[data-r]'); if (!cell || e.button !== 0) return;
-    e.preventDefault(); const r = +cell.dataset.r, c = +cell.dataset.c;
+    e.preventDefault(); const key = state.visible[+cell.dataset.r]?.key, c = +cell.dataset.c;
     if (document.activeElement instanceof HTMLElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) document.activeElement.blur();
+    const r = state.visible.findIndex(row => row.key === key); if (r < 0) return;
     ui.grid.focus({preventScroll:true});
     state.selection = {r1:r,r2:r,c1:c,c2:c}; state.selectedRows.clear(); state.dragging = true;
     state.focus = {key:state.visible[r].key, role:columnRoles(state.columns[c])[0]?.name}; refreshCellSelection();
@@ -1010,6 +1088,7 @@
     revealCell(r2,c2);
   });
   document.addEventListener('keydown', e => {
+    if ($('editorView').hidden) return;
     if (!(e.ctrlKey || e.metaKey) || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     const k = e.key.toLowerCase();
     if (k === 'z') { e.preventDefault(); e.shiftKey ? redo() : undo(); }
@@ -1020,6 +1099,7 @@
   const gridClipboardType = 'application/x-xml-editor-cells';
   const namesClipboardType = 'application/x-xml-editor-names';
   document.addEventListener('copy', e => {
+    if ($('editorView').hidden) return;
     if (!e.clipboardData || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if (!state.selection) {
       const rows = selectedNameRows();
@@ -1048,6 +1128,7 @@
     e.preventDefault(); announce(`${values.length}개 행의 셀을 복사했습니다.`);
   });
   document.addEventListener('paste', e => {
+    if ($('editorView').hidden) return;
     if (!e.clipboardData || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
     if (state.loading || state.saving) { e.preventDefault(); return; }
     if (!state.selection) {
@@ -1156,13 +1237,6 @@
       state.saving = false; render();
     }
   });
-  async function fetchLocalEntries() {
-    const response = await fetch('/api/files', {cache:'no-store'});
-    if (!response.ok) throw new Error('파일 목록을 불러오지 못했습니다. 서버 연결을 확인하세요.');
-    const entries = await response.json();
-    if (!Array.isArray(entries) || entries.some(file => typeof file?.name !== 'string' || typeof file.data !== 'string')) throw new Error('파일 목록 응답이 올바르지 않습니다.');
-    return entries.filter(file => file.name.toLowerCase() !== '로그인전.xml');
-  }
   function captureWorkspaceView() {
     const template = state.roles.find(role => role.isTemplate);
     const currentKeys = template ? new Map([...indexDocument(template.doc).elements].map(([key, element]) => [element, key])) : new Map();
@@ -1181,10 +1255,7 @@
     const view = preserveView ? captureWorkspaceView() : null;
     const required = new Set(preserveView ? state.roles.map(role => role.name) : []);
     const entries = await fetchLocalEntries();
-    const files = entries.map(({name, data, version}) => {
-      const bytes = Uint8Array.from(atob(data), char => char.charCodeAt(0));
-      return Object.assign(new File([bytes], name, {type:'application/xml'}), {sourceVersion:version, sourceData:data});
-    });
+    const files = entries.filter(file => !['userskp.xml','service.xml'].includes(file.name.toLowerCase())).map(localFile);
     for (const name of required) if (!files.some(file => file.name === name)) throw new Error(`${name}: 원본 파일을 찾을 수 없습니다.`);
     if (new Set(files.map(file => file.name)).size !== files.length) throw new Error('파일 목록에 중복된 이름이 있습니다.');
     const templateFile = files.find(file => file.name.toLowerCase() === 'template.xml');
@@ -1231,11 +1302,83 @@
     finally { state.loading = false; render(); }
   }
   state.rowsByKey = new Map(); render(); loadLocalFiles();
+
+  // Mount the packaged page on first use. Keep both screens alive while switching
+  // so their selection, undo history and unsaved XML stay in this browser tab.
+  const editor = $('editorView'), open = $('openUserSkp'), title = document.title;
+  let pending, view, scrollY = 0, navigation = 0;
+  async function mountGlance() {
+    const response = await fetch('/output/xml-glance.html',{cache:'no-store',redirect:'error'});
+    if (!response.ok || !response.headers.get('content-type')?.includes('text/html')) {
+      throw Error('UserSKP 편집 화면을 불러오지 못했습니다.');
+    }
+    const page = new DOMParser().parseFromString(await response.text(),'text/html');
+    const screen = page.getElementById('userSkpView'), controller = page.getElementById('glance-controller');
+    if (!screen || !controller || controller.src) throw Error('UserSKP 편집 화면 파일을 확인하세요.');
+    const pane = document.importNode(screen,true);
+    // Mount only the controller from our fixed application page, never XML content.
+    const script = document.createElement('script');
+    script.textContent = controller.textContent;
+    document.body.append(pane,script);
+    script.remove();
+    if (!pane.openWorkspace) {
+      pane.remove();
+      throw Error('UserSKP 편집기를 시작하지 못했습니다.');
+    }
+    pane.addEventListener('return-to-editor',returnToEditor);
+    return pane;
+  }
+  function returnToEditor() {
+    if (history.state?.fromEditor) history.back();
+    else {
+      history.replaceState(null,'',location.pathname + location.search);
+      showScreen();
+    }
+  }
+  async function showScreen() {
+    const ticket = ++navigation;
+    const serviceView = location.hash === '#userskp/service';
+    if (!serviceView && location.hash !== '#userskp') {
+      if (!editor.hidden) return;
+      view.closeWorkspace();
+      editor.hidden = false;
+      document.title = title;
+      open.focus({preventScroll:true});
+      window.scrollTo(0,scrollY);
+      return;
+    }
+    if (!view) {
+      open.disabled = true;
+      try {
+        pending ||= mountGlance();
+        view = await pending;
+      } catch (error) {
+        pending = null;
+        if (ticket === navigation) {
+          history.replaceState(null,'',location.pathname + location.search);
+          announce(error.message,true);
+        }
+        return;
+      } finally { open.disabled = false; }
+    }
+    if (ticket !== navigation) return;
+    if (!editor.hidden) scrollY = window.scrollY;
+    editor.hidden = true;
+    view.openWorkspace(serviceView);
+  }
+  open.addEventListener('click', () => {
+    history.pushState({fromEditor:true}, '', '#userskp');
+    showScreen();
+  });
+  window.addEventListener('hashchange', showScreen);
+  showScreen();
+
 })();
 
 (() => {
   'use strict';
   const container = document.querySelector('.editor-split');
+  if (!container) return;
   const splitter = document.getElementById('workspaceSplitter');
   const workspace = document.getElementById('xmlWorkspace');
   const stacked = window.matchMedia('(max-width:1050px)');

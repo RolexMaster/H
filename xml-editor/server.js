@@ -8,15 +8,19 @@ const { spawn } = require('node:child_process');
 
 const host = '127.0.0.1';
 const port = 39392;
+const previewSettings = '.xml-editor-preview.xml';
 const assets = new Map([
   ['/', ['index.html', 'text/html; charset=utf-8']],
   ['/index.html', ['index.html', 'text/html; charset=utf-8']],
+  ['/output/xml-glance.html', ['output/xml-glance.html', 'text/html; charset=utf-8']],
+  ['/output/preview-scope.xml', [previewSettings, 'application/xml; charset=utf-8']],
   ['/app.js', ['app.js', 'text/javascript; charset=utf-8']],
   ['/style.css', ['style.css', 'text/css; charset=utf-8']],
 ]);
 
 const versionOf = bytes => createHash('sha256').update(bytes).digest('hex');
-const isXmlName = name => typeof name === 'string' && !/[\\/:\0]/.test(name) && /\.xml$/i.test(name) && name.toLowerCase() !== '로그인전.xml';
+const isXmlName = name => typeof name === 'string' && !/[\\/:\0]/.test(name) && /\.xml$/i.test(name)
+  && !['로그인전.xml',previewSettings].includes(name.toLowerCase());
 const failure = (status, message) => Object.assign(new Error(message), {status});
 const sendJson = (res, status, value) => res.writeHead(status, {'Content-Type':'application/json; charset=utf-8'}).end(JSON.stringify(value));
 
@@ -114,11 +118,14 @@ function createServer(root = __dirname) {
         return;
       }
       if (req.method !== 'GET') { res.writeHead(405).end(); return; }
-      if (req.url === '/api/files') {
-        const names = (await fs.readdir(root, {withFileTypes:true})).filter(entry => entry.isFile() && isXmlName(entry.name)).map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'ko'));
+      const servicePreview = req.url === '/api/files?name=Service.xml';
+      const buttonPreview = req.url === '/api/preview/buttons';
+      if (req.url === '/api/files' || servicePreview || buttonPreview) {
+        const names = servicePreview ? ['Service.xml'] : buttonPreview ? ['template.xml','UserSKP.xml'] :
+          (await fs.readdir(root, {withFileTypes:true})).filter(entry => entry.isFile() && isXmlName(entry.name)).map(entry => entry.name).sort((a, b) => a.localeCompare(b, 'ko'));
         const files = await Promise.all(names.map(async name => {
           const bytes = await fs.readFile(await xmlPath(name));
-          loadedFiles.add(name);
+          if (!servicePreview && !buttonPreview) loadedFiles.add(name);
           return {name, data:bytes.toString('base64'), version:versionOf(bytes)};
         }));
         sendJson(res, 200, files);
@@ -127,7 +134,7 @@ function createServer(root = __dirname) {
       const asset = assets.get(req.url);
       if (!asset) { res.writeHead(404).end(); return; }
       const bytes = await fs.readFile(path.join(root, asset[0]));
-      res.writeHead(200, {'Content-Type':asset[1]}).end(bytes);
+      res.writeHead(200, {'Content-Type':asset[1], 'Cache-Control':'no-store'}).end(bytes);
     } catch (error) {
       console.error(error.message);
       sendJson(res, error.status || 500, {error:error.status ? error.message : '파일을 읽을 수 없습니다.'});
