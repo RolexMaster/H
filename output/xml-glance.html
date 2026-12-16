@@ -126,7 +126,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
 <p id="glanceStart" hidden>프로젝트 폴더에서 <strong>시작.bat</strong>을 실행한 뒤 <a href="http://127.0.0.1:39392/output/xml-glance.html">UserSKP 편집기 열기</a>를 누르세요.</p>
   <section id="userSkpView" aria-labelledby="userSkpTitle" hidden>
     <header class="topbar">
-      <button id="backToEditor" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>XML 편집기로</button>
+      <button id="backToEditor" type="button"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>역할별 xml 편집기</button>
       <h1 id="userSkpTitle">UserSKP.xml 편집</h1>
       <div class="skp-actions">
         <button type="button" id="skpCheckTemplate" aria-haspopup="dialog" aria-controls="skpCheckWindow" aria-expanded="false" disabled>템플릿 검사</button>
@@ -155,7 +155,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
             <input id="skpSearch" type="search" aria-label="서비스, 역할, 버튼 검색" placeholder="서비스, 역할, 버튼 검색" autocomplete="off" disabled>
             <div class="skp-list-actions">
               <label><input type="checkbox" id="skpChanged" disabled> 변경된 항목만</label>
-              <button type="button" id="skpFold" disabled>모두 접기</button>
+              <button type="button" id="skpFold" disabled>모두 펼치기</button>
               <button type="button" id="skpRemoveClear" hidden>선택 해제</button>
               <button type="button" id="skpRemoveSelected" class="danger" aria-haspopup="dialog" disabled>선택 삭제</button>
             </div>
@@ -740,15 +740,16 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
     const renameService = $('skpRename'), deleteService = $('skpDelete'), applyService = $('skpManageApply');
     let manageIndex = null, nameRequest = 0, nameChoices = new Map();
     const groupRows = new Map(), roleRows = new Map(), moveRole = $('skpMoveRole');
+    const userButtonRows = [], openedUserBranches = new Set();
     const removeDialog = $('skpRemoveDialog'), removeSelected = $('skpRemoveSelected');
     const removePicks = new Map(), removeChecks = [];
     // The highlighted row is independent of the list filter and disclosure arrows.
     let pickedGroup = null, pickedRole = '', dialogMode = 'add', dialogGroupIndex = null;
     const library = $('skpTemplateTree'), find = $('skpTemplateSearch'), available = $('skpAvailable');
     const templateFold = $('skpTemplateFold'), templateCopy = $('skpTemplateCopy');
-    const openedRoles = new Set(), dropRows = new WeakMap();
+    const openedTemplateBranches = new Set(), dropRows = new WeakMap();
     const templatePicks = new Map(), templateChecks = [];
-    let searchRoles = null, dropMark = null;
+    let closedFilteredBranches = null, dropMark = null;
     const pane = $('skpEditor');
     const choiceSearch = $('skpChoiceSearch'), choiceList = $('skpNewId'), confirmChoice = $('skpConfirm');
     const choiceManual = $('skpChoiceManual'), choiceManualName = $('skpChoiceManualName'), choiceManualId = $('skpChoiceManualId');
@@ -756,7 +757,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
     const undoStack = [], redoStack = [];
     let currentView = [], lastGroup = null;
     let source, original = [], groups = [], selected = -1, busy = false;
-    let choices = new Map(), templates = [], templateError = '', drag = null;
+    let choices = new Map(), templates = [], templateVersion, templateError = '', drag = null;
     const normalize = value => value.normalize('NFC').toLowerCase().replace(/\s+/g,'');
     const attr = (el, key = 'name') => el.getAttribute(key) || '';
     let copySequence = 0;
@@ -827,14 +828,29 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       }
       return roles;
     }
+    function buttonTree(buttons) {
+      const roots = [], ancestors = [];
+      // Paths are relative to the role for original buttons and to each copied root for additions.
+      for (const [pos,record] of buttons.entries()) {
+        while (ancestors.length) {
+          const parent = ancestors.at(-1).record;
+          if (parent.copyId === record.copyId && pathUnder(parent.path,record.path)) break;
+          ancestors.pop();
+        }
+        const node = {record,pos,children:[]};
+        const siblings = ancestors.at(-1)?.children ?? roots;
+        siblings.push(node);
+        ancestors.push(node);
+      }
+      return roots;
+    }
     function projectOutline() {
       return groups.flatMap((group,i)=>{
         if (group.removed) return [];
         const view = {name:serviceName(group),id:group.id,selection:i,roles:[],renamed:nameChanged(group,i)};
         if (group.name.trim() && group.name !== view.name) view.localName = group.name;
         for (const role of group.roles) {
-          view.roles.push({name:role.name,labels:role.buttons.filter(item=>item.copyId===undefined).map(item=>item.name),
-            added:role.buttons.filter(item=>item.copyId!==undefined).map(item=>item.name),
+          view.roles.push({name:role.name,tree:buttonTree(role.buttons),
             deleted:deletedCount(role),moved:moved(role,i),draft:role});
         }
         view.total = view.roles.reduce((sum,role)=>sum+role.draft.buttons.length,0);
@@ -874,6 +890,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       };
       const keep=restore(prior), retained=restore(pickedGroup), retainedGroup=restore(oldRole?.view.selection);
       const retainedIndex=Number(pickedRole.split(':')[1]);
+      if (source?.version !== file.version) openedUserBranches.clear();
       original = data; groups = structuredClone(data); source = file; choices = services;
       selected = prior===-1 ? -1 : keep;
       lastGroup = null;
@@ -1076,6 +1093,13 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       row.toggle.setAttribute('aria-expanded',String(open));
       row.content.hidden = !open;
     }
+    function toggleUserBranch(row,open) {
+      setRowOpen(row,open);
+      if (!normalize(search.value) && !changed.checked) {
+        if (open) openedUserBranches.add(row.content.id);
+        else openedUserBranches.delete(row.content.id);
+      }
+    }
     function showSelection(key, groupKey = null) {
       const row = roleRows.get(key);
       const groupRow = row ? null : groupRows.get(groupKey);
@@ -1131,7 +1155,6 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
         addRemoveCheck(head,view,role.draft,null,button);
       const caption = textRow(button,'span','skp-tree-caption',name);
       textRow(caption,'small','',role ? count+'개' : '역할 '+view.roles.length+'개 · 기능 '+view.total+'개');
-      if (!role && acceptsTemplate(view.selection)) textRow(caption,'small','skp-display-target','버튼 추가 가능');
       if (role?.moved) textRow(button,'small','skp-tag','이동 예정');
       if (role?.deleted) textRow(button,'small','skp-tag',role.deleted+'개 삭제 예정');
       if (!role && groups[view.selection]?.deletedRoles?.length)
@@ -1139,22 +1162,63 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       if (!role && view.renamed) textRow(button,'small','skp-tag','수정됨');
       textRow(button,'span','skp-check','✓ 선택됨').setAttribute('aria-hidden','true');
       const content = textRow(parent,'div',kind+'-items','');
-      content.id = kind+'-items-'+rows.size;
+      if (role) {
+        const {origin,index,additions} = role.draft;
+        // Existing roles keep their source identity when moved; new roles start with a unique copy.
+        content.id = origin === undefined ? 'skp-role-copy-'+additions[0].copyId : 'skp-role-items-'+origin+'-'+index;
+      } else content.id = 'skp-group-items-'+rows.size;
       toggle.setAttribute('aria-controls',content.id);
       const row = {view,role,head,toggle,button,content};
       dropRows.set(head,row);
       dropRows.set(content,row);
       rows.set(key,row);
-      setRowOpen(row,open);
-      toggle.addEventListener('click',()=>{ setRowOpen(row,content.hidden); status(); });
+      setRowOpen(row,open || openedUserBranches.has(content.id));
+      const toggleBranch = role ? toggleUserBranch : setRowOpen;
+      toggle.addEventListener('click',()=>{ toggleBranch(row,content.hidden); status(); });
       button.addEventListener('click',()=>{
-        if (role) {
-          setRowOpen(row,true);
-          showSelection(key);
-        } else showSelection('',key);
+        if (role) showSelection(key);
+        else showSelection('',key);
         button.scrollIntoView({block:'nearest'});
       });
       return content;
+    }
+    function renderUserButtons(parent,view,role,matches) {
+      let count = 0;
+      const draft = role.draft, removable = canRemoveDisplay(view.selection,draft);
+      const filtered = !!normalize(search.value) || changed.checked;
+      function appendButton(container,{record,pos,children},depth) {
+        const content = children.length ? document.createElement('div') : null;
+        for (const child of children) appendButton(content,child,depth+1);
+        const matched = matches(record);
+        if (!matched && !content?.childElementCount) return;
+        if (matched) count++;
+        const added = record.copyId !== undefined, name = record.name || '(이름 없음)';
+        const row = textRow(container,'div',added ? 'skp-line skp-dirty' : 'skp-line','');
+        row.style.setProperty('--skp-depth',depth);
+        if (content?.childElementCount) {
+          const owner = added ? 'copy-'+record.copyId : 'role-'+draft.origin+'-'+draft.index;
+          content.id = 'skp-user-children-'+owner+'-'+record.key;
+          content.setAttribute('role','group');
+          content.setAttribute('aria-label',name);
+          const toggle = textRow(row,'button','skp-tree-toggle skp-button-toggle','');
+          toggle.type = 'button';
+          toggle.setAttribute('aria-controls',content.id);
+          toggle.setAttribute('aria-label',name+' 하위 버튼 펼치기 또는 접기');
+          const branch = {toggle,content};
+          setRowOpen(branch,filtered || openedUserBranches.has(content.id));
+          userButtonRows.push(branch);
+          toggle.addEventListener('click',()=>{ toggleUserBranch(branch,content.hidden); status(); });
+          container.append(content);
+        }
+        const label = textRow(row,matched && removable ? 'label' : 'span','skp-button-label','');
+        const caption = textRow(label,'span','skp-button-name',name);
+        if (depth) caption.title = '하위 버튼 · XML 위치 '+record.path.join('/');
+        if (matched && removable) addRemoveCheck(label,view,draft,pos);
+        if (!matched) textRow(row,'small','skp-tag','상위 경로');
+        else if (added) textRow(row,'small','skp-tag','추가됨');
+      }
+      for (const node of role.tree) appendButton(parent,node,0);
+      return count;
     }
     function renderTree() {
       const term = normalize(search.value), all = selected === -1;
@@ -1163,26 +1227,20 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       const fragment = document.createDocumentFragment();
       let listed = 0;
       groupRows.clear(); roleRows.clear();
+      userButtonRows.length = 0;
       removePicks.clear(); removeChecks.length = 0;
       for (const view of views) {
         const content = document.createDocumentFragment();
         const groupMatch = matching(view.name) || matching(view.id) || (view.localName && matching(view.localName));
         for (const [index,role] of view.roles.entries()) {
           const roleMatch = groupMatch || matching(role.name);
-          const entries = role.draft.buttons.map((record,pos)=>({record,name:record.name,pos,added:record.copyId!==undefined}))
-            .filter(item=>(!changed.checked || role.moved || item.added) && (roleMatch || matching(item.name)));
-          const count = entries.length;
+          const buttons = document.createDocumentFragment();
+          const count = renderUserButtons(buttons,view,role,record =>
+            (!changed.checked || role.moved || record.copyId !== undefined) && (roleMatch || matching(record.name)));
           if (!count && ((changed.checked && !role.moved && !role.deleted) || !roleMatch)) continue;
-          const branch = treeHeader(content,view,!!term || count > 0,role,index,count);
-          const removable = role.draft && canRemoveDisplay(view.selection,role.draft);
-          for (const {record,name,pos,added} of entries) {
-            const row = textRow(branch,removable ? 'label' : 'div',added ? 'skp-line skp-dirty' : 'skp-line','');
-            const caption=textRow(row,'span','',name||'(이름 없음)');
-            if (record.path.length>1 || record.copyId!==undefined && record.path.length) caption.title='하위 버튼 · XML 위치 '+record.path.join('/');
-            if (removable) addRemoveCheck(row,view,role.draft,pos);
-            if (added) textRow(row,'span','skp-tag','추가됨');
-          }
-          if (!count) textRow(branch,'div','skp-aggregate',role.labels.length ? '추가한 기능 버튼 없음' : '기능 버튼 없음');
+          const branch = treeHeader(content,view,!!term || changed.checked,role,index,count);
+          branch.append(buttons);
+          if (!count) textRow(branch,'div','skp-aggregate',role.draft.buttons.length ? '추가한 기능 버튼 없음' : '기능 버튼 없음');
           listed += count;
         }
         if (all) {
@@ -1651,7 +1709,11 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
         pickedGroup = null;
         search.value = '';
       });
-      roleRows.get(pickedRole)?.content.querySelector('.skp-dirty:last-child')?.scrollIntoView({block:'nearest'});
+      const destination = roleRows.get(pickedRole);
+      if (destination) {
+        const added = !destination.content.hidden && [...destination.content.querySelectorAll(':scope > .skp-dirty')].at(-1);
+        (added || destination.button).scrollIntoView({block:'nearest'});
+      }
       const where = changes.length === 1 ? changes[0].name : '역할 '+changes.length+'개';
       message(serviceName(group)+' / '+where+'에 버튼 '+count+'개를 추가했습니다.');
     }
@@ -1674,8 +1736,11 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       const count = plan?.count || 0;
       let title = '선택 없음';
       if (total) {
-        title = total === 1 ? items[0].role.name+' / '+(items[0].role.buttons[items[0].keys[0]].name||'(이름 없음)') :
-          '역할 '+items.length+'개 · 기능 버튼 '+total+'개 선택';
+        if (total === 1) {
+          const {role,keys} = items[0], button = role.buttons[keys[0]];
+          const names = role.buttons.filter(item=>pathUnder(item.path,button.path)).map(item=>item.name || '(이름 없음)');
+          title = [role.name,...names].join(' / ');
+        } else title = '역할 '+items.length+'개 · 기능 버튼 '+total+'개 선택';
         if (total > visible) title += ' (필터 밖 '+(total-visible)+'개 포함)';
       }
       $('skpTemplateSource').textContent = $('skpTemplateSource').title = title;
@@ -1698,18 +1763,38 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
     });
     templateCopy.addEventListener('click',()=>copyButtons(selectedTemplates()));
     function updateTemplateFold() {
-      templateFold.disabled = !library.querySelector('.skp-template-toggle');
+      templateFold.disabled = !library.querySelector('button[aria-expanded]');
       templateFold.textContent = library.querySelector('[aria-expanded=false]') || templateFold.disabled ? '모두 펼치기' : '모두 접기';
     }
     function setTemplateOpen(toggle,open) {
-      const key = Number(toggle.dataset.index), state = searchRoles || openedRoles;
-      if (open) state.add(key); else state.delete(key);
+      const key = toggle.getAttribute('aria-controls');
+      if (closedFilteredBranches) {
+        if (open) closedFilteredBranches.delete(key); else closedFilteredBranches.add(key);
+      } else {
+        if (open) openedTemplateBranches.add(key); else openedTemplateBranches.delete(key);
+      }
       toggle.setAttribute('aria-expanded',String(open));
-      $(toggle.getAttribute('aria-controls')).hidden = !open;
+      $(key).hidden = !open;
+    }
+    function templateDisclosure(row,body,id,name,kind) {
+      const toggle = textRow(row,'button','skp-tree-toggle '+kind,'');
+      const open = closedFilteredBranches ? !closedFilteredBranches.has(id) : openedTemplateBranches.has(id);
+      body.id = id;
+      body.hidden = !open;
+      body.setAttribute('role','group');
+      body.setAttribute('aria-label',name);
+      toggle.type = 'button';
+      toggle.setAttribute('aria-label',name+' 하위 버튼 펼치기 또는 접기');
+      toggle.setAttribute('aria-controls',id);
+      toggle.setAttribute('aria-expanded',String(open));
+      toggle.addEventListener('click',()=>{
+        setTemplateOpen(toggle,body.hidden);
+        updateTemplateFold();
+      });
     }
     templateFold.addEventListener('click',()=>{
       const expand = !!library.querySelector('[aria-expanded=false]');
-      for (const toggle of library.querySelectorAll('.skp-template-toggle')) setTemplateOpen(toggle,expand);
+      for (const toggle of library.querySelectorAll('button[aria-expanded]')) setTemplateOpen(toggle,expand);
       updateTemplateFold();
     });
     function renderTemplate() {
@@ -1726,19 +1811,9 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
         total += count;
         const section = textRow(fragment,'section','skp-template-group','');
         const heading = textRow(section,'div','skp-template-heading','');
-        const toggle = textRow(heading,'button','skp-tree-toggle skp-template-toggle','');
         const body = textRow(section,'div','skp-template-items','');
-        body.id = 'skp-template-items-'+role.index;
-        body.hidden = !(searchRoles || openedRoles).has(role.index);
-        toggle.type = 'button';
-        toggle.dataset.index = role.index;
-        toggle.setAttribute('aria-label',role.name+' 기능 버튼 펼치기 또는 접기');
-        toggle.setAttribute('aria-controls',body.id);
-        toggle.setAttribute('aria-expanded',String(!body.hidden));
-        toggle.addEventListener('click',()=>{
-          setTemplateOpen(toggle,body.hidden);
-          updateTemplateFold();
-        });
+        const roleId = 'skp-template-items-'+role.index;
+        if (count) templateDisclosure(heading,body,roleId,role.name,'skp-template-toggle');
         function action(row,name,labels,readOnlyText='조회 전용') {
           const isRole = name == null;
           const box = document.createElement('input');
@@ -1759,7 +1834,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
           pick.type = 'button';
           if (isRole) textRow(pick,'small','',count+'개');
           if (box.disabled) {
-            pick.addEventListener('click',()=>toggle.click());
+            pick.disabled = true;
             textRow(row,'small','skp-tag',readOnlyText);
             return;
           }
@@ -1767,10 +1842,6 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
           box.setAttribute('aria-label',role.name+' '+(isRole ? '기능 버튼 '+labels.length+'개 전체' : name)+' 선택');
           box.addEventListener('change',()=>{
             setTemplatePick(item,box.checked);
-            if (isRole && box.checked && body.hidden) {
-              setTemplateOpen(toggle,true);
-              updateTemplateFold();
-            }
             updateTransfer();
           });
           pick.addEventListener('click',()=>box.click());
@@ -1795,11 +1866,22 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
           row.addEventListener('dragend',endDrag);
         }
         action(heading,null,keys);
-        for(const key of keys){
-          const record=role.buttons[key], row=textRow(body,'div','skp-line','');
-          action(row,record.name||'(이름 없음)',[key]);
-          if(record.path.length>1)row.title='하위 버튼 · XML 위치 '+record.path.join('/');
+        const matchedKeys = new Set(keys);
+        function renderButton(parent,{record,children},depth) {
+          const branch = children.length ? document.createElement('div') : null;
+          for (const child of children) renderButton(branch,child,depth+1);
+          const matched = matchedKeys.has(record.key);
+          if (!matched && !branch?.childElementCount) return;
+          const row = textRow(parent,'div','skp-line','');
+          row.style.setProperty('--skp-depth',depth);
+          const name = record.name || '(이름 없음)';
+          if (branch?.childElementCount) {
+            templateDisclosure(row,branch,roleId+'-at-'+record.path.join('-'),name,'skp-template-branch-toggle');
+            parent.append(branch);
+          }
+          action(row,name,matched ? [record.key] : [],'상위 경로');
         }
+        for (const root of role.tree) renderButton(body,root,0);
       }
       if (!fragment.childElementCount) textRow(fragment,'p','skp-empty',templateError || '조건에 맞는 버튼이 없습니다.');
       library.replaceChildren(fragment);
@@ -1839,7 +1921,7 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       endDrag(); copyButtons(items,target);
     });
     function filterTemplate() {
-      searchRoles = normalize(find.value) || available.checked ? new Set(templates.map(role=>role.index)) : null;
+      closedFilteredBranches = normalize(find.value) || available.checked ? new Set() : null;
       renderTemplate();
     }
     find.addEventListener('input',filterTemplate);
@@ -1855,11 +1937,17 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
       if (file.status === 'rejected') throw file.reason;
       displayFile(file.value,serviceChoices(catalog.status === 'fulfilled' ? catalog.value.doc : null).items);
       const user = template.status === 'fulfilled' && template.value.doc.querySelector('Service > User');
+      const version = template.status === 'fulfilled' ? template.value.version : null;
+      if (version !== templateVersion) {
+        openedTemplateBranches.clear();
+        closedFilteredBranches?.clear();
+        templateVersion = version;
+      }
       templates = user ? rolesOf(user) : [];
+      for (const role of templates) role.tree = buttonTree(role.buttons);
       templateCheck.indexTemplate(user);
       templateError = template.status === 'rejected' ? template.reason.message : !user ? '템플릿에서 User를 찾을 수 없습니다.' : '';
       templatePicks.clear();
-      if (searchRoles) searchRoles = new Set(templates.map(role=>role.index));
       render();
     }
     async function load() {
@@ -1979,7 +2067,9 @@ html.overview body{margin:0;padding:clamp(6px,1.4vw,22px)}
     changed.addEventListener('change',renderTree);
     fold.addEventListener('click',() => {
       const expand = !!tree.querySelector('[aria-expanded=false]');
-      for (const rows of [groupRows, roleRows]) for (const row of rows.values()) setRowOpen(row,expand);
+      for (const row of groupRows.values()) setRowOpen(row,expand);
+      for (const row of roleRows.values()) toggleUserBranch(row,expand);
+      for (const row of userButtonRows) toggleUserBranch(row,expand);
       status();
     });
     document.addEventListener('keydown',event => {

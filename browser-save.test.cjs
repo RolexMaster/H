@@ -228,6 +228,234 @@ test('real browser saves XML with exactly one root and preserves declaration, BO
     await verifyMixedServiceDeletion(evaluate,directory);
   }));
 
+test('template tree keeps nested paths, filter state and subtree copies distinct', browserOptions, () =>
+  withEditorBrowser(async ({evaluate,directory,origin,page}) => {
+    const template = '<Service><User><RoleBtn name="문서">'+
+      '<FuncBtn name="파일" pos="1"><FuncBtn name="변환" pos="2"><FuncBtn name="저장" pos="3"/></FuncBtn></FuncBtn>'+
+      '<FuncBtn name="보기"><Group><FuncBtn name="저장" pos="4"/></Group></FuncBtn>'+
+      '</RoleBtn></User></Service>';
+    const user = '<Service><userservice name="작업" id="1"/></Service>';
+    const catalog = '<Service><도구><a MenuName="작업" ServiceID="1"/></도구></Service>';
+    for (const [name,xml] of Object.entries({'template.xml':template,'UserSKP.xml':user,'Service.xml':catalog}))
+      await fs.writeFile(path.join(directory,name),xml);
+    const click = selector => evaluate(`document.querySelector(${JSON.stringify(selector)}).click()`);
+    const search = term => evaluate(`(() => {
+      const input=document.getElementById('skpTemplateSearch');
+      input.value=${JSON.stringify(term)}; input.dispatchEvent(new Event('input'));
+    })()`);
+    const visible = () => evaluate(`[...document.querySelectorAll('#skpTemplateTree .skp-line')]
+      .filter(row=>row.offsetHeight).map(row=>row.querySelector('.skp-template-select,.skp-template-label').textContent)`);
+    await click('#openUserSkp');
+    await waitFor(()=>evaluate("!!document.querySelector('.skp-template-toggle') && document.querySelector('#skpEditor').getAttribute('aria-busy')==='false'"),'nested template loaded');
+    await click('.skp-group-select');
+    assert.deepEqual(await visible(),[]);
+    await click('.skp-template-heading .skp-template-select');
+    assert.equal(await evaluate("document.getElementById('skpTemplateCopy').textContent"),'← 5개 추가');
+    assert.deepEqual(await visible(),[]);
+    await click('.skp-template-heading .skp-template-check');
+    await click('.skp-template-heading .skp-template-check');
+    assert.deepEqual(await visible(),[]);
+    await click('#skpTemplateClear');
+    await click('.skp-template-toggle');
+    assert.deepEqual(await visible(),['파일','보기']);
+    await click('.skp-template-branch-toggle');
+    assert.deepEqual(await visible(),['파일','변환','보기']);
+
+    await search('저장');
+    assert.deepEqual(await visible(),['파일','변환','저장','보기','저장']);
+    assert.equal(await evaluate("document.querySelectorAll('#skpTemplateTree .skp-line .skp-template-check:disabled').length"),3);
+    assert.equal(await evaluate("document.getElementById('skpTemplateCount').textContent"),'기능 버튼 2개 · 선택 가능 2개');
+    await click('.skp-template-heading .skp-template-check');
+    assert.equal(await evaluate("document.getElementById('skpTemplateCopy').textContent"),'← 2개 추가');
+    await click('#skpTemplateClear');
+    await click('#skpAvailable'); await click('#skpAvailable');
+    await click('#skpServiceTab'); await click('#skpTemplateTab');
+    assert.deepEqual(await visible(),['파일','변환','저장','보기','저장']);
+    await search('');
+    assert.deepEqual(await visible(),['파일','변환','보기']);
+    await click('#skpTemplateFold');
+    const all = ['파일','변환','저장','보기','저장'];
+    assert.deepEqual(await visible(),all);
+    const indents = await evaluate(`[...document.querySelectorAll('#skpTemplateTree .skp-line')]
+      .map(row=>row.querySelector('.skp-template-check').getBoundingClientRect().left)`);
+    assert(indents[0]<indents[1] && indents[1]<indents[2] && indents[0]===indents[3] && indents[1]===indents[4]);
+    await click('#skpTemplateFold');
+    assert.deepEqual(await visible(),[]);
+    await click('#skpTemplateFold');
+    await page.send('Emulation.setDeviceMetricsOverride',{width:390,height:844,deviceScaleFactor:1,mobile:false});
+    assert(await evaluate("document.getElementById('skpTemplateTree').scrollWidth<=document.getElementById('skpTemplateTree').clientWidth"));
+
+    const picks = '#skpTemplateTree .skp-line .skp-template-check';
+    await evaluate(`document.querySelectorAll('${picks}')[2].click()`);
+    assert.equal(await evaluate("document.getElementById('skpTemplateSource').textContent"),'문서 / 파일 / 변환 / 저장');
+    await click(picks);
+    await search('보기');
+    assert.equal(await evaluate("document.getElementById('skpTemplateCopy').textContent"),'← 3개 추가');
+    await click('#skpTemplateCopy');
+    assert.equal(await evaluate("document.querySelector('.skp-role-toggle').getAttribute('aria-expanded')"),'false');
+    await click('#skpUndo');
+    assert(await evaluate("document.getElementById('skpSave').disabled"));
+    await click('#skpRedo');
+    await search('저장');
+    const dropped = await evaluate(`(() => {
+      const src=[...document.querySelectorAll('#skpTemplateTree .skp-line[draggable=true]')].at(-1);
+      const dest=document.querySelector('.skp-group-select'), dataTransfer=new DataTransfer();
+      const fire=(node,type)=>node.dispatchEvent(new DragEvent(type,{bubbles:true,cancelable:true,dataTransfer}));
+      fire(src,'dragstart'); fire(dest,'dragover');
+      const highlighted=dest.closest('.skp-tree-head').classList.contains('skp-drop');
+      fire(dest,'drop'); fire(src,'dragend');
+      return highlighted;
+    })()`);
+    assert(dropped);
+    await click('#skpSave');
+    await waitFor(()=>evaluate("document.getElementById('skpSave').disabled && document.querySelector('#skpEditor').getAttribute('aria-busy')==='false'"),'save nested copies');
+    const saved=await fs.readFile(path.join(directory,'UserSKP.xml'),'utf8');
+    const savedPaths=await evaluate(`(() => {
+      const xml=new DOMParser().parseFromString(${JSON.stringify(saved)},'application/xml');
+      return [...xml.querySelectorAll('RoleBtn FuncBtn')].map(node=>[node.parentElement.getAttribute('name'),node.getAttribute('name'),node.getAttribute('pos')]);
+    })()`);
+    assert.deepEqual(savedPaths,[['문서','파일','1'],['파일','변환','2'],['변환','저장','3'],['문서','저장','4']]);
+    assert.equal(await fs.readFile(path.join(directory,'template.xml'),'utf8'),template);
+    assert.equal(await fs.readFile(path.join(directory,'Service.xml'),'utf8'),catalog);
+    await page.send('Page.navigate',{url:origin+'/output/xml-glance.html'});
+    await waitFor(()=>evaluate("!!document.querySelector('.skp-template-toggle')").catch(()=>false),'standalone template');
+    await click('#skpTemplateFold');
+    assert.deepEqual(await visible(),all);
+    await fs.writeFile(path.join(directory,'template.xml'),template.replace('name="파일"','name="기록"'));
+    await click('#skpReload');
+    await waitFor(()=>evaluate("!!document.querySelector('#skpTemplateTree button[aria-label^=\"기록 하위\"]')"),'reload changed template');
+    assert.deepEqual(await visible(),[]);
+    await click('.skp-template-toggle');
+    assert.deepEqual(await visible(),['기록','보기']);
+  }));
+
+test('UserSKP shows independent nested branches before and after copying, deletion and save', browserOptions, () =>
+  withEditorBrowser(async ({evaluate,directory}) => {
+    const button = '<FuncBtn name="파일"><Group><FuncBtn name="변환"><FuncBtn name="저장"/></FuncBtn></Group></FuncBtn>';
+    const template = '<Service><User><RoleBtn name="문서">'+button+'</RoleBtn></User></Service>';
+    const original = button.replace('name="파일"','name="파일" source="original"');
+    const user = '<Service><userservice name="작업" id="1"><RoleBtn name="문서">'+original+'</RoleBtn></userservice></Service>';
+    const userFile = path.join(directory,'UserSKP.xml');
+    await fs.writeFile(userFile,user);
+    await fs.writeFile(path.join(directory,'template.xml'),template);
+    await fs.writeFile(path.join(directory,'Service.xml'),'<Service/>');
+
+    const click = (selector,index=0) => evaluate(`document.querySelectorAll(${JSON.stringify(selector)})[${index}].click()`);
+    const change = (id,value,event) => evaluate(`(() => {
+      const el=document.getElementById(${JSON.stringify(id)});
+      el.value=${JSON.stringify(value)}; el.dispatchEvent(new Event(${JSON.stringify(event)}));
+    })()`);
+    const rows = '#skpTree .skp-line';
+    const visible = () => evaluate(`[...document.querySelectorAll('${rows}')].filter(row=>row.offsetHeight)
+      .map(row=>row.querySelector('.skp-button-name').textContent)`);
+    const names = ['파일','변환','저장'];
+    await click('#openUserSkp');
+    await waitFor(()=>evaluate("!!document.querySelector('.skp-group-select') && !document.getElementById('skpService').disabled"),'load user tree');
+    assert.equal(await evaluate("document.querySelector('.skp-group-select').textContent.includes('버튼 추가 가능')"),false);
+    await change('skpService','0','change');
+    assert.deepEqual(await visible(),[]);
+    await click('.skp-role-select');
+    await click('.skp-role-head .skp-remove-check');
+    assert.deepEqual(await visible(),[]);
+    await click('#skpRemoveClear');
+    await click('.skp-role-toggle');
+    assert.deepEqual(await visible(),['파일']);
+    await click('.skp-role-select');
+    assert.deepEqual(await visible(),['파일']);
+    await click('.skp-button-toggle');
+    assert.deepEqual(await visible(),['파일','변환']);
+    await click('.skp-button-toggle',1);
+    assert.deepEqual(await visible(),names);
+    const offsets = await evaluate(`[...document.querySelectorAll('${rows} .skp-button-name')].map(el=>el.getBoundingClientRect().left)`);
+    assert(offsets[0]<offsets[1] && offsets[1]<offsets[2]);
+    await click('.skp-button-toggle');
+    assert.deepEqual(await visible(),['파일']);
+    assert(await evaluate("document.getElementById('skpRemoveSelected').disabled"));
+    await change('skpSearch','저장','input');
+    assert.deepEqual(await visible(),names);
+    assert.equal(await evaluate(`document.querySelectorAll('${rows} .skp-remove-check').length`),1);
+    await change('skpSearch','','input');
+    assert.deepEqual(await visible(),['파일']);
+
+    for (let copy=0;copy<2;copy++) {
+      await click('.skp-template-heading .skp-template-check');
+      await click('#skpTemplateCopy');
+    }
+    assert.deepEqual(await visible(),['파일','파일','파일']);
+    await click('#skpChanged');
+    assert.deepEqual(await visible(),[...names,...names]);
+    await click('#skpChanged');
+    await click('#skpFold');
+    const all = [...names,...names,...names];
+    assert.deepEqual(await visible(),all);
+    await click('#skpFold'); assert.deepEqual(await visible(),[]);
+    await click('#skpFold'); assert.deepEqual(await visible(),all);
+    // The middle branch is the first copy. Its identical sibling has its own paths and selection.
+    await click('.skp-button-toggle',2);
+    assert.deepEqual(await visible(),[...names,'파일',...names]);
+    await click('.skp-button-toggle',2);
+    await click(rows+' .skp-button-name',4);
+    assert.deepEqual(await evaluate(`[...document.querySelectorAll('${rows} .skp-remove-check')].flatMap((box,i)=>box.checked?[i]:[])`),[4,5]);
+    await click('#skpRemoveSelected'); await click('#skpRemoveApply');
+    const remaining = [...names,'파일',...names];
+    assert.deepEqual(await visible(),remaining);
+    await click('#skpUndo'); assert.deepEqual(await visible(),all);
+    await click('#skpRedo'); assert.deepEqual(await visible(),remaining);
+    assert.equal(await fs.readFile(userFile,'utf8'),user);
+    await click('#skpSave');
+    await waitFor(()=>evaluate("document.getElementById('skpNotice').textContent.includes('저장하고 다시 읽었습니다')"),'save and reload user tree');
+    assert.deepEqual(await visible(),[]);
+    await click('#skpFold');
+    assert.deepEqual(await visible(),remaining);
+    assert.equal(await evaluate(`document.querySelectorAll('${rows}.skp-dirty').length`),0);
+    const saved = await fs.readFile(userFile,'utf8');
+    const structure = await evaluate(`(() => {
+      const xml=new DOMParser().parseFromString(${JSON.stringify(saved)},'application/xml');
+      return [...xml.querySelectorAll('RoleBtn > FuncBtn')].map(node=>[node.getAttribute('source'),node.querySelectorAll('Group > FuncBtn > FuncBtn[name="저장"]').length]);
+    })()`);
+    assert.deepEqual(structure,[['original',1],[null,0],[null,1]]);
+    assert.equal(await fs.readFile(path.join(directory,'template.xml'),'utf8'),template);
+  }));
+
+test('an open eight-button draft saves formatted template content after refreshing the XML writer', browserOptions, () =>
+  withEditorBrowser(async ({evaluate,directory}) => {
+    const children = Array.from({length:7},(_,i)=>'      <FuncBtn name="항목 '+(i+1)+'"/>');
+    const button = ['<FuncBtn name="서식">','    <!-- keep -->','    <?display compact?>',
+      '    <Label xml:space="preserve">  앞 &amp; <![CDATA[<뒤>]]>  </Label>',...children,'  </FuncBtn>'].join('\r\n');
+    const template = '<Service><User><RoleBtn name="문서">'+button+'</RoleBtn></User></Service>';
+    const user = "\uFEFF<?xml version='1.0'?>\r\n<Service>\r\n  <!-- original -->\r\n  <userservice id='1' name='작업'><RoleBtn name='문서'></RoleBtn></userservice>\r\n</Service>\r\n";
+    const userFile = path.join(directory,'UserSKP.xml');
+    await fs.writeFile(userFile,user);
+    await fs.writeFile(path.join(directory,'template.xml'),template);
+    await fs.writeFile(path.join(directory,'Service.xml'),'<Service/>');
+    const click = selector=>evaluate(`document.querySelector('${selector}').click()`);
+    await click('#openUserSkp');
+    await waitFor(()=>evaluate("!!document.querySelector('.skp-template-toggle') && document.getElementById('skpEditor').getAttribute('aria-busy')==='false'"),'load formatted template');
+    await click('.skp-group-select'); await click('.skp-template-heading .skp-template-check');
+    await click('#skpTemplateCopy');
+    const oldWriter = await evaluate(`(async()=>{
+      const prior=XmlPreserve, pane=document.getElementById('userSkpView');
+      await import('/app.js');
+      return prior!==XmlPreserve && pane===document.getElementById('userSkpView') &&
+        document.getElementById('skpStatus').textContent==='변경 8건' && !document.getElementById('skpUndo').disabled;
+    })()`);
+    assert(oldWriter,'Refreshing the writer keeps the existing draft and undo state');
+    assert.equal(await fs.readFile(userFile,'utf8'),user);
+    await click('#skpSave');
+    await waitFor(()=>evaluate("document.getElementById('skpNotice').textContent.includes('저장하고 다시 읽었습니다')"),'save indented subtree');
+    const saved = await fs.readFile(userFile,'utf8');
+    const start = user.indexOf('</RoleBtn>');
+    assert(saved.startsWith(user.slice(0,start)) && saved.endsWith(user.slice(start)));
+    const identical = await evaluate(`(() => {
+      const parser=new DOMParser();
+      const actual=parser.parseFromString(${JSON.stringify(saved)},'application/xml').querySelector('RoleBtn');
+      const expected=parser.parseFromString(${JSON.stringify(button)},'application/xml').documentElement;
+      return actual.children.length===1 && actual.firstElementChild.isEqualNode(expected);
+    })()`);
+    assert(identical,'Copied elements, whitespace, text, CDATA, comments and instructions round-trip');
+    assert.equal(await fs.readFile(path.join(directory,'template.xml'),'utf8'),template);
+  }));
+
 test('UserSKP modeless template check compares role and function names without changing files', browserOptions, () =>
   withEditorBrowser(async ({evaluate,page,directory,origin}) => {
     const files = {
@@ -541,7 +769,7 @@ async function verifyTemplateTransfer(evaluate,directory) {
     return open;
   })`);
   const find = value => evaluate(`(() => {const el=document.getElementById('skpTemplateSearch'); el.value='${value}'; el.dispatchEvent(new Event('input'));})()`);
-  const additions = () => evaluate("[...document.querySelectorAll('#skpTree .skp-group')].map(group=>[...group.querySelectorAll('.skp-dirty')].map(el=>el.firstChild.textContent))");
+  const additions = () => evaluate("[...document.querySelectorAll('#skpTree .skp-group')].map(group=>[...group.querySelectorAll('.skp-dirty .skp-button-name')].map(el=>el.textContent))");
   const disabled = () => evaluate("document.getElementById('skpTemplateCopy').disabled");
   assert.deepEqual(await states(),[false,false]);
   assert(await evaluate(`[...document.querySelectorAll('#skpTemplateTree .skp-template-heading, #skpTemplateTree .skp-line')]
@@ -558,9 +786,9 @@ async function verifyTemplateTransfer(evaluate,directory) {
   assert(await evaluate("document.querySelectorAll('.skp-template-items .skp-template-check').length===3 && !document.querySelector('.skp-template-check:disabled')"));
   await click('#skpAvailable'); assert.deepEqual(await states(),[false,false]);
   await click('.skp-template-heading .skp-template-check');
-  assert.deepEqual(await states(),[true,false]);
+  assert.deepEqual(await states(),[false,false]);
   assert(await evaluate("document.querySelectorAll('.skp-template-items .skp-template-check:checked').length===2 && !document.querySelector('.skp-template-check:disabled:checked')"));
-  await click('#skpTemplateClear'); await click('.skp-template-toggle');
+  await click('#skpTemplateClear');
   await click('#skpTemplateFold'); assert.deepEqual(await states(),[true,true]);
   await click('#skpTemplateFold'); assert.deepEqual(await states(),[false,false]);
   await click('.skp-template-toggle'); assert.deepEqual(await states(),[true,false]);
@@ -694,10 +922,8 @@ async function verifyDisplayPreferences(evaluate,directory,page) {
   await fs.writeFile(template,templateText);
   const click = (selector,index=0) => evaluate(`document.querySelectorAll('${selector}')[${index}].click()`);
   const ready = () => evaluate("document.getElementById('skpEditor').getAttribute('aria-busy')==='false'");
-  const badges = () => evaluate("[...document.querySelectorAll('.skp-group-select')].map(el=>!!el.querySelector('.skp-display-target'))");
   const enabled = () => evaluate("!document.getElementById('skpTemplateCopy').disabled");
   await click('#skpReload'); await waitFor(ready,'load display preferences');
-  assert.deepEqual(await badges(),[true,true,true,false]);
   await click('#skpTemplateFold');
   const leaf = '.skp-template-items .skp-template-check';
   await click(leaf);
@@ -716,7 +942,6 @@ async function verifyDisplayPreferences(evaluate,directory,page) {
   assert.equal(await fs.readFile(user,'utf8'),xml([]));
   await click('#skpSave'); await waitFor(ready,'save three display groups');
   assert.equal(await fs.readFile(user,'utf8'),xml([basic,basic,basic+display]));
-  assert.deepEqual(await badges(),[true,true,true,false]);
   await click('.skp-group-select',2);
   assert(await evaluate("!document.getElementById('skpRename').disabled"));
   await click(leaf);
@@ -907,7 +1132,7 @@ async function verifyMixedServiceDeletion(evaluate,directory) {
   const ready = () => evaluate("document.getElementById('skpEditor').getAttribute('aria-busy')==='false'");
   const summary = () => evaluate("document.getElementById('skpRemoveSummary').textContent");
   const enabled = () => evaluate("!document.getElementById('skpRemoveSelected').disabled");
-  const groups = '.skp-group-select', roles = '.skp-role-select', leaves = '#skpTree .skp-line span:first-child';
+  const groups = '.skp-group-select', roles = '.skp-role-select', leaves = '#skpTree .skp-button-name';
   const groupCheck = '#skpTree .skp-group-head .skp-remove-check', leafCheck = '#skpTree .skp-line .skp-remove-check';
   await click('#skpReload'); await waitFor(ready,'load mixed deletion fixture');
   await click('#skpFold');
@@ -1100,7 +1325,7 @@ async function verifyUserSkp(evaluate,directory) {
     '  <userservice id="19" name="메모장"><RoleBtn name="전시설정"/><RoleBtn name="기본"><FuncBtn name="전시화면저장좌" visible="X" /></RoleBtn></userservice>\r\n</Service>';
   const idle = () => evaluate("document.getElementById('skpEditor').getAttribute('aria-busy')==='false'");
   const click = id => evaluate(`document.getElementById('${id}').click()`);
-  const visibleRows = () => evaluate("[...document.querySelectorAll('#skpTree .skp-line')].filter(r=>r.getClientRects().length).map(r=>r.firstElementChild.textContent)");
+  const visibleRows = () => evaluate("[...document.querySelectorAll('#skpTree .skp-button-name')].filter(el=>el.getClientRects().length).map(el=>el.textContent)");
   await waitFor(idle,'missing UserSKP');
   assert(await evaluate("document.getElementById('skpNotice').textContent.includes('UserSKP.xml')"));
   const template = '<Service><User><RoleBtn name="기본"><FuncBtn name="전시화면저장좌" visible="O"/><FuncBtn name="로그인화면전시위치1" visible="X" pos="2"/></RoleBtn><RoleBtn name="전시설정"><FuncBtn name="전시기밝기_BMP" pos="1"/></RoleBtn></User></Service>';
@@ -1166,10 +1391,11 @@ async function verifyUserSkp(evaluate,directory) {
   assert.equal(await evaluate("document.getElementById('skpService').value"),'1');
   await evaluate("document.querySelector('.skp-role-select').click()");
   assert.deepEqual(await selection(),['전시설정','메모장','19']);
-  await evaluate("document.querySelectorAll('.skp-role-toggle')[1].click()");
   assert.deepEqual(await visibleRows(),[]);
   assert.deepEqual(await selection(),['전시설정','메모장','19']);
   await evaluate("document.querySelectorAll('.skp-role-select')[1].click()");
+  assert.deepEqual(await visibleRows(),[]);
+  await evaluate("document.querySelectorAll('.skp-role-toggle')[1].click()");
   assert.deepEqual(await visibleRows(),['전시화면저장좌']);
   assert.deepEqual(await selection(),['기본','메모장','19']);
   assert(await evaluate("document.querySelector('.skp-role-select[aria-pressed=true] .skp-check').getClientRects().length===1"));

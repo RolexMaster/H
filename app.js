@@ -85,9 +85,11 @@
     };
     function newElement(element, style, indent) {
       if (byElement.has(element)) fail();
-      const attrs = [...element.attributes].map(attr => ` ${attr.name}=${style.quote}${escapeValue(attr.value,style.quote)}${style.quote}`).join('');
+      // Imported subtrees can include indentation, mixed text, comments, CDATA and processing instructions.
+      // Preserve their node order and whitespace instead of inserting our own indentation between them.
       const children = [...element.childNodes];
-      if (children.some(child => child.nodeType !== 1)) fail();
+      if (children.some(child => child.nodeType !== 1)) return new XMLSerializer().serializeToString(element);
+      const attrs = [...element.attributes].map(attr => ` ${attr.name}=${style.quote}${escapeValue(attr.value,style.quote)}${style.quote}`).join('');
       if (!children.length) return `<${element.tagName}${attrs}${style.close}`;
       const body = children.map(child => newElement(child,style,indent + style.step));
       return `<${element.tagName}${attrs}>` + (style.multiline ? newline + indent + style.step + body.join(newline + indent + style.step) + newline + indent : body.join('')) + `</${element.tagName}>`;
@@ -191,7 +193,9 @@
 
 (() => {
   'use strict';
-  if (!document.getElementById("editorView")) return;
+  // Loading app.js as a module refreshes the shared XML functions in a tab with an unsaved draft.
+  // Only the page's classic script should initialize the editor and register UI handlers.
+  if (!globalThis.document?.currentScript || !document.getElementById("editorView")) return;
   const {fetchLocalEntries,localFile,serializeFile} = XmlFiles;
   const $ = id => document.getElementById(id);
   const ui = Object.fromEntries(['message','undo','redo','download','attributesView','expand','collapse','addRole','addFunction','deleteButtons','layoutDelete','layoutPanel','layoutPagePath','layoutDepth','layoutButtonPath','layoutButtonDepth','targetPathForm','targetPathInput','targetPageOptions','applyTargetPath','clearTargetPath','previewTargetPath','targetPathStatus','roleLayout','functionLayout','layoutRoleName','layoutUp','layoutDown','layoutBreadcrumb','addDialog','addForm','addTitle','addDescription','cancelAdd','cancelAddBottom','newName','newPos','newVisible','addError','changedOnly','selectionInfo','bulkValue','apply','remove','copy','paste','empty','grid','head','body','status'].map(id => [id, $(id)]));
@@ -1377,6 +1381,7 @@
 
 (() => {
   'use strict';
+  if (!globalThis.document?.currentScript) return;
   const container = document.querySelector('.editor-split');
   if (!container) return;
   const splitter = document.getElementById('workspaceSplitter');

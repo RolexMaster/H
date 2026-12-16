@@ -250,9 +250,9 @@ td[data-attr="targetPath"]{min-width:112px;max-width:112px;width:112px}
 .skp-template-heading{gap:0;padding:0 18px 0 0;background:#eef3ff;color:#314b91;border-bottom-color:#dce5f2}
 .skp-template-heading:hover{background:#e2ebff}
 #skpTemplateTree small{font-size:12px;font-weight:400;color:#63738b;white-space:nowrap}
-#skpTemplateTree .skp-line{padding:0 18px;min-height:40px}
+#skpTemplateTree .skp-line{padding:0 18px;min-height:40px;padding-inline-start:min(calc(12px + var(--skp-depth,0) * 18px),25%)}
 #skpTemplateTree .skp-line>span{padding-block:7px}
-#skpTemplateTree .skp-template-select,#skpTemplateTree .skp-template-toggle{border:0;background:transparent;min-height:40px;padding:0;font:inherit;color:inherit;border-radius:0}
+#skpTemplateTree .skp-template-select,#skpTemplateTree .skp-tree-toggle{border:0;background:transparent;min-height:40px;padding:0;font:inherit;color:inherit;border-radius:0}
 #skpTemplateTree .skp-template-select{display:flex;align-items:center;gap:10px;flex:1;min-width:0;overflow-wrap:anywhere;text-align:left;padding:6px 10px 6px 0}
 #skpTemplateTree .skp-template-heading .skp-template-select{min-height:44px;font-weight:600;font-size:15px}
 #skpTemplateTree :is(.skp-template-heading,.skp-line):has([aria-pressed=true]){background:#2e51bd;color:white}
@@ -271,12 +271,13 @@ td[data-attr="targetPath"]{min-width:112px;max-width:112px;width:112px}
 .skp-import:disabled{border:0;background:transparent;opacity:1;color:#7b8aa0}
 #skpTemplateTree [draggable=true]{cursor:grab;user-select:none}
 #skpTemplateTree [draggable=true]:active{cursor:grabbing}
-#skpTemplateTree .skp-line::before{content:"";flex:none;width:10px;height:16px}
+#skpTemplateTree .skp-line::before{content:"";flex:none;width:10px;height:16px;margin-inline:7px}
+#skpTemplateTree .skp-line:has(> .skp-tree-toggle)::before{display:none}
+#skpTemplateTree .skp-line > .skp-tree-toggle{width:24px}
 #skpTemplateTree .skp-line[draggable=true]::before{background:radial-gradient(circle,#8699bd 1.2px,transparent 1.4px) 0 0/5px 5px}
 #skpEditor.skp-dragging .skp-scroll{outline:2px dashed #91a8ef;outline-offset:-3px}
 #skpTree.skp-drop,#skpTree .skp-drop{outline:3px solid #318364;outline-offset:-3px}
 #skpTree small{font-size:12px;font-weight:400;color:#63738b;white-space:nowrap}
-#skpTree .skp-tree-caption small.skp-display-target{font-weight:600;color:#14604f;background:#e2f6ef;border:1px solid #c4e9dc;border-radius:5px;padding:2px 6px}
 #skpTree .skp-tree-head{display:flex;align-items:stretch;background:#f3f6fb;color:#283f64;border-bottom:1px solid #dce5f2}
 #skpTree .skp-group-head{background:#eef3ff;color:#314b91;font-weight:600}
 #skpTree .skp-tree-head:hover{background:#e2ebff}
@@ -290,18 +291,22 @@ td[data-attr="targetPath"]{min-width:112px;max-width:112px;width:112px}
 #skpTree .skp-tree-caption{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;min-width:0}
 #skpTree .skp-tree-head:has([aria-pressed=true]){background:#2e51bd;border-color:#294bb4;color:white}
 #skpTree .skp-tree-head:has([aria-pressed=true]) small{color:#e3ebff}
-#skpTree .skp-tree-head:has([aria-pressed=true]) .skp-display-target{color:#14604f}
 #skpTree .skp-tree-head button:focus-visible{outline-offset:-4px;outline:2px solid currentColor}
 #skpTree .skp-check{display:none}
 #skpTree [aria-pressed=true] .skp-check{display:inline-block;margin-left:auto;font-size:12px;font-weight:600;white-space:nowrap;color:#1b409f;background:white;border-radius:5px;padding:3px 8px}
 #skpTree .skp-group .skp-role-head{padding-left:10px}
-#skpTree .skp-group .skp-line,#skpTree .skp-group .skp-aggregate{padding-left:49px}
+#skpTree .skp-group{--skp-button-inset:18px}
+#skpTree .skp-group .skp-aggregate{padding-left:49px}
+#skpTree .skp-line{padding-inline-start:calc(var(--skp-button-inset,8px) + var(--skp-depth,0) * clamp(10px,2vw,18px))}
+#skpTree .skp-line > .skp-button-toggle{width:24px;min-height:32px;padding:0;border:0;background:transparent;color:inherit}
+#skpTree .skp-line:not(:has(> .skp-button-toggle))::before{content:"";flex:0 0 24px}
+#skpTree .skp-button-label{display:flex;align-items:center;flex:1;min-width:0;gap:8px;overflow-wrap:anywhere}
 #skpTree .skp-remove-check{align-self:center;flex:none;width:16px;height:16px;margin:0;accent-color:#bc3025;cursor:pointer}
 #skpTree .skp-tree-head .skp-remove-check{margin-right:10px}
-#skpTree label.skp-line{cursor:pointer}
+#skpTree label.skp-button-label{cursor:pointer}
 #skpTree .skp-line .skp-remove-check{order:-1}
 #skpTree :is(.skp-line,.skp-tree-head):has(.skp-remove-check:checked):not(:has([aria-pressed=true])){background:#fff1ee;box-shadow:inset 3px 0 #c6382c;color:#9c251a}
-#skpTree .skp-tree-head:has(.skp-remove-check:checked):not(:has([aria-pressed=true])) small:not(.skp-display-target){color:#9c251a}
+#skpTree .skp-tree-head:has(.skp-remove-check:checked):not(:has([aria-pressed=true])) small{color:#9c251a}
 .skp-aggregate{font-size:13px;padding:10px 16px 10px 39px;background:#fafbfc;color:#66758b;border-bottom:1px solid #edf0f6}
 .skp-empty{padding:45px 18px;text-align:center;color:#62738b}
 .skp-foot,.catalog-bottom{justify-content:space-between;min-height:33px;gap:4px 10px;flex:none;font-size:12px;padding:5px 12px;background:#fafbfd;border-top:1px solid #e9eef4;flex-wrap:wrap}
