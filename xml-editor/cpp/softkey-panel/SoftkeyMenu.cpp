@@ -95,26 +95,22 @@ bool SoftkeyMenu::LoadDocuments(const char* templatePath, const char* userSkpPat
     return true;
 }
 
-std::vector<ServiceButtonVisibility> SoftkeyMenu::CollectVisibilityButtons(const Document& document, NodeId role)
+std::vector<SoftkeyMenu::ServiceButton> SoftkeyMenu::CollectVisibilityButtons(const Document& document, NodeId role)
 {
-    std::vector<ServiceButtonVisibility> result;
+    std::vector<ServiceButton> result;
     std::function<void(NodeId, std::size_t)> visit = [&](NodeId id, std::size_t parent) {
         const auto& node = *document.Get(id);
         if (node.tag == "RoleBtn" && id != role) return;
         if (id == role || node.tag == "FuncBtn")
         {
-            ServiceButtonVisibility button;
+            ServiceButton button;
             if (parent != NoNode)
             {
                 button.parentButton = result[parent].node;
                 button.namePath = result[parent].namePath;
-                button.path = result[parent].path;
             }
             button.node = id;
-            button.tag = node.tag;
             button.namePath.push_back(node.Attribute("name"));
-            button.path.push_back(ParsePosition(node.Attribute("pos"),
-                id == role ? (std::numeric_limits<int>::max)() : 49));
             parent = result.size();
             result.push_back(std::move(button));
         }
@@ -145,7 +141,7 @@ bool SoftkeyMenu::BuildServiceVisibilityIndex(std::string& error)
                 if (std::none_of(names.begin(), names.end(), [](const std::string& name) { return name.empty(); }))
                 {
                     byPath[names].push_back(index);
-                    if (button.tag == "FuncBtn") byRoleAndName[{role, names.back()}].push_back(index);
+                    if (button.node != role) byRoleAndName[{role, names.back()}].push_back(index);
                 }
                 visibilityButtons_.push_back(std::move(button));
             }
@@ -224,15 +220,17 @@ bool SoftkeyMenu::BuildServiceVisibilityIndex(std::string& error)
     return true;
 }
 
-VisibilityPreview SoftkeyMenu::BuildServiceVisibilityPreview(const std::vector<int>& serviceIds) const
+bool SoftkeyMenu::ApplyServiceVisibility(const std::vector<int>& serviceIds,
+                                         ServiceVisibilityDiagnostics* diagnostics)
 {
-    VisibilityPreview result;
+    ServiceVisibilityDiagnostics result;
     if (userSkp_.Root() == NoNode)
     {
-        result.error = "Load template.xml and UserSKP.xml together before building a visibility preview.";
-        return result;
+        result.error = "Load template.xml and UserSKP.xml together before applying service visibility.";
+        if (diagnostics) *diagnostics = std::move(result);
+        return false;
     }
-    result.buttons = visibilityButtons_;
+    std::vector<char> visible(navigator_.Xml().Size(), 'X');
     std::set<int> seen;
     for (const int id : serviceIds)
     {
@@ -243,10 +241,19 @@ VisibilityPreview SoftkeyMenu::BuildServiceVisibilityPreview(const std::vector<i
             result.missingServiceIds.push_back(id);
             continue;
         }
-        for (const auto index : found->second.matchedButtons) result.buttons[index].visible = "O";
+        for (const auto index : found->second.matchedButtons) visible[visibilityButtons_[index].node] = 'O';
         result.issues.insert(result.issues.end(), found->second.issues.begin(), found->second.issues.end());
     }
-    return result;
+    const bool success = result.ok();
+    if (diagnostics) *diagnostics = std::move(result);
+    if (success) appliedVisibility_ = std::move(visible);
+    return success;
+}
+
+std::string SoftkeyMenu::EffectiveVisibility(NodeId node) const
+{
+    return appliedVisibility_.empty() ? navigator_.Xml().Get(node)->Attribute("visible")
+                                     : std::string(1, appliedVisibility_[node]);
 }
 
 bool SoftkeyMenu::ParseTargetPath(const std::string& text, std::vector<int>& path)
@@ -397,7 +404,7 @@ FuncBtnInfo SoftkeyMenu::MakeFuncBtnInfo(NodeId id, int rolePos, std::size_t dep
     info.depth = depth;
     info.name = node.Label();
     info.cmdId = node.Attribute("cmdId");
-    info.visible = node.Attribute("visible");
+    info.visible = EffectiveVisibility(id);
     info.popupBtn = node.Attribute("popupBtn");
     info.pwrCtl = node.Attribute("pwrCtl");
     info.sliderBtn = node.Attribute("sliderBtn");
@@ -406,6 +413,7 @@ FuncBtnInfo SoftkeyMenu::MakeFuncBtnInfo(NodeId id, int rolePos, std::size_t dep
     info.backBtn = node.Attribute("backBtn");
     info.targetPath = node.Attribute("targetPath");
     info.attributes = node.attributes;
+    if (!appliedVisibility_.empty()) info.attributes["visible"] = info.visible;
     info.selected = id == selected;
     info.hasChildren = HasFunctionChildren(id);
     info.duplicatePos = duplicatePos;
@@ -478,7 +486,7 @@ std::vector<RoleBtnInfo> SoftkeyMenu::GetRoleBtnInfo() const
         info.pos = pos;
         info.name = node.Label();
         info.cmdId = node.Attribute("cmdId");
-        info.visible = node.Attribute("visible");
+        info.visible = EffectiveVisibility(id);
         info.popupBtn = node.Attribute("popupBtn");
         info.pwrCtl = node.Attribute("pwrCtl");
         info.sliderBtn = node.Attribute("sliderBtn");
@@ -486,6 +494,7 @@ std::vector<RoleBtnInfo> SoftkeyMenu::GetRoleBtnInfo() const
         info.pressed = node.Attribute("pressed");
         info.backBtn = node.Attribute("backBtn");
         info.attributes = node.attributes;
+        if (!appliedVisibility_.empty()) info.attributes["visible"] = info.visible;
         info.selected = id == currentRole;
         for (const auto child : node.children)
             if (document.Get(child)->tag == "FuncBtn") { info.hasChildren = true; break; }

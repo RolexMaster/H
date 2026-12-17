@@ -15,6 +15,8 @@ enum class NavigateResult
 // An independent value snapshot. Strings use Windows ANSI (CP_ACP, e.g. CP949),
 // without conversion to bool/int; an absent attribute is empty. attributes retains all
 // attributes, including unknown ones and the distinction between absent/empty.
+// After ApplyServiceVisibility(), visible and attributes["visible"] both contain
+// the applied O/X value. Fetch new snapshots after changing the service selection.
 struct FuncBtnInfo
 {
     int rolePos = 0;
@@ -67,16 +69,6 @@ struct MenuPageInfo
     std::vector<FuncBtnInfo> buttons; // Numeric pos order; use pos - 1 for a UI slot.
 };
 
-struct ServiceButtonVisibility
-{
-    NodeId node = NoNode;         // Template element ID for this loaded document.
-    NodeId parentButton = NoNode; // Template RoleBtn/FuncBtn parent, through wrappers.
-    std::string tag;
-    std::vector<std::string> namePath; // Role name, then function names.
-    std::vector<int> path;             // Matching pos values; 0 means invalid/missing.
-    std::string visible = "X";
-};
-
 enum class VisibilityIssueKind { MissingName, NoMatch, Ambiguous };
 
 struct ServiceVisibilityIssue
@@ -88,12 +80,11 @@ struct ServiceVisibilityIssue
     std::vector<NodeId> candidates; // Template element IDs when ambiguous.
 };
 
-struct VisibilityPreview
+struct ServiceVisibilityDiagnostics
 {
-    std::vector<ServiceButtonVisibility> buttons; // Template XML order, roles included.
     std::vector<int> missingServiceIds;
     std::vector<ServiceVisibilityIssue> issues;
-    std::string error; // A paired load is required before calculating a preview.
+    std::string error; // A paired load is required before applying service visibility.
     bool ok() const { return error.empty() && missingServiceIds.empty() && issues.empty(); }
 };
 
@@ -122,14 +113,19 @@ public:
     // load. Root() is NoNode before a paired load and after a single-file load.
     const Document& GetUserSkpDocument() const { return userSkp_; }
 
-    // Independent O/X snapshot for the union of integer service IDs.
-    // Empty selection produces all X. Duplicate IDs are processed once.
+    // Apply the union of integer service IDs to all role/function info getters,
+    // including attributes["visible"]. Empty selection applies all X; duplicate
+    // IDs are processed once. Each success replaces the previous selection.
     // Names match exactly, including case and whitespace. A direct UserSKP function
     // may omit ancestors only when its name is unique within its matched role.
     // Only explicitly matched buttons receive O; descendants/ancestors are not
-    // implicitly enabled. Read issues before using a partial result.
-    // Indexes are built on paired load. This call does not change XML or navigation.
-    VisibilityPreview BuildServiceVisibilityPreview(const std::vector<int>& serviceIds) const;
+    // implicitly enabled. False means nothing was applied (missing service,
+    // unmatched/ambiguous name, or no paired load). Optional diagnostics are
+    // replaced on every call. XML files and navigation state are unchanged.
+    // Successful LoadXml restores original XML visibility; failed loads preserve
+    // applied visibility. Re-query existing value snapshots after a successful apply.
+    bool ApplyServiceVisibility(const std::vector<int>& serviceIds,
+                                ServiceVisibilityDiagnostics* diagnostics = nullptr);
 
     // Open the role's first depth and clear any function selection.
     // Reopening the current role also resets its depth. Failure changes nothing.
@@ -208,6 +204,12 @@ public:
     int FindPageIndex(const std::vector<int>& path) const;
 
 private:
+    struct ServiceButton
+    {
+        NodeId node = NoNode;
+        NodeId parentButton = NoNode;
+        std::vector<std::string> namePath;
+    };
     struct PageLocation
     {
         NodeId parent = NoNode;
@@ -220,7 +222,8 @@ private:
     bool BuildNavigationIndex(std::string& error);
     bool LoadDocuments(const char* templatePath, const char* userSkpPath);
     bool BuildServiceVisibilityIndex(std::string& error);
-    static std::vector<ServiceButtonVisibility> CollectVisibilityButtons(const Document& document, NodeId role);
+    static std::vector<ServiceButton> CollectVisibilityButtons(const Document& document, NodeId role);
+    std::string EffectiveVisibility(NodeId node) const;
     static bool ParseTargetPath(const std::string& text, std::vector<int>& path);
 
     // Called only by NavigateTo() when the destination has a true backBtn.
@@ -243,8 +246,9 @@ private:
         std::vector<std::size_t> matchedButtons;
         std::vector<ServiceVisibilityIssue> issues;
     };
-    std::vector<ServiceButtonVisibility> visibilityButtons_;
+    std::vector<ServiceButton> visibilityButtons_;
     std::map<int, ServiceVisibilityIndex> serviceVisibility_;
+    std::vector<char> appliedVisibility_; // NodeId-indexed O/X; empty = original XML.
     std::vector<PageLocation> pages_;
     std::map<std::vector<int>, int> pageIndices_;
     std::vector<NodeId> targetPages_; // Indexed by source NodeId, resolved once on load.

@@ -32,17 +32,23 @@ int main(int argc, char* argv[])
                     return 2;
                 }
             }
-            const auto preview = menu.BuildServiceVisibilityPreview(serviceIds);
-            for (const auto& button : preview.buttons)
+            softkey::ServiceVisibilityDiagnostics diagnostics;
+            if (!menu.ApplyServiceVisibility(serviceIds, &diagnostics))
             {
-                std::printf("%s ", button.visible.c_str());
-                for (std::size_t i = 0; i < button.namePath.size(); ++i)
-                    std::printf("%s%s", i ? " / " : "", button.namePath[i].c_str());
-                std::printf("\n");
+                std::fprintf(stderr, "Visibility not applied: %s\nUnknown services: %zu, unmatched/ambiguous buttons: %zu\n",
+                             diagnostics.error.c_str(), diagnostics.missingServiceIds.size(), diagnostics.issues.size());
+                return 1;
             }
-            std::printf("Unknown services: %zu, unmatched/ambiguous buttons: %zu\n",
-                        preview.missingServiceIds.size(), preview.issues.size());
-            return preview.ok() ? 0 : 1;
+            for (const auto& role : menu.GetRoleBtnInfo())
+                std::printf("%s %d %s\n", role.visible.c_str(), role.pos, role.name.c_str());
+            for (const auto& page : menu.GetAllPageInfo())
+                for (const auto& button : page.buttons)
+                {
+                    std::printf("%s ", button.visible.c_str());
+                    for (const auto pos : page.path) std::printf("%d/", pos);
+                    std::printf("%d %s\n", button.pos, button.name.c_str());
+                }
+            return 0;
         }
         return 0;
     }

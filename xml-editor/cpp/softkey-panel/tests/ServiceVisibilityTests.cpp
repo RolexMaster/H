@@ -13,13 +13,43 @@ static void Write(const char* name, const char* contents)
     assert(stream.good());
 }
 
-static std::string Visible(const VisibilityPreview& preview, std::initializer_list<const char*> path)
+static std::string Visible(const SoftkeyMenu& menu, const std::vector<int>& path)
 {
-    std::vector<std::string> names(path.begin(), path.end());
-    const auto found = std::find_if(preview.buttons.begin(), preview.buttons.end(),
-        [&](const ServiceButtonVisibility& button) { return button.namePath == names; });
-    assert(found != preview.buttons.end());
-    return found->visible;
+    if (path.size() == 1)
+    {
+        RoleBtnInfo info;
+        assert(menu.GetRoleBtnInfo(path.front(), info));
+        assert(info.attributes.at("visible") == info.visible);
+        return info.visible;
+    }
+    FuncBtnInfo info;
+    assert(menu.GetFuncBtnInfoByPath(path, info));
+    assert(info.attributes.at("visible") == info.visible);
+    return info.visible;
+}
+
+using Snapshot = std::map<std::vector<int>, std::vector<Attributes>>;
+static Snapshot Capture(const SoftkeyMenu& menu)
+{
+    Snapshot result;
+    for (const auto& role : menu.GetRoleBtnInfo())
+        result[{role.pos}].push_back(role.attributes);
+    for (const auto& page : menu.GetAllPageInfo())
+        for (const auto& button : page.buttons)
+        {
+            auto path = page.path;
+            path.push_back(button.pos);
+            const auto attribute = button.attributes.find("visible");
+            assert(attribute == button.attributes.end() ? button.visible.empty() : attribute->second == button.visible);
+            result[path].push_back(button.attributes);
+        }
+    return result;
+}
+
+static void AssertAllOff(const SoftkeyMenu& menu)
+{
+    for (const auto& entry : Capture(menu))
+        for (const auto& attributes : entry.second) assert(attributes.at("visible") == "X");
 }
 
 int main()
@@ -27,15 +57,18 @@ int main()
     // Run in a temporary working directory: these fixtures are created in cwd.
     Write("template.xml", R"xml(<Service><User>
       <RoleBtn name="Documents" pos="1" visible="X">
-        <FuncBtn name="File" pos="1" visible="X">
+        <FuncBtn name="File" pos="1" visible="X" cmdId="9" custom="retained">
           <FuncBtn name="Open" pos="1" visible="X"/>
           <FuncBtn name="Save" pos="2" visible="O"/>
           <FuncBtn name="Deep" pos="3"><FuncBtn name="End" pos="1"/></FuncBtn>
+          <FuncBtn name="Back" pos="48" backBtn="O"/>
+          <FuncBtn name="Link" pos="49" targetPath="2"/>
         </FuncBtn>
         <FuncBtn name="Tools" pos="2"><FuncBtn name="Open" pos="1"/></FuncBtn>
         <FuncBtn name="Unique" pos="3"><FuncBtn name="Child" pos="1"/></FuncBtn>
         <FuncBtn name="Wrapped" pos="4"><Group><FuncBtn name="Inner" pos="1"/></Group></FuncBtn>
         <FuncBtn name="Repeated" pos="5"/><FuncBtn name="Repeated" pos="6"/>
+        <FuncBtn name="DuplicateA" pos="7"/><FuncBtn name="DuplicateB" pos="7"/>
       </RoleBtn>
       <RoleBtn name="Other" pos="2"><FuncBtn name="OnlyOther" pos="1"/></RoleBtn>
       <RoleBtn name="SameRole" pos="3"/><RoleBtn name="SameRole" pos="4"/>
@@ -56,86 +89,119 @@ int main()
         <FuncBtn name="Unique " />
       </RoleBtn><RoleBtn name="SameRole"><FuncBtn name="Child"/></RoleBtn></userservice>
       <userservice id="40"><RoleBtn name="Documents"><FuncBtn name="Child"/></RoleBtn></userservice>
+      <userservice id="60"><RoleBtn name="Documents"><FuncBtn name="DuplicateA"/></RoleBtn></userservice>
       <userservice id="50"/><userservice id="0"/><userservice id="2147483647"/>
     </Service>)xml");
     SoftkeyMenu menu;
-    assert(!menu.BuildServiceVisibilityPreview({10}).ok());
+    ServiceVisibilityDiagnostics diagnostics;
+    assert(!menu.ApplyServiceVisibility({10}, &diagnostics) && !diagnostics.error.empty());
     assert(menu.LoadXml("template.xml", "users.xml"));
-    const auto allOff = menu.BuildServiceVisibilityPreview({});
-    assert(allOff.ok() && !allOff.buttons.empty());
-    for (const auto& button : allOff.buttons) assert(button.visible == "X");
+    const auto original = Capture(menu);
+    const auto pages = menu.GetAllPageInfo();
+    assert(Visible(menu, {1,1,2}) == "O");
+    assert(!menu.ApplyServiceVisibility({10, 90}) && Capture(menu) == original);
+    assert(menu.ApplyServiceVisibility({}, &diagnostics) && diagnostics.ok());
+    AssertAllOff(menu);
 
-    const auto ten = menu.BuildServiceVisibilityPreview({10, 10});
-    assert(ten.ok());
-    assert(Visible(ten, {"Documents", "File", "Open"}) == "O");
-    assert(Visible(ten, {"Documents", "File", "Save"}) == "X");
-    assert(Visible(ten, {"Documents", "Tools", "Open"}) == "X");
-    assert(Visible(ten, {"Documents", "Unique", "Child"}) == "X");
-    const auto both = menu.BuildServiceVisibilityPreview({10, 20});
-    assert(both.ok() && Visible(both, {"Documents", "File", "Save"}) == "O");
-    assert(Visible(both, {"Documents", "Wrapped", "Inner"}) == "O");
-    const auto twenty = menu.BuildServiceVisibilityPreview({20});
-    assert(twenty.ok() && Visible(twenty, {"Documents", "File", "Open"}) == "X");
-    assert(Visible(twenty, {"Documents", "File"}) == "X");
-    assert(Visible(twenty, {"Documents", "Unique", "Child"}) == "O");
-    assert(Visible(twenty, {"Documents", "File", "Deep", "End"}) == "O");
-    for (const auto& button : twenty.buttons)
-        if (button.namePath == std::vector<std::string>{"Documents", "File", "Deep", "End"})
-        {
-            assert((button.path == std::vector<int>{1,1,3,1}));
-            assert(button.node != NoNode && button.parentButton != NoNode);
-        }
-    const auto detached = menu.BuildServiceVisibilityPreview({40});
-    assert(detached.ok() && Visible(detached, {"Documents", "Unique", "Child"}) == "O");
-    assert(Visible(detached, {"Documents", "Unique"}) == "X");
-    const auto seven = menu.BuildServiceVisibilityPreview({7, 7});
-    assert(seven.ok() && Visible(seven, {"Other"}) == "O");
-    assert(Visible(seven, {"Documents", "File", "Open"}) == "O");
-    assert(menu.BuildServiceVisibilityPreview({0, 2147483647}).ok());
-    const auto missing = menu.BuildServiceVisibilityPreview({404, 404, -1, 8, 10});
-    assert((missing.missingServiceIds == std::vector<int>{404, -1, 8}));
-    assert(Visible(missing, {"Documents", "File", "Open"}) == "O");
-    assert(!missing.ok() && missing.error.empty());
-    assert(menu.BuildServiceVisibilityPreview({50}).ok());
+    assert(menu.ApplyServiceVisibility({10, 10}));
+    assert(Visible(menu, {1}) == "O" && Visible(menu, {2}) == "X");
+    assert(Visible(menu, {1,1}) == "O" && Visible(menu, {1,1,1}) == "O");
+    assert(Visible(menu, {1,1,2}) == "X");
+    assert(Visible(menu, {1,2,1}) == "X" && Visible(menu, {1,3,1}) == "X");
+    const auto ten = Capture(menu);
+    assert(menu.ApplyServiceVisibility({10, 20}));
+    assert(Visible(menu, {1,1,1}) == "O" && Visible(menu, {1,1,2}) == "O");
+    assert(menu.ApplyServiceVisibility({20}));
+    assert(Visible(menu, {1,1,1}) == "X" && Visible(menu, {1,1,2}) == "O");
+    assert(Visible(menu, {1,1}) == "X"); // Omitted ancestors remain X.
+    assert(Visible(menu, {1,3,1}) == "O" && Visible(menu, {1,1,3,1}) == "O");
+    assert(menu.ApplyServiceVisibility({40}));
+    assert(Visible(menu, {1,3,1}) == "O" && Visible(menu, {1,3}) == "X");
+    assert(menu.ApplyServiceVisibility({7, 7}));
+    assert(Visible(menu, {2}) == "O" && Visible(menu, {1,1,1}) == "O");
+    assert(menu.ApplyServiceVisibility({0, 2147483647}));
+    AssertAllOff(menu);
+    assert(menu.ApplyServiceVisibility({50}));
+    AssertAllOff(menu);
 
-    const auto bad = menu.BuildServiceVisibilityPreview({90, 90});
-    assert(!bad.ok() && bad.issues.size() == 9);
-    assert(bad.issues[0].kind == VisibilityIssueKind::Ambiguous && bad.issues[0].candidates.size() == 2);
-    assert(bad.issues[1].kind == VisibilityIssueKind::Ambiguous);
-    assert(bad.issues[2].kind == VisibilityIssueKind::NoMatch);
-    assert(bad.issues[4].kind == VisibilityIssueKind::MissingName);
-    for (const auto& issue : bad.issues) assert(issue.serviceId == 90 && issue.sourceNode != NoNode);
-    for (const auto& button : bad.buttons)
-        if (button.tag == "FuncBtn") assert(button.visible == "X");
+    assert(menu.ApplyServiceVisibility({20}));
+    const auto twenty = Capture(menu);
+    assert(!menu.ApplyServiceVisibility({404, 404, -1, 8, 10}, &diagnostics));
+    assert((diagnostics.missingServiceIds == std::vector<int>{404, -1, 8}));
+    assert(diagnostics.error.empty() && diagnostics.issues.empty());
+    assert(Capture(menu) == twenty); // Never apply the valid subset of a failed call.
+    assert(!menu.ApplyServiceVisibility({10, 90, 90}, &diagnostics));
+    assert(diagnostics.missingServiceIds.empty() && diagnostics.issues.size() == 9);
+    assert(diagnostics.issues[0].kind == VisibilityIssueKind::Ambiguous && diagnostics.issues[0].candidates.size() == 2);
+    assert(diagnostics.issues[1].kind == VisibilityIssueKind::Ambiguous);
+    assert(diagnostics.issues[2].kind == VisibilityIssueKind::NoMatch);
+    assert(diagnostics.issues[4].kind == VisibilityIssueKind::MissingName);
+    for (const auto& issue : diagnostics.issues) assert(issue.serviceId == 90 && issue.sourceNode != NoNode);
+    assert(Capture(menu) == twenty);
+
+    assert(menu.ApplyServiceVisibility({60}, &diagnostics) && diagnostics.ok());
+    const auto duplicates = Capture(menu).at({1,7});
+    assert(duplicates.size() == 2 && duplicates[0].at("visible") == "O" && duplicates[1].at("visible") == "X");
+    FuncBtnInfo unchanged;
+    unchanged.name = "sentinel";
+    assert(!menu.GetFuncBtnInfoByPath({1,7}, unchanged) && unchanged.name == "sentinel");
+
     assert(menu.SetCurPos(1) && menu.NavigateTo(1) == NavigateResult::Entered);
+    assert(menu.NavigateTo(1) == NavigateResult::Leaf);
     const auto cur = menu.GetCurPath();
-    auto changed = menu.BuildServiceVisibilityPreview({10});
-    changed.buttons.clear();
+    assert(menu.ApplyServiceVisibility({10}));
+    assert(Capture(menu) == ten && menu.GetCurPath() == cur && menu.GetCurDepth() == 1);
+    FuncBtnInfo open, save, file;
+    assert(menu.GetCurDepthFuncBtnInfo(1, open) && open.selected && open.visible == "O");
+    assert(menu.GetCurDepthFuncBtnInfo(2, save) && save.visible == "X");
+    assert(menu.GetFuncBtnInfoByPath({1,1}, file) && file.cmdId == "9" && file.attributes.at("custom") == "retained");
+    for (const auto& button : menu.GetCurDepthFuncBtnInfo())
+    {
+        auto path = cur;
+        path.push_back(button.pos);
+        assert(button.visible == Visible(menu, path) && button.attributes.at("visible") == button.visible);
+    }
+    assert(menu.GetPageCount() == pages.size());
+    for (std::size_t i = 0; i < pages.size(); ++i) assert(menu.FindPageIndex(pages[i].path) == static_cast<int>(i));
+    assert(menu.ApplyServiceVisibility({20}));
+    assert(open.visible == "O" && save.visible == "X"); // Previously returned values stay independent.
+    assert(menu.GetCurDepthFuncBtnInfo(1, open) && open.selected && open.visible == "X");
+    assert(menu.GetCurDepthFuncBtnInfo(2, save) && save.visible == "O");
     assert(menu.GetCurPath() == cur);
-    FuncBtnInfo saved;
-    assert(menu.GetFuncBtnInfoByPath({1,1,2}, saved) && saved.visible == "O");
-    assert(menu.BuildServiceVisibilityPreview({10}).buttons.size() == allOff.buttons.size());
+    SoftkeyMenu copy = menu;
+    assert(copy.ApplyServiceVisibility({10}) && Capture(menu) == twenty);
+    assert(menu.NavigateTo(48) == NavigateResult::Back && menu.GetCurDepth() == 0);
+    assert(menu.NavigateTo(1) == NavigateResult::Entered);
+    assert(menu.NavigateTo(49) == NavigateResult::Entered && menu.GetCurPos() == 2);
+    assert(menu.SetCurPos(1) && menu.NavigateTo(1) == NavigateResult::Entered);
+    assert(menu.ApplyServiceVisibility({10}));
 
     Write("broken.xml", "<Service>");
     assert(!menu.LoadXml("template.xml", "broken.xml"));
-    assert(menu.GetCurPath() == cur && menu.BuildServiceVisibilityPreview({10}).ok());
+    assert(menu.GetCurPath() == cur && Capture(menu) == ten);
     for (const std::string invalid : {"", "bad", "-1", "+1", "2147483648", "10x", " 10"})
     {
         const std::string xml = "<Service><userservice id='" + invalid + "'/></Service>";
         Write("invalid-id.xml", xml.c_str());
         assert(!menu.LoadXml("template.xml", "invalid-id.xml"));
-        assert(menu.GetCurPath() == cur && menu.BuildServiceVisibilityPreview({10}).ok());
+        assert(menu.GetCurPath() == cur && Capture(menu) == ten);
     }
     Write("new.xml", "<Service><userservice id='30'><RoleBtn name='Other'/></userservice></Service>");
     assert(menu.LoadXml("template.xml", "new.xml"));
-    assert(menu.GetCurPos() == 0 && !menu.BuildServiceVisibilityPreview({10}).ok());
-    assert(menu.BuildServiceVisibilityPreview({30}).ok());
+    assert(menu.GetCurPos() == 0 && Capture(menu) == original);
+    assert(!menu.ApplyServiceVisibility({10}) && Capture(menu) == original);
+    assert(menu.ApplyServiceVisibility({30}) && Visible(menu, {2}) == "O" && Visible(menu, {1}) == "X");
     char single[] = "template.xml";
     assert(menu.LoadXml(single));
-    assert(!menu.BuildServiceVisibilityPreview({30}).error.empty());
+    assert(Capture(menu) == original);
+    assert(!menu.ApplyServiceVisibility({30}, &diagnostics) && !diagnostics.error.empty());
+    assert(Capture(menu) == original);
     Write("none.xml", "<Service/>");
     assert(menu.LoadXml("template.xml", "none.xml"));
-    assert(menu.BuildServiceVisibilityPreview({}).ok());
-    assert(!menu.BuildServiceVisibilityPreview({10}).ok());
-    std::puts("PASS: integer IDs, ranges, union, paths, nesting, duplicates, diagnostics, state and reload.");
+    assert(menu.ApplyServiceVisibility({}));
+    AssertAllOff(menu);
+    assert(!menu.ApplyServiceVisibility({10}));
+    AssertAllOff(menu);
+    assert(menu.LoadXml("template.xml", "users.xml") && Capture(menu) == original);
+    std::puts("PASS: applied O/X across getters, attributes, integer IDs, atomic failures, snapshots, navigation and reload.");
 }
