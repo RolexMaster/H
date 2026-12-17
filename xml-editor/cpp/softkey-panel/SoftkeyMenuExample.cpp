@@ -4,10 +4,53 @@
 #include "stdafx.h"
 #include "SoftkeyMenu.h"
 #include <cstdio>
+#include <stdexcept>
 
-int main()
+int main(int argc, char* argv[])
 {
     softkey::SoftkeyMenu menu;
+    if (argc >= 3)
+    {
+        if (!menu.LoadXml(argv[1], argv[2])) return 1;
+        std::printf("Loaded XML pair: %zu template roles, %zu UserSKP XML elements.\n",
+                    menu.GetRoleBtnInfo().size(), menu.GetUserSkpDocument().Size());
+        if (argc > 3)
+        {
+            std::vector<int> serviceIds;
+            for (int i = 3; i < argc; ++i)
+            {
+                const std::string text(argv[i]);
+                try
+                {
+                    if (text.empty() || text.find_first_not_of("0123456789") != std::string::npos)
+                        throw std::invalid_argument("service id");
+                    serviceIds.push_back(std::stoi(text));
+                }
+                catch (const std::exception&)
+                {
+                    std::fprintf(stderr, "Invalid service ID: %s (expected 0..INT_MAX)\n", argv[i]);
+                    return 2;
+                }
+            }
+            const auto preview = menu.BuildServiceVisibilityPreview(serviceIds);
+            for (const auto& button : preview.buttons)
+            {
+                std::printf("%s ", button.visible.c_str());
+                for (std::size_t i = 0; i < button.namePath.size(); ++i)
+                    std::printf("%s%s", i ? " / " : "", button.namePath[i].c_str());
+                std::printf("\n");
+            }
+            std::printf("Unknown services: %zu, unmatched/ambiguous buttons: %zu\n",
+                        preview.missingServiceIds.size(), preview.issues.size());
+            return preview.ok() ? 0 : 1;
+        }
+        return 0;
+    }
+    if (argc != 1)
+    {
+        std::fprintf(stderr, "Usage: softkey_menu_example.exe [template.xml UserSKP.xml [service-id...]]\n");
+        return 2;
+    }
     softkey::FuncBtnInfo info;
     char path[] = "../../전단 지휘관.xml";
 

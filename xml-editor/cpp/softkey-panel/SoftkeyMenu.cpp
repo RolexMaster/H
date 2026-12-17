@@ -2,11 +2,40 @@
 #include "SoftkeyMenu.h"
 #include <algorithm>
 #include <cstdio>
+#include <functional>
 #include <limits>
+#include <set>
 #include <utility>
 
 namespace softkey
 {
+namespace
+{
+int ParseServiceId(const std::string& text)
+{
+    if (text.empty()) return -1;
+    int value = 0;
+    for (const char c : text)
+    {
+        if (c < '0' || c > '9') return -1;
+        const int digit = c - '0';
+        if (value > ((std::numeric_limits<int>::max)() - digit) / 10) return -1;
+        value = value * 10 + digit;
+    }
+    return value;
+}
+
+bool HasServiceLayout(const Document& document, const char* childTag, bool allowEmpty)
+{
+    const auto* root = document.Get(document.Root());
+    if (!root || root->tag != "Service") return false;
+    if (root->children.empty()) return allowEmpty;
+    return std::any_of(root->children.begin(), root->children.end(), [&](NodeId id) {
+        return document.Get(id)->tag == childTag;
+    });
+}
+}
+
 int SoftkeyMenu::ParsePosition(const std::string& text, int maximum)
 {
     if (text.empty()) return 0;
@@ -34,15 +63,190 @@ bool SoftkeyMenu::IsTrue(const std::string& text)
 
 bool SoftkeyMenu::LoadXml(char* path)
 {
-    if (!path || !*path) return ReportError("XML path is empty.");
+    return LoadDocuments(path, nullptr);
+}
+
+bool SoftkeyMenu::LoadXml(const char* templatePath, const char* userSkpPath)
+{
+    if (!userSkpPath || !*userSkpPath) return ReportError("UserSKP XML path is empty.");
+    return LoadDocuments(templatePath, userSkpPath);
+}
+
+bool SoftkeyMenu::LoadDocuments(const char* templatePath, const char* userSkpPath)
+{
+    if (!templatePath || !*templatePath) return ReportError("XML path is empty.");
     Document document;
     std::string error;
-    if (!ReadXml(path, document, error)) return ReportError(error);
+    if (!ReadXml(templatePath, document, error)) return ReportError(error);
+    if (userSkpPath && !HasServiceLayout(document, "User", false))
+        return ReportError(std::string(templatePath) + ": expected Service/User in the template.");
     SoftkeyMenu candidate;
     candidate.navigator_.Reset(std::move(document));
     if (!candidate.BuildNavigationIndex(error)) return ReportError(error);
-    *this = std::move(candidate); // Failed loads keep the old document AND caches.
+    if (userSkpPath)
+    {
+        if (!ReadXml(userSkpPath, candidate.userSkp_, error))
+            return ReportError("UserSKP: " + error);
+        if (!HasServiceLayout(candidate.userSkp_, "userservice", true))
+            return ReportError(std::string(userSkpPath) + ": expected Service/userservice or an empty Service.");
+        if (!candidate.BuildServiceVisibilityIndex(error)) return ReportError(error);
+    }
+    *this = std::move(candidate);
     return true;
+}
+
+std::vector<ServiceButtonVisibility> SoftkeyMenu::CollectVisibilityButtons(const Document& document, NodeId role)
+{
+    std::vector<ServiceButtonVisibility> result;
+    std::function<void(NodeId, std::size_t)> visit = [&](NodeId id, std::size_t parent) {
+        const auto& node = *document.Get(id);
+        if (node.tag == "RoleBtn" && id != role) return;
+        if (id == role || node.tag == "FuncBtn")
+        {
+            ServiceButtonVisibility button;
+            if (parent != NoNode)
+            {
+                button.parentButton = result[parent].node;
+                button.namePath = result[parent].namePath;
+                button.path = result[parent].path;
+            }
+            button.node = id;
+            button.tag = node.tag;
+            button.namePath.push_back(node.Attribute("name"));
+            button.path.push_back(ParsePosition(node.Attribute("pos"),
+                id == role ? (std::numeric_limits<int>::max)() : 49));
+            parent = result.size();
+            result.push_back(std::move(button));
+        }
+        for (const auto child : node.children) visit(child, parent);
+    };
+    visit(role, NoNode);
+    return result;
+}
+
+bool SoftkeyMenu::BuildServiceVisibilityIndex(std::string& error)
+{
+    visibilityButtons_.clear();
+    serviceVisibility_.clear();
+    const auto& document = navigator_.Xml();
+    using NamePath = std::vector<std::string>;
+    std::map<NamePath, std::vector<std::size_t>> byPath;
+    std::map<std::pair<NodeId, std::string>, std::vector<std::size_t>> byRoleAndName;
+    for (const auto user : document.Get(document.Root())->children)
+    {
+        if (document.Get(user)->tag != "User") continue;
+        for (const auto role : document.Get(user)->children)
+        {
+            if (document.Get(role)->tag != "RoleBtn") continue;
+            for (auto button : CollectVisibilityButtons(document, role))
+            {
+                const auto index = visibilityButtons_.size();
+                const auto& names = button.namePath;
+                if (std::none_of(names.begin(), names.end(), [](const std::string& name) { return name.empty(); }))
+                {
+                    byPath[names].push_back(index);
+                    if (button.tag == "FuncBtn") byRoleAndName[{role, names.back()}].push_back(index);
+                }
+                visibilityButtons_.push_back(std::move(button));
+            }
+        }
+    }
+
+    for (const auto groupId : userSkp_.Get(userSkp_.Root())->children)
+    {
+        const auto& group = *userSkp_.Get(groupId);
+        if (group.tag != "userservice") continue;
+        const int serviceId = ParseServiceId(group.Attribute("id"));
+        if (serviceId < 0)
+        {
+            error = "UserSKP: service id must be a decimal integer in 0..INT_MAX: '"
+                + group.Attribute("id") + "'.";
+            return false;
+        }
+        auto& service = serviceVisibility_[serviceId];
+        for (const auto role : group.children)
+        {
+            if (userSkp_.Get(role)->tag != "RoleBtn") continue;
+            std::map<NodeId, std::size_t> resolved;
+            for (const auto& source : CollectVisibilityButtons(userSkp_, role))
+            {
+                ServiceVisibilityIssue issue;
+                issue.serviceId = serviceId;
+                issue.sourceNode = source.node;
+                issue.namePath = source.namePath;
+                if (std::any_of(source.namePath.begin(), source.namePath.end(),
+                                [](const std::string& name) { return name.empty(); }))
+                {
+                    issue.kind = VisibilityIssueKind::MissingName;
+                    service.issues.push_back(std::move(issue));
+                    continue;
+                }
+
+                NamePath names = source.namePath;
+                if (source.parentButton != NoNode)
+                {
+                    const auto parent = resolved.find(source.parentButton);
+                    if (parent == resolved.end())
+                    {
+                        service.issues.push_back(std::move(issue));
+                        continue;
+                    }
+                    names = visibilityButtons_[parent->second].namePath;
+                    names.push_back(source.namePath.back());
+                }
+                std::vector<std::size_t> candidates;
+                const auto exact = byPath.find(names);
+                if (exact != byPath.end()) candidates = exact->second;
+                // Legacy UserSKP files can list a nested function directly under its role.
+                if (candidates.empty() && source.namePath.size() == 2)
+                {
+                    const auto templateRole = visibilityButtons_[resolved.at(role)].node;
+                    const auto fallback = byRoleAndName.find({templateRole, source.namePath.back()});
+                    if (fallback != byRoleAndName.end()) candidates = fallback->second;
+                }
+                if (candidates.size() == 1)
+                {
+                    resolved.emplace(source.node, candidates.front());
+                    service.matchedButtons.push_back(candidates.front());
+                }
+                else
+                {
+                    if (!candidates.empty()) issue.kind = VisibilityIssueKind::Ambiguous;
+                    for (const auto index : candidates) issue.candidates.push_back(visibilityButtons_[index].node);
+                    service.issues.push_back(std::move(issue));
+                }
+            }
+        }
+        auto& matches = service.matchedButtons;
+        std::sort(matches.begin(), matches.end());
+        matches.erase(std::unique(matches.begin(), matches.end()), matches.end());
+    }
+    return true;
+}
+
+VisibilityPreview SoftkeyMenu::BuildServiceVisibilityPreview(const std::vector<int>& serviceIds) const
+{
+    VisibilityPreview result;
+    if (userSkp_.Root() == NoNode)
+    {
+        result.error = "Load template.xml and UserSKP.xml together before building a visibility preview.";
+        return result;
+    }
+    result.buttons = visibilityButtons_;
+    std::set<int> seen;
+    for (const int id : serviceIds)
+    {
+        if (!seen.insert(id).second) continue;
+        const auto found = serviceVisibility_.find(id);
+        if (found == serviceVisibility_.end())
+        {
+            result.missingServiceIds.push_back(id);
+            continue;
+        }
+        for (const auto index : found->second.matchedButtons) result.buttons[index].visible = "O";
+        result.issues.insert(result.issues.end(), found->second.issues.begin(), found->second.issues.end());
+    }
+    return result;
 }
 
 bool SoftkeyMenu::ParseTargetPath(const std::string& text, std::vector<int>& path)
